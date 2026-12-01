@@ -1,0 +1,3089 @@
+{
+	"tables": {
+		"3dd72f6b-cf1d-4353-951a-81c9266a9230": {
+			"id": "3dd72f6b-cf1d-4353-951a-81c9266a9230",
+			"visible": true,
+			"name": "Local",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "3fe2ffb6-836e-4a7e-9f68-11e4cc05b16b",
+					"name": "id_local",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "ccf2fa2c-691e-4373-b67e-270e16fe6b71",
+					"name": "morada",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "fdabcee6-6363-4279-b253-0656e4a6ebdc",
+					"name": "nome",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "3debc97b-d5e9-41ed-9097-71c670695228",
+					"name": "tipo",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "84fb0e85-ff9e-4dc4-8b4a-75d44ba75e33",
+					"name": "codigo_postal",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "6fe9be0c-7ee7-406b-8d3c-e49a2614f825",
+					"name": "latitude",
+					"datatype": "decimal",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "cc328214-bb8f-4298-a526-a58a261510d0",
+					"name": "longitude",
+					"datatype": "decimal",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "c14e71b9-9521-4847-91f9-dd691d7fe2fb",
+					"name": "id_tecnico",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"e82dc68a-63cb-46c0-93ec-c96b29c85cb8",
+				"8b0be166-5988-40cf-b455-79b8c7fb03de"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "eca547bb-ac04-4bd5-9603-357a6b7d6375",
+					"name": "PK_Local",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "7c3d67eb-f43a-4168-a43e-9417bf88c4c6",
+							"colid": "3fe2ffb6-836e-4a7e-9f68-11e4cc05b16b"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "344d5817-21da-47f0-9df2-0d4019170f09",
+					"name": "IX_Local_id_tecnico",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "11c9518a-ace3-46e3-9ab8-f1e811e09766",
+							"colid": "c14e71b9-9521-4847-91f9-dd691d7fe2fb",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"cb35460a-2f22-4acb-8af9-049fb1bf10e0": {
+			"id": "cb35460a-2f22-4acb-8af9-049fb1bf10e0",
+			"visible": true,
+			"name": "Equipamento",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "9d2b11d9-9acf-481c-98bf-83c2f7d45c80",
+					"name": "pin",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "abd39778-d1ab-4968-8873-52c62464b6e9",
+					"name": "cat_code",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "753cfb25-b458-4c8b-8fb5-8ee5de4345a7",
+					"name": "id_local",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "c0c80a68-505a-4806-95f9-5a6cd068b893",
+					"name": "id_categoria",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "a3ab0022-a65c-494e-8144-448b0f1b4d6a",
+					"name": "data_adquirido",
+					"datatype": "date",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "ce5dc05c-f01f-449d-9a7f-96d5589b2b11",
+					"name": "descricao",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"06283f36-b5fb-43f2-863c-967a4b591f46",
+				"f2ff45d2-9b2c-4476-817c-20062d475419",
+				"e82dc68a-63cb-46c0-93ec-c96b29c85cb8",
+				"17a5f6c5-4984-4279-ae83-f1eebd1ac7f6",
+				"97a395db-17aa-472d-a77b-ced14e603f7f"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "b11eb182-4358-4de0-8b72-0d6845b2cd92",
+					"name": "PK_Equipamento",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "6f34540e-4928-4a44-ac1a-db36c562b218",
+							"colid": "9d2b11d9-9acf-481c-98bf-83c2f7d45c80"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "0ed8d045-a3bf-4d24-8c8f-91ca637a95e7",
+					"name": "IX_Equipamento_id_local",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": []
+				},
+				{
+					"id": "dfcf2967-62db-4374-93d5-1771d14a3015",
+					"name": "IX_Equipamento_cat_code",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "3a524f04-c929-4e4c-8476-a63b76f30e74",
+							"colid": "abd39778-d1ab-4968-8873-52c62464b6e9",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				},
+				{
+					"id": "cda8142e-86d1-4cfb-a80e-2672606d8bee",
+					"name": "IX_Equipamento_id_disponibilidade",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": []
+				},
+				{
+					"id": "dc9d75db-d4cf-4d0d-8013-c16253551e37",
+					"name": "IX_Equipamento_id_local_1",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "e78de117-4cfb-484a-8184-1414c82b9cbb",
+							"colid": "753cfb25-b458-4c8b-8fb5-8ee5de4345a7",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				},
+				{
+					"id": "38b8deb5-23aa-4379-b56d-70daa2dbda2b",
+					"name": "IX_Equipamento_id_categoria",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "fcb66d75-ef70-4345-8b54-47eb479d1667",
+							"colid": "c0c80a68-505a-4806-95f9-5a6cd068b893",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"21d5d24e-754b-4c4e-af9e-4b30e8375f6b": {
+			"id": "21d5d24e-754b-4c4e-af9e-4b30e8375f6b",
+			"visible": true,
+			"name": "RegistoAluguer",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "b6655230-1384-4597-bc83-9fd23d6c1a1c",
+					"name": "id_registo",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "3b78e577-55d2-4c10-a998-37b25332c76a",
+					"name": "id_utilizador",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "141fa4fa-0671-46f7-94a8-fccee1d5ba53",
+					"name": "estado_pedido",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "bfddd69d-188d-4e48-bd5c-dd3751a7ff5c",
+					"name": "data_aluguer",
+					"datatype": "date",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "49e30933-60dc-4266-b94e-7e5cad585468",
+					"name": "data_devolucao",
+					"datatype": "date",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "3f71f2aa-a29c-4fc3-9487-c1f0efca66cb",
+					"name": "data_maxima_devolucao",
+					"datatype": "date",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "50519598-1c85-4385-b3ab-e7ef508b6dac",
+					"name": "preco",
+					"datatype": "decimal",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "e676e002-512b-4584-91b6-db5cdcf33fa3",
+					"name": "descricao",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"3b8330ba-1e53-42f2-8e76-3d1b9454411a",
+				"be79611d-132d-442a-9498-a77630c46b94"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "ee45f945-a4fb-4da8-824e-3599d8b56281",
+					"name": "PK_RegistoAluguer",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "419d0f65-2fee-4264-8c12-1c2e9b827b20",
+							"colid": "b6655230-1384-4597-bc83-9fd23d6c1a1c"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "949db81c-8723-4a86-be18-a64fd4053786",
+					"name": "IX_RegistoAluguer",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": []
+				},
+				{
+					"id": "5a09666c-2d62-4023-9f3c-a1414c3bc558",
+					"name": "IX_RegistoAluguer_id_utilizador",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "13dc04f1-348b-46a5-9b9a-36aae271760f",
+							"colid": "3b78e577-55d2-4c10-a998-37b25332c76a",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"41762da8-7c11-496f-918f-d06bfe01295a": {
+			"id": "41762da8-7c11-496f-918f-d06bfe01295a",
+			"visible": true,
+			"name": "Admin",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "7e8fc1ff-b307-4483-ad1a-12f385b6b311",
+					"name": "id_admin",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "c1dc942b-ed00-4948-9113-083214265cea",
+					"name": "nome",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "d96084b1-c3d8-4255-b05c-fa1cd5f62625",
+					"name": "email",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "0963ed26-f4dd-46cd-98c4-ca9215287b56",
+					"name": "password",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "df460088-b4f0-45a9-bd7e-fde0d34940f7",
+					"name": "permissoes",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"8b54f6a9-4a06-4cdf-9260-85d02e713e7d"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "7a04bab0-ac74-48e6-9b43-e1744cc19da8",
+					"name": "PK_Admin",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "4db38ca4-67e9-48f0-a7b4-9dde7968eadc",
+							"colid": "7e8fc1ff-b307-4483-ad1a-12f385b6b311"
+						}
+					]
+				}
+			],
+			"indexes": [],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"d9045eff-026d-4982-aa18-10c6e16797b5": {
+			"id": "d9045eff-026d-4982-aa18-10c6e16797b5",
+			"visible": true,
+			"name": "Cliente",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "588155f7-a071-405d-b952-54b94e9f7d3c",
+					"name": "id_utilizador",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "ee11b5cb-6916-4365-abcc-560db3aea41f",
+					"name": "nome",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "4574a453-8831-48cf-9f44-2f00fed0e309",
+					"name": "email",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "05f344f6-be22-443d-8aa4-8d9b4a0cfc22",
+					"name": "password",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "738a798d-7039-49ed-8adb-9953e5af66ed",
+					"name": "telefone",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "c8309a6a-c602-429f-b114-f4259bd54b73",
+					"name": "morada",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"be79611d-132d-442a-9498-a77630c46b94",
+				"728fd704-5fd5-4b31-b4b7-9852af397b59"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "654a544f-27b3-4d0a-a312-2c0f8617f12d",
+					"name": "PK_Cliente",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "ea8a498d-cfa0-439d-8419-82d6897fc264",
+							"colid": "588155f7-a071-405d-b952-54b94e9f7d3c"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "c1c934f4-caa1-494b-a33e-dbde00e6a636",
+					"name": "IX_Cliente_id_local",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": []
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"45a60342-e815-44d8-9d1f-1a42903073fe": {
+			"id": "45a60342-e815-44d8-9d1f-1a42903073fe",
+			"visible": true,
+			"name": "HistoricoAcaoAdmin",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "8b31d4f0-1668-48d6-805b-70971db38d8a",
+					"name": "id_acao",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "f2b09fa5-0a32-453e-a994-c8d26dd0d25a",
+					"name": "id_admin",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "ea665d68-3bce-41e9-a221-bf1594f5d2ba",
+					"name": "descricao",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "63117a1a-24aa-4299-b907-7cd7acdf54f0",
+					"name": "data_acao",
+					"datatype": "date",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"8b54f6a9-4a06-4cdf-9260-85d02e713e7d"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "f5715c66-aac2-4473-9501-2aa399ff1fca",
+					"name": "PK_HistoricoAcaoAdmin",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "dfaf2e43-b231-435e-bc21-2a8b5cb566ba",
+							"colid": "8b31d4f0-1668-48d6-805b-70971db38d8a"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "49ae0ea7-85f9-4c74-a2cd-1529979975e2",
+					"name": "IX_HistoricoAcaoAdmin_Admins_identificacao_admin",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": []
+				},
+				{
+					"id": "7f7bbd8f-6b7d-49fe-a909-17536bed4882",
+					"name": "IX_HistoricoAcaoAdmin_id_admin",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "a9960742-7208-4f85-9ebf-1bf386dd0cf4",
+							"colid": "f2b09fa5-0a32-453e-a994-c8d26dd0d25a",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"5b4afd2b-69b4-420f-b18e-ad386e61ace6": {
+			"id": "5b4afd2b-69b4-420f-b18e-ad386e61ace6",
+			"visible": true,
+			"name": "EquipamentoPedido",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "9969b5a8-a49b-40f8-a3ee-e72822a30b76",
+					"name": "id_pedido",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "231e9e25-55d8-457e-a1b6-212f323eeb89",
+					"name": "pin",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "d563e224-843e-4d2b-b1b6-9642fde20979",
+					"name": "id_registo",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"f2ff45d2-9b2c-4476-817c-20062d475419",
+				"3b8330ba-1e53-42f2-8e76-3d1b9454411a"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "23889798-d7a2-4102-8244-006331632481",
+					"name": "PK_EquipamentoPedido",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "f73af843-29a7-4b87-8488-7eb5679b5600",
+							"colid": "9969b5a8-a49b-40f8-a3ee-e72822a30b76"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "a5d732d2-90da-4162-8fde-47500123d7c7",
+					"name": "IX_EquipamentoPedido_HistoricoPedido_id_pedido",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": []
+				},
+				{
+					"id": "6a055016-2b6f-4a5f-a938-e81b078c39d4",
+					"name": "IX_EquipamentoPedido_id_equipamento",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": []
+				},
+				{
+					"id": "69efb8d1-35d9-4c8d-a24c-53b2810e1526",
+					"name": "IX_EquipamentoPedido_pin",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "2b593020-9e76-4535-b970-70f0a00175a0",
+							"colid": "231e9e25-55d8-457e-a1b6-212f323eeb89",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				},
+				{
+					"id": "e9ea9cca-af82-4f4b-b716-268ff7876401",
+					"name": "IX_EquipamentoPedido_id_registo",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "35df7608-5980-4e22-aba2-26500c7c5ed6",
+							"colid": "d563e224-843e-4d2b-b1b6-9642fde20979",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"28b1f02d-9928-46d4-bd2e-43a5ede7d193": {
+			"id": "28b1f02d-9928-46d4-bd2e-43a5ede7d193",
+			"visible": true,
+			"name": "Especificacao",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "00e56e9f-6b12-4a4d-bc83-d2cde15c1b6f",
+					"name": "cat_code",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "91d6cab2-e70a-43cb-9ca5-0f49a6ccc781",
+					"name": "nome",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "2f66f395-977d-4db3-865d-121d31a11ce9",
+					"name": "peso",
+					"datatype": "decimal",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "f3a70288-7f4d-438c-9011-54d1fa9721c2",
+					"name": "tipo_consumo",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "d3221e0b-3faf-47b4-b5bc-2d7ac4905b98",
+					"name": "descricao",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "af8ae413-3efb-40ef-b0ba-c7270bed4946",
+					"name": "marca",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "440bdde3-2c58-493d-bb70-a1ddab60a511",
+					"name": "dimensoes",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "e3e53af5-c031-4d66-974e-4f979792712e",
+					"name": "preco_tempo",
+					"datatype": "decimal",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"06283f36-b5fb-43f2-863c-967a4b591f46"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "451b22d5-da35-4179-a11e-e0a3dbd9c104",
+					"name": "PK_Especificacao",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "d1c68485-76c8-4951-a493-24cb40005946",
+							"colid": "00e56e9f-6b12-4a4d-bc83-d2cde15c1b6f"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "a232d930-1b50-4c12-8a56-67936ecf5018",
+					"name": "IX_Especificacao_Equipamento_pin",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": []
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"ab290340-4d70-4388-9c03-501a209d3f37": {
+			"id": "ab290340-4d70-4388-9c03-501a209d3f37",
+			"visible": true,
+			"name": "Categoria",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "d90c86f2-90aa-4e45-9644-2899cbf249e0",
+					"name": "id_categoria",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "14773677-1dae-4ccf-8713-c734c49ac383",
+					"name": "nome",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "6dab43dc-e133-435d-96b1-525c96d2f2de",
+					"name": "descricao",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"17a5f6c5-4984-4279-ae83-f1eebd1ac7f6"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "5a903d80-09de-43ea-9cc8-5aa5f424b7c3",
+					"name": "PK_Categoria",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "dd4e401c-e713-4e22-90f7-84df4aff360e",
+							"colid": "d90c86f2-90aa-4e45-9644-2899cbf249e0"
+						}
+					]
+				}
+			],
+			"indexes": [],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"f6a06737-849c-48d3-8f8c-443e23737ba1": {
+			"id": "f6a06737-849c-48d3-8f8c-443e23737ba1",
+			"visible": true,
+			"name": "RegistoEstado",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "27d06577-98e7-4ad1-9364-180d000243d1",
+					"name": "id_registo_estado",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "3d4dfc2d-8568-463e-89a2-b220b25e952c",
+					"name": "pin",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "0ff2a53e-e73a-4a2d-b0a3-39fba1835c15",
+					"name": "estado",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "7c16b0fc-e041-43d8-b820-dd2cba4fcdd7",
+					"name": "data_inicio",
+					"datatype": "datetime",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "14e5c6ef-41b5-44ca-b44a-67c731e64f4d",
+					"name": "data_fim",
+					"datatype": "datetime",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "bce134f5-841f-46b4-8ced-54fb5f09aebe",
+					"name": "motivo",
+					"datatype": "varchar",
+					"param": "",
+					"pk": false,
+					"nn": false,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"97a395db-17aa-472d-a77b-ced14e603f7f"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "ec1ad2b2-7ada-4a15-bf2d-bf7ee3f7feb8",
+					"name": "PK_RegistoEstado",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "153c35d7-4f9e-4927-908f-5a716243b678",
+							"colid": "27d06577-98e7-4ad1-9364-180d000243d1"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "c5dfec6c-68f8-4653-9c03-67991a7cab09",
+					"name": "IX_RegistoEstado_pin",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "c8ee18ba-cb2e-47f1-9953-8b8fc6082f23",
+							"colid": "3d4dfc2d-8568-463e-89a2-b220b25e952c",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"0e6575f4-1c43-49ac-93f6-775d218f9cac": {
+			"id": "0e6575f4-1c43-49ac-93f6-775d218f9cac",
+			"visible": true,
+			"name": "Tecnico",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "445388ab-37c7-4509-9fed-02c8b408e5d7",
+					"name": "id_tecnico",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "0ef1ca9d-0edc-4e1d-96c5-e3249418b84a",
+					"name": "estado",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"c827dc9f-1ed0-4c65-95a8-fe83ff37e9df",
+				"8b0be166-5988-40cf-b455-79b8c7fb03de"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "c65437df-d2a7-4795-8084-c3436be57618",
+					"name": "PK_Tecnico",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "10c3bbf0-8d2d-4c3c-a17f-3cfd3573c60c",
+							"colid": "445388ab-37c7-4509-9fed-02c8b408e5d7"
+						}
+					]
+				}
+			],
+			"indexes": [],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		},
+		"9332b4f2-3bb9-4897-a640-5f68c84c2383": {
+			"id": "9332b4f2-3bb9-4897-a640-5f68c84c2383",
+			"visible": true,
+			"name": "Pedido",
+			"desc": "",
+			"estimatedSize": "",
+			"cols": [
+				{
+					"id": "ff4cd491-cca6-4ee5-8c43-fdb1ec52332e",
+					"name": "id",
+					"datatype": "int",
+					"param": "",
+					"pk": true,
+					"nn": true,
+					"fk": false,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "7fbbee11-9b53-44c2-8505-0d193f68792e",
+					"name": "utilizador",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				},
+				{
+					"id": "131bc4b2-8a65-4a69-a9d7-dd947fc84ff2",
+					"name": "tecnico",
+					"datatype": "int",
+					"param": "",
+					"pk": false,
+					"nn": true,
+					"fk": true,
+					"comment": "",
+					"defaultvalue": "",
+					"data": "",
+					"after": "",
+					"collation": "",
+					"mssql": {
+						"computed": "",
+						"isIdentity": false,
+						"identityOptions": ""
+					},
+					"estimatedSize": ""
+				}
+			],
+			"relations": [
+				"728fd704-5fd5-4b31-b4b7-9852af397b59",
+				"c827dc9f-1ed0-4c65-95a8-fe83ff37e9df"
+			],
+			"lines": [],
+			"keys": [
+				{
+					"id": "79bc0833-8b4d-4c9d-b9ee-323246131475",
+					"name": "PK_Pedido",
+					"isPk": true,
+					"mssql": {
+						"clustered": true
+					},
+					"cols": [
+						{
+							"id": "815418ec-0e77-43e4-b2a4-9978ef4a64a0",
+							"colid": "ff4cd491-cca6-4ee5-8c43-fdb1ec52332e"
+						}
+					]
+				}
+			],
+			"indexes": [
+				{
+					"id": "fd944494-5d34-4c5f-8d6b-69beff9bc334",
+					"name": "IX_Pedido_utilizador",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "5d95686e-662e-4b86-aa20-aa854c878ef3",
+							"colid": "7fbbee11-9b53-44c2-8505-0d193f68792e",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				},
+				{
+					"id": "732c39da-06e9-43dc-8f19-3036a5a4346f",
+					"name": "IX_Pedido_tecnico",
+					"unique": false,
+					"mssql": {
+						"type": "RELATIONAL",
+						"clustered": false,
+						"primaryxml": false,
+						"where": "",
+						"order": "",
+						"with": "",
+						"using": "",
+						"keyIndex": "",
+						"pathXMLIndex": "",
+						"onFilegroup": "",
+						"desc": ""
+					},
+					"cols": [
+						{
+							"id": "a6357bdd-6be9-4542-a172-ded3a8004f52",
+							"colid": "131bc4b2-8a65-4a69-a9d7-dd947fc84ff2",
+							"mssql": {
+								"desc": false,
+								"include": false
+							}
+						}
+					]
+				}
+			],
+			"embeddable": false,
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": "",
+			"mssql": {
+				"schema": "",
+				"filegroup": ""
+			},
+			"checkConstraints": []
+		}
+	},
+	"relations": {
+		"8b54f6a9-4a06-4cdf-9260-85d02e713e7d": {
+			"id": "8b54f6a9-4a06-4cdf-9260-85d02e713e7d",
+			"name": "FK_HistoricoAcaoAdmin_Admin",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "7a04bab0-ac74-48e6-9b43-e1744cc19da8",
+			"parent": "41762da8-7c11-496f-918f-d06bfe01295a",
+			"child": "45a60342-e815-44d8-9d1f-1a42903073fe",
+			"c_mp": "true",
+			"c_mch": "false",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "7bf231b2-396d-4cc5-b122-6515c468e4e0",
+					"parentcol": "7e8fc1ff-b307-4483-ad1a-12f385b6b311",
+					"childcol": "f2b09fa5-0a32-453e-a994-c8d26dd0d25a"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"06283f36-b5fb-43f2-863c-967a4b591f46": {
+			"id": "06283f36-b5fb-43f2-863c-967a4b591f46",
+			"name": "FK_Equipamento_Especificacao",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "451b22d5-da35-4179-a11e-e0a3dbd9c104",
+			"parent": "28b1f02d-9928-46d4-bd2e-43a5ede7d193",
+			"child": "cb35460a-2f22-4acb-8af9-049fb1bf10e0",
+			"c_mp": "true",
+			"c_mch": "false",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "93c98c71-f6a7-47ff-90b8-4166f6862874",
+					"parentcol": "00e56e9f-6b12-4a4d-bc83-d2cde15c1b6f",
+					"childcol": "abd39778-d1ab-4968-8873-52c62464b6e9"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"f2ff45d2-9b2c-4476-817c-20062d475419": {
+			"id": "f2ff45d2-9b2c-4476-817c-20062d475419",
+			"name": "FK_EquipamentoPedido_Equipamento",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "b11eb182-4358-4de0-8b72-0d6845b2cd92",
+			"parent": "cb35460a-2f22-4acb-8af9-049fb1bf10e0",
+			"child": "5b4afd2b-69b4-420f-b18e-ad386e61ace6",
+			"c_mp": "true",
+			"c_mch": "false",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "aab390c7-e790-4811-8eaf-98cbe3f288e1",
+					"parentcol": "9d2b11d9-9acf-481c-98bf-83c2f7d45c80",
+					"childcol": "231e9e25-55d8-457e-a1b6-212f323eeb89"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"3b8330ba-1e53-42f2-8e76-3d1b9454411a": {
+			"id": "3b8330ba-1e53-42f2-8e76-3d1b9454411a",
+			"name": "FK_EquipamentoPedido_RegistoAluguer",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "ee45f945-a4fb-4da8-824e-3599d8b56281",
+			"parent": "21d5d24e-754b-4c4e-af9e-4b30e8375f6b",
+			"child": "5b4afd2b-69b4-420f-b18e-ad386e61ace6",
+			"c_mp": "true",
+			"c_mch": "false",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "4dc7a5df-55d1-4c6f-bac8-49262cebf591",
+					"parentcol": "b6655230-1384-4597-bc83-9fd23d6c1a1c",
+					"childcol": "d563e224-843e-4d2b-b1b6-9642fde20979"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"be79611d-132d-442a-9498-a77630c46b94": {
+			"id": "be79611d-132d-442a-9498-a77630c46b94",
+			"name": "FK_RegistoAluguer_Cliente",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "654a544f-27b3-4d0a-a312-2c0f8617f12d",
+			"parent": "d9045eff-026d-4982-aa18-10c6e16797b5",
+			"child": "21d5d24e-754b-4c4e-af9e-4b30e8375f6b",
+			"c_mp": "true",
+			"c_mch": "false",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "e8a8472d-40af-4d9d-9363-a4d26901b42d",
+					"parentcol": "588155f7-a071-405d-b952-54b94e9f7d3c",
+					"childcol": "3b78e577-55d2-4c10-a998-37b25332c76a"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"e82dc68a-63cb-46c0-93ec-c96b29c85cb8": {
+			"id": "e82dc68a-63cb-46c0-93ec-c96b29c85cb8",
+			"name": "FK_Equipamento_Local",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "eca547bb-ac04-4bd5-9603-357a6b7d6375",
+			"parent": "3dd72f6b-cf1d-4353-951a-81c9266a9230",
+			"child": "cb35460a-2f22-4acb-8af9-049fb1bf10e0",
+			"c_mp": "true",
+			"c_mch": "false",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "dc2e6d47-6c3f-4562-b5d7-f2de3ead0b16",
+					"parentcol": "3fe2ffb6-836e-4a7e-9f68-11e4cc05b16b",
+					"childcol": "753cfb25-b458-4c8b-8fb5-8ee5de4345a7"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"17a5f6c5-4984-4279-ae83-f1eebd1ac7f6": {
+			"id": "17a5f6c5-4984-4279-ae83-f1eebd1ac7f6",
+			"name": "FK_Equipamento_Categoria",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "5a903d80-09de-43ea-9cc8-5aa5f424b7c3",
+			"parent": "ab290340-4d70-4388-9c03-501a209d3f37",
+			"child": "cb35460a-2f22-4acb-8af9-049fb1bf10e0",
+			"c_mp": "true",
+			"c_mch": "false",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "17ac4bea-e9fc-493b-8930-e3989850e029",
+					"parentcol": "d90c86f2-90aa-4e45-9644-2899cbf249e0",
+					"childcol": "c0c80a68-505a-4806-95f9-5a6cd068b893"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"97a395db-17aa-472d-a77b-ced14e603f7f": {
+			"id": "97a395db-17aa-472d-a77b-ced14e603f7f",
+			"name": "FK_RegistoEstado_Equipamento",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "b11eb182-4358-4de0-8b72-0d6845b2cd92",
+			"parent": "cb35460a-2f22-4acb-8af9-049fb1bf10e0",
+			"child": "f6a06737-849c-48d3-8f8c-443e23737ba1",
+			"c_mp": "true",
+			"c_mch": "false",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "eb9ecca2-39cf-452e-aae3-c0b5abf089ec",
+					"parentcol": "9d2b11d9-9acf-481c-98bf-83c2f7d45c80",
+					"childcol": "3d4dfc2d-8568-463e-89a2-b220b25e952c"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"728fd704-5fd5-4b31-b4b7-9852af397b59": {
+			"id": "728fd704-5fd5-4b31-b4b7-9852af397b59",
+			"name": "FK_Pedido_Cliente",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "654a544f-27b3-4d0a-a312-2c0f8617f12d",
+			"parent": "d9045eff-026d-4982-aa18-10c6e16797b5",
+			"child": "9332b4f2-3bb9-4897-a640-5f68c84c2383",
+			"c_mp": "true",
+			"c_mch": "true",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "edf5a27b-a2c0-4abb-bd13-4506c5197085",
+					"parentcol": "588155f7-a071-405d-b952-54b94e9f7d3c",
+					"childcol": "7fbbee11-9b53-44c2-8505-0d193f68792e"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"c827dc9f-1ed0-4c65-95a8-fe83ff37e9df": {
+			"id": "c827dc9f-1ed0-4c65-95a8-fe83ff37e9df",
+			"name": "FK_Pedido_Tecnico",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "c65437df-d2a7-4795-8084-c3436be57618",
+			"parent": "0e6575f4-1c43-49ac-93f6-775d218f9cac",
+			"child": "9332b4f2-3bb9-4897-a640-5f68c84c2383",
+			"c_mp": "false",
+			"c_mch": "true",
+			"c_p": "one",
+			"c_ch": "many",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "0f52dcc8-f422-428f-8d80-35689413ecf4",
+					"parentcol": "445388ab-37c7-4509-9fed-02c8b408e5d7",
+					"childcol": "131bc4b2-8a65-4a69-a9d7-dd947fc84ff2"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		},
+		"8b0be166-5988-40cf-b455-79b8c7fb03de": {
+			"id": "8b0be166-5988-40cf-b455-79b8c7fb03de",
+			"name": "FK_Local_Tecnico",
+			"desc": "",
+			"type": "identifying",
+			"parent_key": "c65437df-d2a7-4795-8084-c3436be57618",
+			"parent": "0e6575f4-1c43-49ac-93f6-775d218f9cac",
+			"child": "3dd72f6b-cf1d-4353-951a-81c9266a9230",
+			"c_mp": "false",
+			"c_mch": "true",
+			"c_p": "many",
+			"c_ch": "one",
+			"c_cp": "",
+			"c_cch": "",
+			"cols": [
+				{
+					"id": "f52616dd-46a9-4226-8a60-995fae455918",
+					"parentcol": "445388ab-37c7-4509-9fed-02c8b408e5d7",
+					"childcol": "c14e71b9-9521-4847-91f9-dd691d7fe2fb"
+				}
+			],
+			"generate": true,
+			"generateCustomCode": true,
+			"customCode": ""
+		}
+	},
+	"notes": {},
+	"lines": {},
+	"model": {
+		"name": "Web",
+		"id": "a77db3b0-35fe-4cdc-8b12-c3bcd0079f7a",
+		"activeDiagram": "ba321bb1-6efa-484f-9f95-16cba3ac3aa9",
+		"desc": "",
+		"path": "",
+		"type": "MSSQL",
+		"version": 1,
+		"parentTableInFkCols": true,
+		"caseConvention": "under",
+		"replaceSpace": "_",
+		"color": "transparent",
+		"sideSelections": true,
+		"isDirty": true,
+		"storedin": {
+			"major": 14,
+			"minor": 7,
+			"extra": 0
+		},
+		"laststoredin": {
+			"major": 14,
+			"minor": 7,
+			"extra": 0
+		},
+		"writeFileParam": false,
+		"authorName": "",
+		"companyDetails": "",
+		"companyUrl": "",
+		"subType": "",
+		"appName": "LunaModeler",
+		"migrateDefaultValue": false,
+		"def_coltopk": true,
+		"mssql": {
+			"schema": ""
+		},
+		"sqlSettings": {
+			"wrapLines": true,
+			"wrapOffset": 80,
+			"indent": true,
+			"indentationString": "spaces",
+			"indentationSize": 2,
+			"limitItemsOnLine": true,
+			"maxListItemsOnLine": 3,
+			"statementDelimiter": "GO",
+			"routineDelimiter": ";",
+			"keywordCase": "upper",
+			"identiferCase": "original",
+			"quotationExistance": "if_needed",
+			"includeInitScripts": "yes",
+			"includeSchema": "always",
+			"includeGeneratedNames": "always",
+			"quotationType": "square_brackets"
+		},
+		"nameAutoGeneration": {
+			"keys": true,
+			"indexes": true,
+			"relations": true,
+			"checkConstraints": true
+		},
+		"connectionVersion": "",
+		"synchronizationSettings": {
+			"preserveData": "use_temporary_tables",
+			"ignoreSystemDefaults": "yes",
+			"includeWarnings": "yes",
+			"ignoreWhitespaces": "yes",
+			"includeCreationSql": "no",
+			"includeInitScripts": "yes"
+		}
+	},
+	"otherObjects": {},
+	"diagrams": {
+		"ba321bb1-6efa-484f-9f95-16cba3ac3aa9": {
+			"name": "Main Diagram",
+			"description": "",
+			"id": "ba321bb1-6efa-484f-9f95-16cba3ac3aa9",
+			"keysgraphics": false,
+			"linegraphics": "detailed",
+			"zoom": 0.9,
+			"background": "transparent",
+			"lineColor": "transparent",
+			"isOpen": true,
+			"main": true,
+			"diagramItems": {
+				"3dd72f6b-cf1d-4353-951a-81c9266a9230": {
+					"referencedItemId": "3dd72f6b-cf1d-4353-951a-81c9266a9230",
+					"x": 54,
+					"y": 45,
+					"gHeight": 172,
+					"gWidth": 219,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"cb35460a-2f22-4acb-8af9-049fb1bf10e0": {
+					"referencedItemId": "cb35460a-2f22-4acb-8af9-049fb1bf10e0",
+					"x": 531,
+					"y": 293,
+					"gHeight": 154,
+					"gWidth": 299,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"21d5d24e-754b-4c4e-af9e-4b30e8375f6b": {
+					"referencedItemId": "21d5d24e-754b-4c4e-af9e-4b30e8375f6b",
+					"x": 443,
+					"y": 731,
+					"gHeight": 172,
+					"gWidth": 334,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"41762da8-7c11-496f-918f-d06bfe01295a": {
+					"referencedItemId": "41762da8-7c11-496f-918f-d06bfe01295a",
+					"x": 972,
+					"y": 500,
+					"gHeight": 151,
+					"gWidth": 217,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"d9045eff-026d-4982-aa18-10c6e16797b5": {
+					"referencedItemId": "d9045eff-026d-4982-aa18-10c6e16797b5",
+					"x": 45,
+					"y": 651,
+					"gHeight": 154,
+					"gWidth": 234,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"45a60342-e815-44d8-9d1f-1a42903073fe": {
+					"referencedItemId": "45a60342-e815-44d8-9d1f-1a42903073fe",
+					"x": 925,
+					"y": 714,
+					"gHeight": 122,
+					"gWidth": 265,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"5b4afd2b-69b4-420f-b18e-ad386e61ace6": {
+					"referencedItemId": "5b4afd2b-69b4-420f-b18e-ad386e61ace6",
+					"x": 535,
+					"y": 511,
+					"gHeight": 118,
+					"gWidth": 259,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"28b1f02d-9928-46d4-bd2e-43a5ede7d193": {
+					"referencedItemId": "28b1f02d-9928-46d4-bd2e-43a5ede7d193",
+					"x": 594,
+					"y": 83,
+					"gHeight": 190,
+					"gWidth": 220,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"ab290340-4d70-4388-9c03-501a209d3f37": {
+					"referencedItemId": "ab290340-4d70-4388-9c03-501a209d3f37",
+					"x": 976,
+					"y": 326,
+					"gHeight": 105,
+					"gWidth": 227,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"f6a06737-849c-48d3-8f8c-443e23737ba1": {
+					"referencedItemId": "f6a06737-849c-48d3-8f8c-443e23737ba1",
+					"x": 1006,
+					"y": 49,
+					"gHeight": 136,
+					"gWidth": 227,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"0e6575f4-1c43-49ac-93f6-775d218f9cac": {
+					"referencedItemId": "0e6575f4-1c43-49ac-93f6-775d218f9cac",
+					"x": 93,
+					"y": 325,
+					"gHeight": 64,
+					"gWidth": 171,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": true,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				},
+				"9332b4f2-3bb9-4897-a640-5f68c84c2383": {
+					"referencedItemId": "9332b4f2-3bb9-4897-a640-5f68c84c2383",
+					"x": 301,
+					"y": 547,
+					"gHeight": 81,
+					"gWidth": 161,
+					"color": "#ffffff",
+					"background": "#03a9f4",
+					"resized": false,
+					"autoExpand": true,
+					"backgroundOpacity": "10",
+					"collapsed": false,
+					"borderColor": "#666666",
+					"borderStyle": "none",
+					"borderWidth": 2,
+					"assetAspectRatio": "none",
+					"assetTextPosition": "right",
+					"assetShowText": true,
+					"areaHeaderDisplayed": true,
+					"areaHeaderColor": "transparent",
+					"areaHeaderBackground": "transparent",
+					"cardBackground": "transparent"
+				}
+			},
+			"diagramLinks": {
+				"8b54f6a9-4a06-4cdf-9260-85d02e713e7d": {
+					"referencedItemId": "8b54f6a9-4a06-4cdf-9260-85d02e713e7d",
+					"color": "transparent",
+					"mode": "default",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"06283f36-b5fb-43f2-863c-967a4b591f46": {
+					"referencedItemId": "06283f36-b5fb-43f2-863c-967a4b591f46",
+					"color": "transparent",
+					"mode": "detailed_orthogonal",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"f2ff45d2-9b2c-4476-817c-20062d475419": {
+					"referencedItemId": "f2ff45d2-9b2c-4476-817c-20062d475419",
+					"color": "transparent",
+					"mode": "basic",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": [
+						{
+							"id": "4756246e-903f-47e7-a2ef-7e2188c87d53",
+							"x": 681,
+							"y": 456
+						}
+					]
+				},
+				"3b8330ba-1e53-42f2-8e76-3d1b9454411a": {
+					"referencedItemId": "3b8330ba-1e53-42f2-8e76-3d1b9454411a",
+					"color": "transparent",
+					"mode": "basic",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"be79611d-132d-442a-9498-a77630c46b94": {
+					"referencedItemId": "be79611d-132d-442a-9498-a77630c46b94",
+					"color": "transparent",
+					"mode": "basic",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"e82dc68a-63cb-46c0-93ec-c96b29c85cb8": {
+					"referencedItemId": "e82dc68a-63cb-46c0-93ec-c96b29c85cb8",
+					"color": "transparent",
+					"mode": "basic",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"17a5f6c5-4984-4279-ae83-f1eebd1ac7f6": {
+					"referencedItemId": "17a5f6c5-4984-4279-ae83-f1eebd1ac7f6",
+					"color": "transparent",
+					"mode": "basic",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"97a395db-17aa-472d-a77b-ced14e603f7f": {
+					"referencedItemId": "97a395db-17aa-472d-a77b-ced14e603f7f",
+					"color": "transparent",
+					"mode": "detailed_orthogonal",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"728fd704-5fd5-4b31-b4b7-9852af397b59": {
+					"referencedItemId": "728fd704-5fd5-4b31-b4b7-9852af397b59",
+					"color": "transparent",
+					"mode": "default",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"c827dc9f-1ed0-4c65-95a8-fe83ff37e9df": {
+					"referencedItemId": "c827dc9f-1ed0-4c65-95a8-fe83ff37e9df",
+					"color": "transparent",
+					"mode": "default",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				},
+				"8b0be166-5988-40cf-b455-79b8c7fb03de": {
+					"referencedItemId": "8b0be166-5988-40cf-b455-79b8c7fb03de",
+					"color": "transparent",
+					"mode": "default",
+					"anchorStart": "default",
+					"anchorEnd": "default",
+					"anchorDetailedStart": "default",
+					"anchorDetailedEnd": "default",
+					"width": 2,
+					"points": []
+				}
+			},
+			"scroll": {
+				"x": 0,
+				"y": 0
+			},
+			"type": "erd",
+			"showHorizontal": true,
+			"showDescriptions": true,
+			"showIndicators": true,
+			"showProgress": true,
+			"lineWidth": "2",
+			"boxSize": "0",
+			"boxSpacing": "2",
+			"boxAlign": "center",
+			"showIndicatorCaptions": true,
+			"showEstimatedSize": false,
+			"showSchemaContainer": false,
+			"showEmbeddedInParents": true,
+			"showCardinalityCaptions": true,
+			"showRelationshipNames": false,
+			"showLineCaptions": true,
+			"showDependencyCaptions": false,
+			"showColumns": true,
+			"showColumnDataTypes": true,
+			"showSampleData": false,
+			"showTableIndexes": false,
+			"showKeys": false,
+			"showCheckConstraints": false,
+			"showTriggers": false,
+			"showViewColumns": false,
+			"showOtherObjectDetails": false,
+			"showTableDescriptions": false,
+			"showRelations": true,
+			"showLines": true,
+			"showDependencies": true,
+			"backgroundImage": "na",
+			"descriptionsColor": "transparent",
+			"embeddedSpacing": "2",
+			"showMainIcon": true,
+			"showLabels": true,
+			"showCustomizations": false,
+			"showExportDimensions": false,
+			"showCompleted": true,
+			"showAnimations": false
+		},
+		"7030fe0e-7706-4928-9345-930cd084d548": {
+			"name": "Context Lens",
+			"description": "",
+			"id": "7030fe0e-7706-4928-9345-930cd084d548",
+			"keysgraphics": false,
+			"linegraphics": "detailed",
+			"zoom": 1,
+			"background": "transparent",
+			"lineColor": "transparent",
+			"isOpen": true,
+			"main": false,
+			"diagramItems": {},
+			"diagramLinks": {},
+			"scroll": {
+				"x": 0,
+				"y": 0
+			},
+			"type": "contextlens",
+			"showHorizontal": true,
+			"showDescriptions": true,
+			"showIndicators": true,
+			"showProgress": true,
+			"lineWidth": "2",
+			"boxSize": "0",
+			"boxSpacing": "2",
+			"boxAlign": "center",
+			"showIndicatorCaptions": true,
+			"showEstimatedSize": false,
+			"showSchemaContainer": false,
+			"showEmbeddedInParents": true,
+			"showCardinalityCaptions": true,
+			"showRelationshipNames": false,
+			"showLineCaptions": true,
+			"showDependencyCaptions": false,
+			"showColumns": true,
+			"showColumnDataTypes": true,
+			"showSampleData": false,
+			"showTableIndexes": false,
+			"showKeys": false,
+			"showCheckConstraints": false,
+			"showTriggers": false,
+			"showViewColumns": false,
+			"showOtherObjectDetails": false,
+			"showTableDescriptions": false,
+			"showRelations": true,
+			"showLines": true,
+			"showDependencies": true,
+			"backgroundImage": "na",
+			"descriptionsColor": "transparent",
+			"embeddedSpacing": "2",
+			"showMainIcon": true,
+			"showLabels": true,
+			"showCustomizations": false,
+			"showExportDimensions": false,
+			"showCompleted": true,
+			"showAnimations": false
+		}
+	},
+	"diagramsOrder": [],
+	"order": [
+		"3dd72f6b-cf1d-4353-951a-81c9266a9230",
+		"cb35460a-2f22-4acb-8af9-049fb1bf10e0",
+		"21d5d24e-754b-4c4e-af9e-4b30e8375f6b",
+		"41762da8-7c11-496f-918f-d06bfe01295a",
+		"d9045eff-026d-4982-aa18-10c6e16797b5",
+		"45a60342-e815-44d8-9d1f-1a42903073fe",
+		"5b4afd2b-69b4-420f-b18e-ad386e61ace6",
+		"28b1f02d-9928-46d4-bd2e-43a5ede7d193",
+		"ab290340-4d70-4388-9c03-501a209d3f37",
+		"f6a06737-849c-48d3-8f8c-443e23737ba1",
+		"0e6575f4-1c43-49ac-93f6-775d218f9cac",
+		"9332b4f2-3bb9-4897-a640-5f68c84c2383",
+		"8b54f6a9-4a06-4cdf-9260-85d02e713e7d",
+		"06283f36-b5fb-43f2-863c-967a4b591f46",
+		"f2ff45d2-9b2c-4476-817c-20062d475419",
+		"3b8330ba-1e53-42f2-8e76-3d1b9454411a",
+		"be79611d-132d-442a-9498-a77630c46b94",
+		"e82dc68a-63cb-46c0-93ec-c96b29c85cb8",
+		"17a5f6c5-4984-4279-ae83-f1eebd1ac7f6",
+		"97a395db-17aa-472d-a77b-ced14e603f7f",
+		"728fd704-5fd5-4b31-b4b7-9852af397b59",
+		"c827dc9f-1ed0-4c65-95a8-fe83ff37e9df",
+		"8b0be166-5988-40cf-b455-79b8c7fb03de"
+	],
+	"collapsedTreeItems": [],
+	"reverseStats": {}
+}

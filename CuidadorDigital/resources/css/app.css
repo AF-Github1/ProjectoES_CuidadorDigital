@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/resources/views/*.blade.php';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    /* Typography */
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Brand Primary (#fc9003 industrial orange) */
+    --color-brand-50: #fff8eb;
+    --color-brand-100: #ffecc7;
+    --color-brand-200: #ffd78a;
+    --color-brand-300: #ffbc4d;
+    --color-brand-400: #ffa31f;
+    --color-brand-500: #fc9003;
+    --color-brand-600: #df7400;
+    --color-brand-700: #b85804;
+    --color-brand-800: #95450b;
+    --color-brand-900: #7a390d;
+    --color-brand-950: #461c02;
+
+    /* Secondary (#1a1816 charcoal black) & Accent (#f5f5f5 crisp off-white) */
+    --color-secondary: #1a1816;
+    --color-secondary-soft: #2c2926;
+    --color-accent-50: #fafafa;
+    --color-accent-100: #f5f5f5;
+    --color-accent-200: #e7e5e4;
+
+    /* Semantic Surface & Ink */
+    --color-surface: #ffffff;
+    --color-surface-muted: #f5f5f5;
+    --color-ink: #1a1816;
+    --color-ink-muted: #57534e;
+
+    /* Rental & Equipment Status Colours */
+    --color-status-reserved: #c2410c;
+    --color-status-reserved-bg: #ffedd5;
+    --color-status-active: #a16207;
+    --color-status-active-bg: #fef9c3;
+    --color-status-returned: #15803d;
+    --color-status-returned-bg: #dcfce7;
+    --color-status-cancelled: #6b3e26;
+    --color-status-cancelled-bg: #efe3db;
+    --color-status-pending: #57534e;
+    --color-status-pending-bg: #e7e5e4;
+    --color-status-overdue: #b91c1c;
+    --color-status-overdue-bg: #fee2e2;
+
+    /* Sharp Corner Radius System */
+    --radius-card: 0px;
+    --radius-control: 0px;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        background-color: var(--color-surface-muted);
+    }
+
+    h1, h2, h3, h4, .font-display {
+        font-family: var(--font-display);
+    }
+}
+
+@layer components {
+    .container-app {
+        @apply mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
+        border-radius: var(--radius-control);
+    }
+
+    .btn-primary {
+        @apply border-brand-500 bg-brand-500 text-secondary hover:border-brand-600 hover:bg-brand-600;
+    }
+
+    .btn-secondary {
+        @apply border-secondary bg-secondary text-white hover:border-secondary-soft hover:bg-secondary-soft;
+    }
+
+    .btn-danger {
+        @apply border-status-overdue bg-status-overdue text-white hover:opacity-90;
+    }
+
+    .btn-ghost {
+        @apply border-stone-300 bg-surface text-ink hover:border-secondary hover:bg-accent-100;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    .btn-lg {
+        @apply px-6 py-3 text-base;
+    }
+
+    .form-label {
+        @apply block text-xs font-semibold uppercase tracking-wider text-ink;
+    }
+
+    .form-error {
+        @apply mt-1 text-xs font-medium text-status-overdue;
+    }
+
+    .input {
+        @apply block w-full border border-stone-300 bg-surface px-3 py-2 text-sm text-ink placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500;
+        border-radius: var(--radius-control);
+    }
+
+    .input-error {
+        @apply border-status-overdue focus:border-status-overdue focus:ring-status-overdue;
+    }
+
+    .card {
+        @apply border border-stone-200 bg-surface;
+        border-radius: var(--radius-card);
+    }
+
+    .status-reserved {
+        @apply border border-status-reserved/30 bg-status-reserved-bg text-status-reserved;
+    }
+
+    .status-active {
+        @apply border border-status-active/30 bg-status-active-bg text-status-active;
+    }
+
+    .status-returned {
+        @apply border border-status-returned/30 bg-status-returned-bg text-status-returned;
+    }
+
+    .status-cancelled {
+        @apply border border-status-cancelled/30 bg-status-cancelled-bg text-status-cancelled;
+    }
+
+    .status-pending {
+        @apply border border-status-pending/30 bg-status-pending-bg text-status-pending;
+    }
+
+    .status-overdue {
+        @apply border border-status-overdue/30 bg-status-overdue-bg text-status-overdue;
+    }
+}
