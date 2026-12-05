@@ -1,0 +1,730 @@
+openapi: 3.0.3
+info:
+  title: Cuidador Digital REST API
+  version: 1.0.0
+  description: >-
+    Versioned Experience (/api/v1/*) and Process (/api/process/*) REST API for
+    Cuidador Digital. Authentication uses Laravel Sanctum Bearer tokens for
+    users and X-Device-Token headers for IoT telemetry endpoints.
+servers:
+  - url: https://cuidadordigital.store/api
+    description: Production (AWS eu-north-1)
+  - url: http://127.0.0.1:8000/api
+    description: Local development
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+    deviceToken:
+      type: apiKey
+      in: header
+      name: X-Device-Token
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        message: { type: string }
+    ValidationErrorResponse:
+      type: object
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string, nullable: true }
+        role: { type: string, enum: [patient, caregiver] }
+        birth_date: { type: string, format: date, nullable: true }
+        conditions: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+    NucleusConfig:
+      type: object
+      properties:
+        notification_interval_minutes: { type: integer }
+        notification_retries: { type: integer }
+        device_timeout_minutes: { type: integer }
+    Nucleus:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        patient_id: { type: integer, nullable: true }
+        super_admin_id: { type: integer }
+        device_status: { type: string, enum: [online, offline, unknown] }
+        last_device_heartbeat_at: { type: string, format: date-time, nullable: true }
+        config: { $ref: '#/components/schemas/NucleusConfig' }
+        my_permission: { type: string, enum: [basic, edit, full], nullable: true }
+        is_super_admin: { type: boolean }
+    NucleusMember:
+      type: object
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        permission: { type: string, enum: [basic, edit, full] }
+        is_super_admin: { type: boolean }
+        permission_label: { type: string }
+        user: { $ref: '#/components/schemas/User' }
+    InviteLink:
+      type: object
+      properties:
+        id: { type: integer }
+        token: { type: string }
+        code: { type: string }
+        url: { type: string, format: uri }
+        permission: { type: string, enum: [basic, edit, full] }
+        expires_at: { type: string, format: date-time }
+        used_at: { type: string, format: date-time, nullable: true }
+        is_valid: { type: boolean }
+    Channel:
+      type: object
+      properties:
+        id: { type: integer }
+        channel_type: { type: string, enum: [email, webhook, whatsapp] }
+        label: { type: string, nullable: true }
+        address: { type: string }
+        is_active: { type: boolean }
+        last_error: { type: string, nullable: true }
+    Medication:
+      type: object
+      properties:
+        id: { type: integer }
+        nucleus_id: { type: integer }
+        name: { type: string }
+        dosage_quantity: { type: number }
+        unit_type: { type: string }
+        total_quantity: { type: number }
+        min_quantity: { type: number }
+        status: { type: string, enum: [normal, low_stock, out_of_stock, expired] }
+        expiry_date: { type: string, format: date, nullable: true }
+        added_date: { type: string, format: date }
+        opened_at: { type: string, format: date, nullable: true }
+        description: { type: string, nullable: true }
+        is_open_too_long: { type: boolean }
+    Schedule:
+      type: object
+      properties:
+        id: { type: integer }
+        nucleus_id: { type: integer }
+        label: { type: string, nullable: true }
+        times_to_take:
+          type: array
+          items: { type: string, example: '08:30' }
+        week_days:
+          type: array
+          items: { type: integer, minimum: 0, maximum: 6 }
+        start_date: { type: string, format: date }
+        end_date: { type: string, format: date, nullable: true }
+        is_active: { type: boolean }
+        medications:
+          type: array
+          items: { $ref: '#/components/schemas/Medication' }
+    DoseLog:
+      type: object
+      properties:
+        id: { type: integer }
+        nucleus_id: { type: integer }
+        schedule_id: { type: integer }
+        medication_id: { type: integer }
+        medication_name: { type: string }
+        scheduled_for: { type: string, format: date-time }
+        status: { type: string, enum: [pending, confirmed, missed] }
+        consumed_dose: { type: number, nullable: true }
+        consumed_at: { type: string, format: date-time, nullable: true }
+        confirmed_by: { type: integer, nullable: true }
+        reminder_count: { type: integer }
+    MetricConfig:
+      type: object
+      properties:
+        id: { type: integer }
+        nucleus_id: { type: integer }
+        metric_type: { type: string }
+        webhook_source: { type: string, nullable: true }
+        unit: { type: string }
+        min_limit: { type: number }
+        max_limit: { type: number }
+        is_active: { type: boolean }
+    MetricRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        nucleus_id: { type: integer }
+        patient_id: { type: integer, nullable: true }
+        metric_config_id: { type: integer }
+        value: { type: number }
+        unit: { type: string }
+        is_irregular: { type: boolean }
+        recorded_at: { type: string, format: date-time }
+    LocationRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        patient_id: { type: integer }
+        nucleus_id: { type: integer }
+        recorded_at: { type: string, format: date-time }
+        location:
+          type: object
+          properties:
+            id: { type: integer }
+            location_name: { type: string }
+            latitude: { type: number }
+            longitude: { type: number }
+    Notification:
+      type: object
+      properties:
+        id: { type: integer }
+        nucleus_id: { type: integer }
+        event_type: { type: string }
+        severity: { type: string, enum: [info, warning, critical] }
+        occurred_at: { type: string, format: date-time }
+        message: { type: string }
+        status: { type: string, enum: [unread, pending, resolved] }
+        resolved_at: { type: string, format: date-time, nullable: true }
+        external_delivery_failed: { type: boolean }
+paths:
+  /health:
+    get:
+      summary: Service health probe
+      responses:
+        '200': { description: Service healthy }
+        '503': { description: Service degraded }
+  /v1/auth/register:
+    post:
+      summary: Register a patient or caregiver account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role, name, email, phone, password, password_confirmation]
+              properties:
+                role: { type: string, enum: [patient, caregiver] }
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string }
+                password: { type: string, minLength: 8 }
+                password_confirmation: { type: string }
+                invite_token: { type: string, nullable: true }
+      responses:
+        '201': { description: Account registered and Bearer token issued }
+        '422': { description: Validation error }
+        '429': { description: Rate limited }
+  /v1/auth/login:
+    post:
+      summary: Authenticate and issue Sanctum Bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                device_name: { type: string }
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+        '429': { description: Too many login attempts }
+  /v1/auth/me:
+    get:
+      summary: Get authenticated user and nuclei
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Current user profile }
+        '401': { description: Unauthenticated }
+  /v1/auth/logout:
+    post:
+      summary: Revoke current Sanctum access token
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Token revoked }
+        '401': { description: Unauthenticated }
+  /v1/nuclei:
+    get:
+      summary: List nuclei accessible to authenticated user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Nucleus collection }
+  /v1/nuclei/{nucleus}:
+    delete:
+      summary: Delete nucleus (Super Admin only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '403': { description: Forbidden }
+  /v1/nuclei/{nucleus}/config:
+    get:
+      summary: Get nucleus configuration
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Config payload }
+    patch:
+      summary: Update nucleus configuration (Full Admin+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated config }
+        '403': { description: Forbidden }
+        '422': { description: Validation error }
+  /v1/nuclei/{nucleus}/dashboard:
+    get:
+      summary: Get nucleus adherence KPIs, charts, and recent notifications
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200': { description: Dashboard analytics }
+  /v1/nuclei/{nucleus}/reports/export:
+    get:
+      summary: Export nucleus report as JSON or CSV
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: format
+          in: query
+          schema: { type: string, enum: [json, csv] }
+      responses:
+        '200': { description: Exported report }
+  /v1/nuclei/{nucleus}/invites:
+    post:
+      summary: Create single-use invite link & code (Full Admin+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Invite created }
+        '403': { description: Forbidden }
+  /v1/nuclei/invites/{token}/accept:
+    post:
+      summary: Accept invite by token or short code
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Joined nucleus }
+        '422': { description: Invalid or expired invite }
+  /v1/nuclei/{nucleus}/members:
+    get:
+      summary: List nucleus members
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Member list }
+  /v1/nuclei/{nucleus}/members/{user}:
+    patch:
+      summary: Update member permission
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: user
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Permission updated }
+        '403': { description: Forbidden }
+  /v1/nuclei/{nucleus}/super-admin/transfer:
+    post:
+      summary: Transfer Super Admin leadership
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Transferred }
+        '403': { description: Forbidden }
+  /v1/nuclei/{nucleus}/channels:
+    get:
+      summary: List external alert channels
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Channel list }
+    post:
+      summary: Create external alert channel (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Channel created }
+        '403': { description: Forbidden }
+  /v1/nuclei/{nucleus}/channels/{channel}:
+    delete:
+      summary: Delete external alert channel (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: channel
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+  /v1/nuclei/{nucleus}/metrics:
+    get:
+      summary: List configured biometric metrics
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Metric configs }
+    post:
+      summary: Create biometric metric config (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Created }
+  /v1/patients/{patient}/locations:
+    get:
+      summary: Retrieve patient location history
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: patient
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200': { description: Location history }
+        '403': { description: Forbidden }
+  /v1/nuclei/{nucleus}/notifications:
+    get:
+      summary: List nucleus notifications
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { type: string, enum: [unread, pending, resolved] }
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: Notification feed }
+  /v1/nuclei/{nucleus}/notifications/{notification}:
+    patch:
+      summary: Update/resolve notification status
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: notification
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated }
+        '403': { description: Forbidden }
+        '404': { description: Not found }
+  /v1/nuclei/{nucleus}/meds:
+    get:
+      summary: List nucleus medications
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Medications list }
+    post:
+      summary: Create medication (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Created }
+        '403': { description: Forbidden }
+  /v1/nuclei/{nucleus}/meds/{medication}:
+    patch:
+      summary: Update medication/stock (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: medication
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated }
+        '404': { description: Not found }
+    delete:
+      summary: Delete medication (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: medication
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+  /v1/nuclei/{nucleus}/schedules:
+    get:
+      summary: List nucleus schedules
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Schedules list }
+    post:
+      summary: Create schedule (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Created }
+        '422': { description: Validation error }
+  /v1/nuclei/{nucleus}/schedules/{schedule}:
+    delete:
+      summary: Delete schedule (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: schedule
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+  /v1/nuclei/{nucleus}/schedules/{schedule}/consumption:
+    post:
+      summary: Confirm dose consumption and decrement stock (SD1)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: schedule
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Dose confirmed }
+        '403': { description: Forbidden }
+  /v1/nuclei/{nucleus}/today-snapshot:
+    get:
+      summary: Compact JSON snapshot of today's doses for offline cache
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Today snapshot }
+  /v1/nuclei/{nucleus}/live-state:
+    get:
+      summary: Live notification and state polling payload
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: since
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        '200': { description: Live state payload }
+  /process/auth/register:
+    post:
+      summary: Process alias for account registration
+      responses:
+        '201': { description: Registered }
+  /process/auth/login:
+    post:
+      summary: Process alias for login
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /process/nuclei/{nucleus}/meds:
+    post:
+      summary: Process endpoint to create medication
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Created }
+  /process/nuclei/{nucleus}/schedules:
+    post:
+      summary: Process endpoint to create schedule
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Created }
+  /process/nuclei/{nucleus}/schedules/{schedule}/consumption:
+    post:
+      summary: Process endpoint to record dose consumption (SD1)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: schedule
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Dose confirmed }
+  /process/patients/{patient}/metrics:
+    post:
+      summary: Ingest biometric reading from IoT device (SD2)
+      security:
+        - deviceToken: []
+        - bearerAuth: []
+      parameters:
+        - name: patient
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                metric_config_id: { type: integer }
+                metric_type: { type: string }
+                value: { type: number }
+                recorded_at: { type: string, format: date-time }
+      responses:
+        '201': { description: Reading recorded }
+        '401': { description: Unauthenticated device or user }
+  /process/patients/{patient}/locations:
+    post:
+      summary: Ingest patient GPS location from IoT device
+      security:
+        - deviceToken: []
+        - bearerAuth: []
+      parameters:
+        - name: patient
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [latitude, longitude, location_name]
+              properties:
+                latitude: { type: number }
+                longitude: { type: number }
+                location_name: { type: string }
+                recorded_at: { type: string, format: date-time }
+      responses:
+        '201': { description: Location recorded }
+        '401': { description: Unauthenticated device or user }

@@ -63,7 +63,10 @@ class StoreScheduleRequest extends FormRequest
         return [
             function (Validator $validator): void {
                 /** @var Nucleus|null $nucleus */
-                $nucleus = $this->attributes->get('current_nucleus');
+                $routeNucleus = $this->route('nucleus');
+                $nucleus = $routeNucleus instanceof Nucleus
+                    ? $routeNucleus
+                    : $this->attributes->get('current_nucleus');
                 $medicationIds = $this->input('medication_ids');
 
                 if ($nucleus === null || ! is_array($medicationIds) || $medicationIds === []) {
