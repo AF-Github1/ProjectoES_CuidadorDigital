@@ -39,7 +39,7 @@ class BiometricService
             'is_active' => $data['is_active'] ?? true,
         ]);
 
-        Cache::forget("dashboard:nucleus:{$nucleus->id}");
+        DashboardService::forgetForNucleus($nucleus->id);
 
         Log::info('biometric.config_created', [
             'nucleus_id' => $nucleus->id,
@@ -118,7 +118,7 @@ class BiometricService
             return $record;
         });
 
-        Cache::forget("dashboard:nucleus:{$nucleus->id}");
+        DashboardService::forgetForNucleus($nucleus->id);
 
         return $record;
     }

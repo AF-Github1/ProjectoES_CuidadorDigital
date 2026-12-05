@@ -8,14 +8,20 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Biometric\LocationController;
 use App\Http\Controllers\Biometric\MetricConfigController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\ReportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LiveStateController;
 use App\Http\Controllers\Medication\DoseConfirmationController;
 use App\Http\Controllers\Medication\MedicationController;
 use App\Http\Controllers\Medication\ScheduleController;
+use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Nucleus\InviteController;
 use App\Http\Controllers\Nucleus\NucleusController;
 use App\Http\Controllers\Nucleus\NucleusMemberController;
+use App\Http\Controllers\Settings\ChannelController;
+use App\Http\Controllers\Settings\NucleusConfigController;
+use App\Http\Controllers\Settings\SettingsController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -49,9 +55,6 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
     Route::get('/inicio', [HomeController::class, 'index'])->name('home');
-    Route::view('/dashboard', 'dashboard.index')->name('dashboard.index');
-    Route::view('/definicoes', 'settings.index')->name('settings.index');
-
     Route::post('/nucleo/selecionar', [ActiveNucleusController::class, 'store'])->name('nucleus.switch');
 
     Route::post('/convites/codigo', [InviteController::class, 'acceptByCode'])->name('invites.accept-code');
@@ -62,6 +65,30 @@ Route::middleware('auth')->group(function () {
     Route::patch('/definicoes/palavra-passe', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
 
     Route::middleware('nucleus.member')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+        Route::get('/dashboard/exportar-csv', [ReportController::class, 'csv'])->name('dashboard.export.csv');
+        Route::get('/dashboard/relatorio', [ReportController::class, 'visual'])->name('dashboard.export.visual');
+
+        Route::get('/notificacoes', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::patch('/notificacoes/{notification}', [NotificationController::class, 'update'])
+            ->whereNumber('notification')
+            ->name('notifications.update');
+
+        Route::get('/definicoes', [SettingsController::class, 'index'])->name('settings.index');
+        Route::get('/definicoes/notificacoes', [NucleusConfigController::class, 'edit'])->name('settings.notifications.edit');
+        Route::patch('/definicoes/notificacoes', [NucleusConfigController::class, 'update'])->name('settings.notifications.update');
+        Route::get('/definicoes/membros', [NucleusMemberController::class, 'index'])->name('settings.members.index');
+        Route::get('/definicoes/convidar', [InviteController::class, 'index'])->name('settings.invites.index');
+        Route::get('/definicoes/canais', [ChannelController::class, 'index'])->name('settings.channels.index');
+        Route::post('/definicoes/canais', [ChannelController::class, 'store'])->name('settings.channels.store');
+        Route::post('/definicoes/canais/{channel}/testar', [ChannelController::class, 'test'])
+            ->whereNumber('channel')
+            ->name('settings.channels.test');
+        Route::delete('/definicoes/canais/{channel}', [ChannelController::class, 'destroy'])
+            ->whereNumber('channel')
+            ->name('settings.channels.destroy');
+        Route::get('/definicoes/exportar', [SettingsController::class, 'exportJson'])->name('settings.export');
+
         Route::get('/inventario', [MedicationController::class, 'index'])->name('inventory.index');
         Route::get('/inventario/novo', [MedicationController::class, 'create'])->name('inventory.create');
         Route::post('/inventario', [MedicationController::class, 'store'])->name('inventory.store');

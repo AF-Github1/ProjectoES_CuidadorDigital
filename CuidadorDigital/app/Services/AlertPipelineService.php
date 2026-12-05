@@ -47,7 +47,7 @@ class AlertPipelineService
             }
         }
 
-        Cache::forget("dashboard:nucleus:{$nucleus->id}");
+        DashboardService::forgetForNucleus($nucleus->id);
         Cache::forget("live_state:nucleus:{$nucleus->id}");
 
         Log::info('alert.dispatched', [

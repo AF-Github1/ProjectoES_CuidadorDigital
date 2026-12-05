@@ -16,7 +16,6 @@ use App\Models\Nucleus;
 use App\Models\NucleusNotification;
 use App\Models\Schedule;
 use App\Models\User;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -103,7 +102,7 @@ class ConsumptionService
             return $lockedLog;
         });
 
-        Cache::forget("dashboard:nucleus:{$confirmedLog->nucleus_id}");
+        DashboardService::forgetForNucleus($confirmedLog->nucleus_id);
 
         Log::info('dose.confirmed', [
             'nucleus_id' => $confirmedLog->nucleus_id,

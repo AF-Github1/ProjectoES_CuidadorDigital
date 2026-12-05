@@ -10,12 +10,34 @@ use App\Models\NucleusMember;
 use App\Services\NucleusMemberService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class NucleusMemberController extends Controller
 {
     public function __construct(
         private readonly NucleusMemberService $memberService,
     ) {}
+
+    public function index(Request $request): View
+    {
+        /** @var Nucleus|null $nucleus */
+        $nucleus = $request->attributes->get('current_nucleus');
+        if ($nucleus === null) {
+            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
+        }
+
+        $members = $nucleus->members()
+            ->with('user')
+            ->orderByDesc('is_super_admin')
+            ->orderBy('id')
+            ->get();
+
+        return view('settings.members', [
+            'nucleus' => $nucleus,
+            'members' => $members,
+            'currentUser' => $request->user(),
+        ]);
+    }
 
     public function update(UpdateMemberPermissionRequest $request, Nucleus $nucleus, NucleusMember $member): RedirectResponse
     {

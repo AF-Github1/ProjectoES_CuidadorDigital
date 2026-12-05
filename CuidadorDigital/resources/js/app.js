@@ -282,4 +282,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
         syncRoleCards();
     }
+
+    // One-click clipboard copy for invite links and codes
+    document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const value = btn.getAttribute('data-copy-text');
+            if (!value || !navigator.clipboard) return;
+            const originalLabel = btn.textContent;
+            try {
+                await navigator.clipboard.writeText(value);
+                btn.textContent = 'Copiado!';
+                window.setTimeout(() => {
+                    btn.textContent = originalLabel;
+                }, 2000);
+            } catch {
+                // Ignore clipboard errors gracefully.
+            }
+        });
+    });
+
+    // Browser Web Notifications permission trigger
+    document.querySelectorAll('[data-enable-browser-notifications]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (!('Notification' in window)) {
+                btn.textContent = 'Não suportado neste navegador';
+                return;
+            }
+            const result = await Notification.requestPermission();
+            btn.textContent = result === 'granted' ? 'Notificações ativadas' : 'Permissão recusada';
+        });
+    });
 });

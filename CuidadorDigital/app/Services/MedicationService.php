@@ -147,7 +147,7 @@ class MedicationService
 
     private function invalidateCache(int $nucleusId): void
     {
-        Cache::forget("dashboard:nucleus:{$nucleusId}");
+        DashboardService::forgetForNucleus($nucleusId);
         Cache::forget("schedules:nucleus:{$nucleusId}");
     }
 }

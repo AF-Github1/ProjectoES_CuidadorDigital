@@ -23,6 +23,26 @@ class InviteController extends Controller
         private readonly ActiveNucleusResolver $nucleusResolver,
     ) {}
 
+    public function index(Request $request): View
+    {
+        /** @var Nucleus|null $nucleus */
+        $nucleus = $request->attributes->get('current_nucleus');
+        if ($nucleus === null) {
+            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
+        }
+
+        Gate::authorize('createInvite', $nucleus);
+
+        return view('settings.invites', [
+            'nucleus' => $nucleus,
+            'invites' => $nucleus->inviteLinks()
+                ->with(['creator', 'usedByUser'])
+                ->orderByDesc('id')
+                ->limit(20)
+                ->get(),
+        ]);
+    }
+
     public function show(Request $request, string $token): View
     {
         $invite = null;
