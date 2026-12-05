@@ -4,6 +4,7 @@ use App\Exceptions\DomainException;
 use App\Http\Middleware\AttachLogContext;
 use App\Http\Middleware\AuthenticateDeviceOrSanctum;
 use App\Http\Middleware\EnsureNucleusMember;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->append(AttachLogContext::class);
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
             'nucleus.member' => EnsureNucleusMember::class,
