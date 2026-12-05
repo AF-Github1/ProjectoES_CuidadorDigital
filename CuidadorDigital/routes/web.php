@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Biometric\LocationController;
+use App\Http\Controllers\Biometric\MetricConfigController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Medication\DoseConfirmationController;
 use App\Http\Controllers\Medication\MedicationController;
@@ -81,6 +83,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/tomas/{doseLog}/confirmar', [DoseConfirmationController::class, 'store'])
             ->whereNumber('doseLog')
             ->name('doses.confirm');
+
+        Route::get('/metricas/nova', [MetricConfigController::class, 'create'])->name('metrics.create');
+        Route::post('/metricas', [MetricConfigController::class, 'store'])->name('metrics.store');
+        Route::patch('/metricas/{metricConfig}', [MetricConfigController::class, 'update'])
+            ->whereNumber('metricConfig')
+            ->name('metrics.update');
+        Route::delete('/metricas/{metricConfig}', [MetricConfigController::class, 'destroy'])
+            ->whereNumber('metricConfig')
+            ->name('metrics.destroy');
+
+        Route::get('/localizacoes', [LocationController::class, 'index'])->name('locations.index');
     });
 
     Route::middleware('nucleus.member')

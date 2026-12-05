@@ -2,6 +2,7 @@
 
 use App\Exceptions\DomainException;
 use App\Http\Middleware\AttachLogContext;
+use App\Http\Middleware\AuthenticateDeviceOrSanctum;
 use App\Http\Middleware\EnsureNucleusMember;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'nucleus.member' => EnsureNucleusMember::class,
+            'device.or.sanctum' => AuthenticateDeviceOrSanctum::class,
         ]);
 
         // Ensure authentication runs before resolving nucleus membership.
