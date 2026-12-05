@@ -48,9 +48,9 @@ class CartController extends Controller
             ->with('success', "{$equipment->name} adicionado ao carrinho.");
     }
 
-    public function destroy(Equipment $equipment, CartService $cart): RedirectResponse
+    public function destroy(int $equipment, CartService $cart): RedirectResponse
     {
-        $cart->remove((int) $equipment->pin);
+        $cart->remove($equipment);
 
         return redirect()
             ->route('cart.index')

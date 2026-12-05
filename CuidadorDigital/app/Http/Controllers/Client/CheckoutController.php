@@ -11,6 +11,7 @@ use App\Services\CartService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -68,7 +69,7 @@ class CheckoutController extends Controller
 
                 $quote = Rentals::quote(
                     $client,
-                    $cart->pins(),
+                    $items->pluck('pin')->map(fn ($p): int => (int) $p)->all(),
                     $fromDate,
                     $untilDate,
                     $previewDestination
@@ -96,7 +97,8 @@ class CheckoutController extends Controller
 
     public function store(CheckoutRequest $request, CartService $cart): RedirectResponse
     {
-        $pins = $cart->pins();
+        $items = $cart->items();
+        $pins = $items->pluck('pin')->map(fn ($p): int => (int) $p)->all();
 
         if ($pins === []) {
             return redirect()
@@ -105,43 +107,46 @@ class CheckoutController extends Controller
         }
 
         $client = $request->user('client');
-        $destination = null;
-
-        if ($request->isCreatingWorksite()) {
-            $municipality = (string) $request->validated('municipality');
-            $coords = config("rentals.municipalities.{$municipality}", [37.7412, -25.6756]);
-            $address = trim((string) $request->validated('address'));
-            $name = trim((string) ($request->validated('worksite_name') ?? ''));
-
-            $destination = Location::create([
-                'name' => $name !== '' ? $name : "Obra {$municipality}",
-                'address' => str_contains(mb_strtolower($address), mb_strtolower($municipality))
-                    ? $address
-                    : "{$address}, {$municipality}",
-                'postal_code' => $request->validated('postal_code'),
-                'type' => 'worksite',
-                'latitude' => (float) $coords[0],
-                'longitude' => (float) $coords[1],
-                'id_technician' => null,
-                'id_user' => $client->id_user,
-            ]);
-        } elseif ($request->filled('id_location')) {
-            $destination = Location::query()
-                ->where('id_location', $request->integer('id_location'))
-                ->where('id_user', $client->id_user)
-                ->where('type', 'worksite')
-                ->first();
-        }
 
         try {
-            $rental = Rentals::create(
-                client: $client,
-                pins: $pins,
-                from: (string) $request->validated('from'),
-                until: (string) $request->validated('until'),
-                destination: $destination,
-                description: $request->validated('description'),
-            );
+            $rental = DB::transaction(function () use ($request, $client, $pins) {
+                $destination = null;
+
+                if ($request->isCreatingWorksite()) {
+                    $municipality = (string) $request->validated('municipality');
+                    $coords = config("rentals.municipalities.{$municipality}", [37.7412, -25.6756]);
+                    $address = trim((string) $request->validated('address'));
+                    $name = trim((string) ($request->validated('worksite_name') ?? ''));
+
+                    $destination = Location::create([
+                        'name' => $name !== '' ? $name : "Obra {$municipality}",
+                        'address' => str_contains(mb_strtolower($address), mb_strtolower($municipality))
+                            ? $address
+                            : "{$address}, {$municipality}",
+                        'postal_code' => $request->validated('postal_code'),
+                        'type' => 'worksite',
+                        'latitude' => (float) $coords[0],
+                        'longitude' => (float) $coords[1],
+                        'id_technician' => null,
+                        'id_user' => $client->id_user,
+                    ]);
+                } elseif ($request->filled('id_location')) {
+                    $destination = Location::query()
+                        ->where('id_location', $request->integer('id_location'))
+                        ->where('id_user', $client->id_user)
+                        ->where('type', 'worksite')
+                        ->first();
+                }
+
+                return Rentals::create(
+                    client: $client,
+                    pins: $pins,
+                    from: (string) $request->validated('from'),
+                    until: (string) $request->validated('until'),
+                    destination: $destination,
+                    description: $request->validated('description'),
+                );
+            });
         } catch (EquipmentUnavailable|InvalidArgumentException $e) {
             return back()
                 ->withInput()

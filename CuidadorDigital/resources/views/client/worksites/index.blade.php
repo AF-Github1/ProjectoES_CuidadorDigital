@@ -68,15 +68,24 @@
                             Editar
                         </a>
 
-                        <form method="POST" action="{{ route('client.worksites.destroy', $worksite) }}">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-ghost btn-sm">
-                                Eliminar
-                            </button>
-                        </form>
+                        <button
+                            type="button"
+                            data-modal-open="delete-worksite-modal-{{ $worksite->id_location }}"
+                            class="btn btn-ghost btn-sm"
+                        >
+                            Eliminar
+                        </button>
                     </div>
                 </article>
+
+                <x-modal-confirm
+                    :id="'delete-worksite-modal-' . $worksite->id_location"
+                    title="Eliminar obra"
+                    :message="'Tem a certeza que pretende eliminar a obra &quot;' . $worksite->name . '&quot;? Esta ação não pode ser revertida.'"
+                    :action="route('client.worksites.destroy', $worksite)"
+                    method="DELETE"
+                    confirm-label="Eliminar obra"
+                />
             @endforeach
         </div>
     @endif

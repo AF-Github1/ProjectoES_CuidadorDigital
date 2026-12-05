@@ -92,7 +92,7 @@ class SpecificationController extends Controller
 
     public function destroy(Request $request, Specification $specification): RedirectResponse
     {
-        if ($specification->equipment()->exists()) {
+        if ($specification->equipment()->withTrashed()->exists()) {
             return redirect()
                 ->route('admin.specifications.index')
                 ->with('error', "Não é possível eliminar a especificação #{$specification->cat_code} porque existem equipamentos associados.");

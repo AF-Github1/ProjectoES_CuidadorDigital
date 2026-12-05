@@ -152,4 +152,29 @@ class PricingCalculatorTest extends TestCase
         $this->assertSame(0.00, $quote->delivery);
         $this->assertSame(270.00, $quote->total);
     }
+
+    public function test_azores_spring_forward_dst_sunday_counts_exact_calendar_days(): void
+    {
+        $unit = $this->makeUnit(10000008, 100.00);
+
+        // 2026-03-29 is Atlantic/Azores DST spring-forward (23-hour day)
+        $from = Carbon::parse('2026-03-29', 'Atlantic/Azores');
+        $until = Carbon::parse('2026-03-30', 'Atlantic/Azores');
+
+        $quote = $this->calculator->quote([$unit], $from, $until, null);
+        $this->assertSame(2, $quote->days);
+        $this->assertSame(200.00, $quote->total);
+
+        $rental = new RentalRecord([
+            'order_status' => RentalStatus::Active,
+            'rental_date' => '2026-03-28',
+            'max_return_date' => '2026-03-29',
+            'price' => 200.00,
+        ]);
+        $rental->setRelation('equipment', new EloquentCollection([$unit]));
+
+        $extQuote = $this->calculator->extensionQuote($rental, Carbon::parse('2026-03-30', 'Atlantic/Azores'));
+        $this->assertSame(1, $extQuote->days);
+        $this->assertSame(100.00, $extQuote->total);
+    }
 }

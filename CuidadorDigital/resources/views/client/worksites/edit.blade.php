@@ -29,6 +29,7 @@
                         name="name"
                         type="text"
                         value="{{ old('name', $worksite->name) }}"
+                        placeholder="Ex.: Obra Loteamento São Gonçalo"
                         required
                         class="input mt-1.5 @error('name') input-error @enderror"
                     >
@@ -42,6 +43,7 @@
                         name="address"
                         type="text"
                         value="{{ old('address', $worksite->address) }}"
+                        placeholder="Rua, número ou zona"
                         required
                         class="input mt-1.5 @error('address') input-error @enderror"
                     >
@@ -56,6 +58,7 @@
                             name="postal_code"
                             type="text"
                             value="{{ old('postal_code', $worksite->postal_code) }}"
+                            placeholder="9500-000"
                             class="input mt-1.5 @error('postal_code') input-error @enderror"
                         >
                         @error('postal_code')<p class="form-error">{{ $message }}</p>@enderror
@@ -69,6 +72,7 @@
                             required
                             class="input mt-1.5 @error('municipality') input-error @enderror"
                         >
+                            <option value="">— Selecione o concelho —</option>
                             @foreach ($municipalities as $municipality)
                                 <option
                                     value="{{ $municipality }}"
@@ -82,7 +86,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between border-t border-stone-200 pt-5">
+                <div class="flex flex-col-reverse gap-3 border-t border-stone-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <a href="{{ route('client.worksites.index') }}" class="btn btn-ghost">
                         Cancelar
                     </a>

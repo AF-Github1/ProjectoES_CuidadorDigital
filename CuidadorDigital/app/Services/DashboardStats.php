@@ -40,14 +40,27 @@ class DashboardStats
         ];
     }
 
-    public function usageByMonth(?Client $client = null, int $months = 12, ?int $categoryId = null): array
-    {
+    public function usageByMonth(
+        ?Client $client = null,
+        int $months = 12,
+        ?int $categoryId = null,
+        bool $includeActive = true,
+        bool $includeDiscarded = true,
+    ): array {
         $buckets = $this->monthBuckets($months);
         $labels = array_column($buckets, 'label');
         $equipmentDays = array_fill(0, count($buckets), 0);
         $rentalsStarted = array_fill(0, count($buckets), 0);
 
-        $paidRentals = $this->paidRentals($client, $categoryId);
+        if (! $includeActive && ! $includeDiscarded) {
+            return [
+                'labels' => $labels,
+                'equipment_days' => $equipmentDays,
+                'rentals' => $rentalsStarted,
+            ];
+        }
+
+        $paidRentals = $this->paidRentals($client, $categoryId, $includeActive, $includeDiscarded);
 
         foreach ($paidRentals as $rental) {
             $start = $rental->rental_date?->copy()->startOfDay();
@@ -61,9 +74,18 @@ class DashboardStats
                 $end = $start->copy();
             }
 
-            $unitCount = $categoryId !== null
-                ? $rental->equipment->where('id_category', $categoryId)->count()
-                : $rental->equipment->count();
+            $matchingEquipment = $this->filterEquipment(
+                $rental->equipment,
+                $categoryId,
+                $includeActive,
+                $includeDiscarded
+            );
+            $unitCount = $matchingEquipment->count();
+
+            if ($unitCount <= 0 && ($categoryId !== null || ! $includeActive || ! $includeDiscarded)) {
+                continue;
+            }
+
             $startKey = $start->format('Y-m');
 
             foreach ($buckets as $index => $bucket) {
@@ -79,7 +101,7 @@ class DashboardStats
                 $overlapEnd = $end->lessThan($bucket['end']) ? $end : $bucket['end'];
 
                 if ($overlapStart->lessThanOrEqualTo($overlapEnd)) {
-                    $daysInMonth = (int) $overlapStart->diffInDays($overlapEnd) + 1;
+                    $daysInMonth = (int) round($overlapStart->diffInDays($overlapEnd)) + 1;
                     $equipmentDays[$index] += $daysInMonth * $unitCount;
                 }
             }
@@ -92,18 +114,32 @@ class DashboardStats
         ];
     }
 
-    public function spendByMonth(?Client $client = null, int $months = 12, ?int $categoryId = null): array
-    {
+    public function spendByMonth(
+        ?Client $client = null,
+        int $months = 12,
+        ?int $categoryId = null,
+        bool $includeActive = true,
+        bool $includeDiscarded = true,
+    ): array {
         $buckets = $this->monthBuckets($months);
         $labels = array_column($buckets, 'label');
         $amounts = array_fill(0, count($buckets), 0.0);
+
+        if (! $includeActive && ! $includeDiscarded) {
+            return [
+                'labels' => $labels,
+                'amounts' => $amounts,
+            ];
+        }
 
         $indexByKey = [];
         foreach ($buckets as $index => $bucket) {
             $indexByKey[$bucket['key']] = $index;
         }
 
-        foreach ($this->paidRentals($client, $categoryId) as $rental) {
+        $needsProration = $categoryId !== null || ! $includeActive || ! $includeDiscarded;
+
+        foreach ($this->paidRentals($client, $categoryId, $includeActive, $includeDiscarded) as $rental) {
             $start = $rental->rental_date?->copy()->startOfDay();
             if ($start === null) {
                 continue;
@@ -112,9 +148,14 @@ class DashboardStats
             $key = $start->format('Y-m');
             if (isset($indexByKey[$key])) {
                 $price = (float) ($rental->price ?? 0.0);
-                if ($categoryId !== null) {
+                if ($needsProration) {
                     $totalUnits = $rental->equipment->count();
-                    $matchingUnits = $rental->equipment->where('id_category', $categoryId)->count();
+                    $matchingUnits = $this->filterEquipment(
+                        $rental->equipment,
+                        $categoryId,
+                        $includeActive,
+                        $includeDiscarded
+                    )->count();
                     $price = $totalUnits > 0 ? $price * ($matchingUnits / $totalUnits) : 0.0;
                 }
                 $amounts[$indexByKey[$key]] += $price;
@@ -168,7 +209,7 @@ class DashboardStats
         $today = today()->startOfDay();
         $days = $first->isFuture()
             ? 1
-            : max(1, (int) $first->diffInDays($today) + 1);
+            : max(1, (int) round($first->diffInDays($today)) + 1);
 
         $weeks = max(1, (int) ceil($days / 7));
         $months = max(1.0, $days / 30.4375);
@@ -304,7 +345,10 @@ class DashboardStats
 
         $maintenancePins = StatusRecord::query()
             ->activeBetween($today, $today->copy()->endOfDay())
-            ->when($categoryId !== null, fn ($q) => $q->whereHas('equipment', fn ($eq) => $eq->where('id_category', $categoryId)))
+            ->whereHas('equipment', function ($eq) use ($categoryId): void {
+                $eq->whereNull('equipment.deleted_at')
+                    ->when($categoryId !== null, fn ($q) => $q->where('equipment.id_category', $categoryId));
+            })
             ->distinct()
             ->pluck('pin')
             ->map(fn ($pin): int => (int) $pin)
@@ -312,14 +356,20 @@ class DashboardStats
 
         $rentedPinsQuery = DB::table('equipment_order')
             ->join('rental_record', 'equipment_order.id_record', '=', 'rental_record.id_record')
+            ->join('equipment', 'equipment_order.pin', '=', 'equipment.pin')
+            ->whereNull('equipment.deleted_at')
             ->whereIn('rental_record.order_status', RentalStatus::blockingValues())
             ->whereDate('rental_record.rental_date', '<=', $todayDate)
-            ->whereDate('rental_record.max_return_date', '>=', $todayDate);
+            ->where(function ($q) use ($todayDate): void {
+                $q->whereDate('rental_record.max_return_date', '>=', $todayDate)
+                    ->orWhere(function ($overdue) use ($todayDate): void {
+                        $overdue->where('rental_record.order_status', RentalStatus::Active->value)
+                            ->whereDate('rental_record.max_return_date', '<', $todayDate);
+                    });
+            });
 
         if ($categoryId !== null) {
-            $rentedPinsQuery
-                ->join('equipment', 'equipment_order.pin', '=', 'equipment.pin')
-                ->where('equipment.id_category', $categoryId);
+            $rentedPinsQuery->where('equipment.id_category', $categoryId);
         }
 
         $rentedPins = $rentedPinsQuery
@@ -346,9 +396,12 @@ class DashboardStats
         ];
     }
 
-    public function revenueSummary(?int $categoryId = null): array
-    {
-        $spend = $this->spendByMonth(null, 12, $categoryId);
+    public function revenueSummary(
+        ?int $categoryId = null,
+        bool $includeActive = true,
+        bool $includeDiscarded = true,
+    ): array {
+        $spend = $this->spendByMonth(null, 12, $categoryId, $includeActive, $includeDiscarded);
         $amounts = $spend['amounts'];
 
         return [
@@ -357,8 +410,21 @@ class DashboardStats
         ];
     }
 
-    public function topCategoriesByEquipmentDays(int $limit = 5, int $months = 12): array
-    {
+    public function topCategoriesByEquipmentDays(
+        int $limit = 5,
+        int $months = 12,
+        bool $includeActive = true,
+        bool $includeDiscarded = true,
+    ): array {
+        if (! $includeActive && ! $includeDiscarded) {
+            return [
+                'labels' => [],
+                'equipment_days' => [],
+                'active_days' => [],
+                'discarded_days' => [],
+            ];
+        }
+
         $buckets = $this->monthBuckets($months);
         $windowStart = $buckets[0]['start'];
         $windowEnd = $buckets[count($buckets) - 1]['end'];
@@ -369,6 +435,8 @@ class DashboardStats
             ->get();
 
         $daysByCategory = [];
+        $activeByCategory = [];
+        $discardedByCategory = [];
 
         foreach ($rentals as $rental) {
             $start = $rental->rental_date?->copy()->startOfDay();
@@ -389,20 +457,36 @@ class DashboardStats
                 continue;
             }
 
-            $days = (int) $overlapStart->diffInDays($overlapEnd) + 1;
+            $days = (int) round($overlapStart->diffInDays($overlapEnd)) + 1;
 
             foreach ($rental->equipment as $unit) {
+                $isDiscarded = $unit->trashed();
+                if ($isDiscarded && ! $includeDiscarded) {
+                    continue;
+                }
+                if (! $isDiscarded && ! $includeActive) {
+                    continue;
+                }
+
                 $catName = $unit->category?->name ?? 'Sem categoria';
                 $daysByCategory[$catName] = ($daysByCategory[$catName] ?? 0) + $days;
+                if ($isDiscarded) {
+                    $discardedByCategory[$catName] = ($discardedByCategory[$catName] ?? 0) + $days;
+                } else {
+                    $activeByCategory[$catName] = ($activeByCategory[$catName] ?? 0) + $days;
+                }
             }
         }
 
         arsort($daysByCategory);
         $top = array_slice($daysByCategory, 0, $limit, true);
+        $labels = array_keys($top);
 
         return [
-            'labels' => array_keys($top),
+            'labels' => $labels,
             'equipment_days' => array_values($top),
+            'active_days' => array_map(fn (string $label): int => $activeByCategory[$label] ?? 0, $labels),
+            'discarded_days' => array_map(fn (string $label): int => $discardedByCategory[$label] ?? 0, $labels),
         ];
     }
 
@@ -475,14 +559,46 @@ class DashboardStats
         ))->withQueryString();
     }
 
-    private function paidRentals(?Client $client, ?int $categoryId = null): Collection
-    {
+    private function paidRentals(
+        ?Client $client,
+        ?int $categoryId = null,
+        bool $includeActive = true,
+        bool $includeDiscarded = true,
+    ): Collection {
+        $filterByEquipment = $categoryId !== null || ! $includeActive || ! $includeDiscarded;
+
         return RentalRecord::query()
             ->with('equipment')
             ->whereIn('order_status', self::paidStatuses())
             ->when($client !== null, fn ($q) => $q->where('id_user', $client->id_user))
-            ->when($categoryId !== null, fn ($q) => $q->whereHas('equipment', fn ($eq) => $eq->where('id_category', $categoryId)))
+            ->when($filterByEquipment, function ($q) use ($categoryId, $includeActive, $includeDiscarded): void {
+                $q->whereHas('equipment', function ($eq) use ($categoryId, $includeActive, $includeDiscarded): void {
+                    if ($categoryId !== null) {
+                        $eq->where('equipment.id_category', $categoryId);
+                    }
+                    if ($includeActive && ! $includeDiscarded) {
+                        $eq->whereNull('equipment.deleted_at');
+                    } elseif (! $includeActive && $includeDiscarded) {
+                        $eq->whereNotNull('equipment.deleted_at');
+                    }
+                });
+            })
             ->get();
+    }
+
+    private function filterEquipment(
+        Collection $equipment,
+        ?int $categoryId,
+        bool $includeActive,
+        bool $includeDiscarded,
+    ): Collection {
+        return $equipment->filter(function (Equipment $unit) use ($categoryId, $includeActive, $includeDiscarded): bool {
+            if ($categoryId !== null && (int) $unit->id_category !== $categoryId) {
+                return false;
+            }
+
+            return $unit->trashed() ? $includeDiscarded : $includeActive;
+        });
     }
 
     private function monthBuckets(int $months): array

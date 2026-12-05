@@ -69,9 +69,20 @@ class CartService
             ->keyBy('pin');
 
         $ordered = new Collection;
+        $validPins = [];
         foreach ($pins as $pin) {
             if ($byPin->has($pin)) {
                 $ordered->push($byPin->get($pin));
+                $validPins[] = $pin;
+            }
+        }
+
+        // Prune stale/soft-deleted PINs from session so checkout and badge counts stay consistent.
+        if (count($validPins) !== count($pins) && request()->hasSession()) {
+            if ($validPins === []) {
+                session()->forget(self::SESSION_KEY);
+            } else {
+                session()->put(self::SESSION_KEY, $validPins);
             }
         }
 
@@ -80,7 +91,12 @@ class CartService
 
     public function count(): int
     {
-        return count($this->pins());
+        $pins = $this->pins();
+        if ($pins === []) {
+            return 0;
+        }
+
+        return Equipment::query()->whereIn('pin', $pins)->count();
     }
 
     public function has(int $pin): bool

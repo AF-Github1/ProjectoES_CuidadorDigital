@@ -12,11 +12,11 @@ use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
-    public function __construct(
+    public function __construct( # Instância de log
         private AdminActionLogger $logger,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View 
     {
         $q = trim((string) $request->query('q', ''));
 
@@ -100,7 +100,7 @@ class CategoryController extends Controller
 
     public function destroy(Request $request, Category $category): RedirectResponse
     {
-        if ($category->equipment()->exists()) {
+        if ($category->equipment()->withTrashed()->exists()) {
             return redirect()
                 ->route('admin.categories.index')
                 ->with('error', "Não é possível eliminar a categoria \"{$category->name}\" porque tem equipamentos associados.");
@@ -111,7 +111,8 @@ class CategoryController extends Controller
         $category->delete();
         Cache::forget('nav.categories');
 
-        $this->logger->log(
+        # Logging para ação de admins
+        $this->logger->log( 
             $request->user('admin'),
             "Eliminou a categoria \"{$name}\" (#{$id})."
         );

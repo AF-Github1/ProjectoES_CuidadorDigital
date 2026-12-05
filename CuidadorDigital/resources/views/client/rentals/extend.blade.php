@@ -39,7 +39,7 @@
                     <h2 class="font-display text-lg font-bold text-ink">1. Nova data prevista de devolução</h2>
                 </x-slot:header>
 
-                <form method="GET" action="{{ route('client.rentals.extend.create', $rental) }}" class="flex flex-col gap-4 sm:flex-row sm:items-end">
+                <form method="GET" action="{{ route('client.rentals.extend.create', $rental) }}" class="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <div class="flex-1">
                         <label for="extend-new-until" class="form-label">Nova data de devolução <span class="text-status-overdue" aria-hidden="true">*</span></label>
                         <input
@@ -49,6 +49,12 @@
                             min="{{ $minNewUntil }}"
                             value="{{ $selectedDate }}"
                             required
+                            data-sync-target="#extend-hidden-new-until"
+                            @if ($quote)
+                                data-initial-value="{{ $newUntil }}"
+                                data-stale-notice="#extend-stale-notice"
+                                data-stale-disable="#extend-submit-btn"
+                            @endif
                             class="input mt-1.5 {{ ($errors->has('new_until') || filled($dateError)) ? 'input-error' : '' }}"
                         >
                         @error('new_until')<p class="form-error">{{ $message }}</p>@enderror
@@ -57,10 +63,18 @@
                         @endif
                     </div>
 
-                    <button type="submit" class="btn btn-secondary">
+                    <button type="submit" class="btn btn-secondary sm:mt-6">
                         Calcular
                     </button>
                 </form>
+
+                @if ($quote)
+                    <div id="extend-stale-notice" class="mt-4 hidden">
+                        <x-alert type="warning" :dismissible="false">
+                            A data foi alterada. Clique em <strong>Calcular</strong> para atualizar o orçamento antes de confirmar o prolongamento.
+                        </x-alert>
+                    </div>
+                @endif
             </x-card>
 
             @if ($conflictMessage)
@@ -114,21 +128,21 @@
                         <h2 class="font-display text-lg font-bold text-ink">3. Pagamento simulado do prolongamento</h2>
                     </x-slot:header>
 
-                    <form method="POST" action="{{ route('client.rentals.extend.store', $rental) }}" class="space-y-6">
+                    <form method="POST" action="{{ route('client.rentals.extend.store', $rental) }}" data-submit-once class="space-y-6">
                         @csrf
-                        <input type="hidden" name="new_until" value="{{ $newUntil }}">
+                        <input type="hidden" id="extend-hidden-new-until" name="new_until" value="{{ $newUntil }}">
 
                         @include('payments._dummy-card-fields', [
                             'defaultHolder' => $defaultHolder,
                             'defaultExpiry' => $defaultExpiry,
                         ])
 
-                        <div class="flex flex-col gap-3 border-t border-stone-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex flex-col-reverse gap-3 border-t border-stone-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
                             <a href="{{ route('client.rentals.show', $rental) }}" class="btn btn-ghost">
                                 Cancelar
                             </a>
 
-                            <button type="submit" class="btn btn-primary btn-lg">
+                            <button type="submit" id="extend-submit-btn" class="btn btn-primary btn-lg">
                                 Confirmar prolongamento (<x-price :amount="$quote->total" />)
                             </button>
                         </div>
@@ -141,7 +155,7 @@
         <aside class="lg:col-span-1">
             <x-card>
                 <x-slot:header>
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="font-display text-lg font-bold text-ink">Aluguer atual</h2>
                         <x-badge :status="$rental->order_status" />
                     </div>

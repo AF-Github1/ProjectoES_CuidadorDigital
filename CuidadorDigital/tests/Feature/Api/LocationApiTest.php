@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\Admin;
 use App\Models\Client;
 use App\Models\Location;
+use App\Models\Technician;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -57,5 +58,27 @@ class LocationApiTest extends TestCase
 
         $this->deleteJson('/api/v1/locations/'.$id)->assertStatus(200);
         $this->assertDatabaseMissing('location', ['id_location' => $id]);
+    }
+
+    public function test_technician_base_location_is_blocked_for_guests_and_clients_and_visible_to_admins(): void
+    {
+        $technician = Technician::factory()->create(['name' => 'Técnico Privado', 'phone' => '919999888']);
+        $techBase = Location::factory()->technicianBase($technician)->create(['name' => 'Base Secreta']);
+        $client = Client::factory()->create();
+        $readOnly = Admin::factory()->readOnly()->create();
+
+        // Guest gets 403 (no technician PII leak)
+        $this->getJson('/api/v1/locations/'.$techBase->id_location)->assertStatus(403);
+
+        // Client gets 403
+        Sanctum::actingAs($client);
+        $this->getJson('/api/v1/locations/'.$techBase->id_location)->assertStatus(403);
+
+        // Admin gets 200 with technician data
+        Sanctum::actingAs($readOnly);
+        $this->getJson('/api/v1/locations/'.$techBase->id_location)
+            ->assertStatus(200)
+            ->assertJsonPath('data.id_location', $techBase->id_location)
+            ->assertJsonPath('data.technician.name', 'Técnico Privado');
     }
 }

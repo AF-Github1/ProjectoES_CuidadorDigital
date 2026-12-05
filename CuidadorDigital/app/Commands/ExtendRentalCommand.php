@@ -4,6 +4,7 @@ namespace App\Commands;
 
 use App\Commands\Contracts\Command;
 use App\Exceptions\EquipmentUnavailable;
+use App\Models\Equipment;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\RentalRecord;
@@ -32,6 +33,12 @@ class ExtendRentalCommand implements Command
 
     public function execute(): Order
     {
+        // Lock the rental row inside the surrounding transaction to prevent concurrent double-extensions.
+        $this->rental = RentalRecord::query()
+            ->whereKey($this->rental->getKey())
+            ->lockForUpdate()
+            ->firstOrFail();
+
         $state = $this->rental->state();
         if (! $state->can('extend')) {
             $state->extend($this->newUntil, 0.0); // throws InvalidRentalTransition
@@ -44,13 +51,22 @@ class ExtendRentalCommand implements Command
             throw new InvalidArgumentException('A nova data de devolução deve ser posterior à data limite atual.');
         }
 
-        $this->rental->loadMissing('equipment.specification');
+        $this->rental->load('equipment.specification');
+        $pins = $this->rental->equipment->pluck('pin')->map(fn ($p): int => (int) $p)->sort()->values()->all();
+
+        if ($pins !== []) {
+            Equipment::withTrashed()
+                ->whereIn('pin', $pins)
+                ->orderBy('pin')
+                ->lockForUpdate()
+                ->get();
+        }
 
         $extraFrom = $currentMax->copy()->addDay();
         $unavailablePins = [];
 
         foreach ($this->rental->equipment as $unit) {
-            if (! $this->availability->isAvailable($unit, $extraFrom, $targetEnd, $this->rental->id_record)) {
+            if ($unit->trashed() || ! $this->availability->isAvailable($unit, $extraFrom, $targetEnd, $this->rental->id_record)) {
                 $unavailablePins[] = (int) $unit->pin;
             }
         }

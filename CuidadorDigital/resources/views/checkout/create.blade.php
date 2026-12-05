@@ -26,7 +26,7 @@
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div class="lg:col-span-2">
-            <form method="POST" action="{{ route('checkout.store') }}" class="space-y-6">
+            <form method="POST" action="{{ route('checkout.store') }}" data-submit-once class="space-y-6">
                 @csrf
 
                 {{-- Dates --}}
@@ -45,9 +45,11 @@
                                 min="{{ now()->toDateString() }}"
                                 value="{{ $currentFrom }}"
                                 required
+                                data-min-target="#checkout-until"
+                                @error('from') aria-invalid="true" aria-describedby="checkout-from-error" @enderror
                                 class="input mt-1.5 @error('from') input-error @enderror"
                             >
-                            @error('from')<p class="form-error">{{ $message }}</p>@enderror
+                            @error('from')<p id="checkout-from-error" class="form-error">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
@@ -56,12 +58,13 @@
                                 id="checkout-until"
                                 name="until"
                                 type="date"
-                                min="{{ now()->toDateString() }}"
+                                min="{{ $currentFrom ?: now()->toDateString() }}"
                                 value="{{ $currentUntil }}"
                                 required
+                                @error('until') aria-invalid="true" aria-describedby="checkout-until-error" @enderror
                                 class="input mt-1.5 @error('until') input-error @enderror"
                             >
-                            @error('until')<p class="form-error">{{ $message }}</p>@enderror
+                            @error('until')<p id="checkout-until-error" class="form-error">{{ $message }}</p>@enderror
                         </div>
                     </div>
                 </x-card>
@@ -72,10 +75,12 @@
                         <h2 class="font-display text-lg font-bold text-ink">2. Entrega ou levantamento</h2>
                     </x-slot:header>
 
-                    <div class="space-y-5">
+                    <fieldset class="space-y-5">
+                        <legend class="sr-only">Opção de entrega ou levantamento</legend>
                         {{-- Option A: Pickup --}}
                         <label class="flex cursor-pointer items-start gap-3 border border-stone-200 p-4 hover:border-brand-500">
                             <input
+                                id="destination-mode-pickup"
                                 type="radio"
                                 name="destination_mode"
                                 value="pickup"
@@ -94,6 +99,7 @@
                         <div class="border border-stone-200 p-4">
                             <label class="flex cursor-pointer items-start gap-3">
                                 <input
+                                    id="destination-mode-existing"
                                     type="radio"
                                     name="destination_mode"
                                     value="existing"
@@ -113,6 +119,8 @@
                                 <select
                                     id="checkout-worksite"
                                     name="id_location"
+                                    data-select-radio="#destination-mode-existing"
+                                    @error('id_location') aria-invalid="true" aria-describedby="checkout-worksite-error" @enderror
                                     class="input mt-1.5 @error('id_location') input-error @enderror"
                                 >
                                     <option value="">— Selecione uma obra —</option>
@@ -125,7 +133,7 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('id_location')<p class="form-error">{{ $message }}</p>@enderror
+                                @error('id_location')<p id="checkout-worksite-error" class="form-error">{{ $message }}</p>@enderror
 
                                 @if ($worksites->isEmpty())
                                     <p class="mt-1.5 text-xs text-ink-muted">
@@ -140,6 +148,7 @@
                         <div class="border border-stone-200 p-4">
                             <label class="flex cursor-pointer items-start gap-3">
                                 <input
+                                    id="destination-mode-new"
                                     type="radio"
                                     name="destination_mode"
                                     value="new"
@@ -163,9 +172,11 @@
                                         type="text"
                                         value="{{ old('worksite_name', request('worksite_name')) }}"
                                         placeholder="Ex.: Obra Residencial Laranjeiras"
+                                        data-select-radio="#destination-mode-new"
+                                        @error('worksite_name') aria-invalid="true" aria-describedby="checkout-worksite-name-error" @enderror
                                         class="input mt-1.5 @error('worksite_name') input-error @enderror"
                                     >
-                                    @error('worksite_name')<p class="form-error">{{ $message }}</p>@enderror
+                                    @error('worksite_name')<p id="checkout-worksite-name-error" class="form-error">{{ $message }}</p>@enderror
                                 </div>
 
                                 <div class="sm:col-span-2">
@@ -176,9 +187,11 @@
                                         type="text"
                                         value="{{ old('address', request('address')) }}"
                                         placeholder="Rua, número ou zona"
+                                        data-select-radio="#destination-mode-new"
+                                        @error('address') aria-invalid="true" aria-describedby="checkout-address-error" @enderror
                                         class="input mt-1.5 @error('address') input-error @enderror"
                                     >
-                                    @error('address')<p class="form-error">{{ $message }}</p>@enderror
+                                    @error('address')<p id="checkout-address-error" class="form-error">{{ $message }}</p>@enderror
                                 </div>
 
                                 <div>
@@ -189,9 +202,11 @@
                                         type="text"
                                         value="{{ old('postal_code', request('postal_code')) }}"
                                         placeholder="9500-000"
+                                        data-select-radio="#destination-mode-new"
+                                        @error('postal_code') aria-invalid="true" aria-describedby="checkout-postal-code-error" @enderror
                                         class="input mt-1.5 @error('postal_code') input-error @enderror"
                                     >
-                                    @error('postal_code')<p class="form-error">{{ $message }}</p>@enderror
+                                    @error('postal_code')<p id="checkout-postal-code-error" class="form-error">{{ $message }}</p>@enderror
                                 </div>
 
                                 <div>
@@ -199,6 +214,8 @@
                                     <select
                                         id="checkout-municipality"
                                         name="municipality"
+                                        data-select-radio="#destination-mode-new"
+                                        @error('municipality') aria-invalid="true" aria-describedby="checkout-municipality-error" @enderror
                                         class="input mt-1.5 @error('municipality') input-error @enderror"
                                     >
                                         <option value="">— Selecione o concelho —</option>
@@ -208,11 +225,11 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    @error('municipality')<p class="form-error">{{ $message }}</p>@enderror
+                                    @error('municipality')<p id="checkout-municipality-error" class="form-error">{{ $message }}</p>@enderror
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </fieldset>
                 </x-card>
 
                 {{-- Notes --}}
@@ -227,18 +244,17 @@
                         name="description"
                         rows="3"
                         placeholder="Indicações de acesso ao estaleiro, contacto no local..."
-                        class="input mt-1.5"
+                        @error('description') aria-invalid="true" aria-describedby="checkout-description-error" @enderror
+                        class="input mt-1.5 @error('description') input-error @enderror"
                     >{{ old('description', request('description')) }}</textarea>
-                    @error('description')<p class="form-error">{{ $message }}</p>@enderror
+                    @error('description')<p id="checkout-description-error" class="form-error">{{ $message }}</p>@enderror
                 </x-card>
 
-                {{-- Actions: Preview Quote (GET) & Confirm Reservation (POST) --}}
+                {{-- Actions: Preview Quote (GET without CSRF token) & Confirm Reservation (POST) --}}
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <button
-                        type="submit"
-                        formaction="{{ route('checkout.create') }}"
-                        formmethod="GET"
-                        formnovalidate
+                        type="button"
+                        data-checkout-preview="{{ route('checkout.create') }}"
                         class="btn btn-secondary"
                     >
                         Calcular preço
@@ -282,6 +298,7 @@
                 </ul>
             </x-card>
 
+            <div id="orcamento-resumo">
             <x-card>
                 <x-slot:header>
                     <h2 class="font-display text-lg font-bold text-ink">Orçamento</h2>
@@ -336,6 +353,7 @@
                     </p>
                 @endif
             </x-card>
+            </div>
         </aside>
     </div>
 @endsection

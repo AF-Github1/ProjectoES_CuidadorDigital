@@ -60,7 +60,7 @@ class SpecificationController extends Controller
 
     public function destroy(Request $request, Specification $specification): JsonResponse
     {
-        if ($specification->equipment()->exists()) {
+        if ($specification->equipment()->withTrashed()->exists()) {
             return response()->json([
                 'message' => 'Não é possível eliminar a especificação porque existem equipamentos associados.',
             ], 422);

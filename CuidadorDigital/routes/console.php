@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('rentals:activate-due')->daily();
-Schedule::command('tickets:release-expired')->daily();
+Schedule::command('rentals:activate-due')->daily()->withoutOverlapping();
+Schedule::command('tickets:release-expired')->daily()->withoutOverlapping();

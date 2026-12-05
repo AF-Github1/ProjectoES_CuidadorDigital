@@ -102,9 +102,16 @@ class LocationController extends Controller
                 ->with('error', 'As obras pertencem aos clientes e não podem ser editadas aqui.');
         }
 
-        $data = $this->validateLocation($request);
+        $data = $this->validateLocation($request, $location);
         if ($data['type'] !== 'technician') {
             $data['id_technician'] = null;
+        }
+
+        if ($location->type === 'warehouse' && $data['type'] !== 'warehouse' && $location->equipment()->withTrashed()->exists()) {
+            return redirect()
+                ->route('admin.locations.edit', $location)
+                ->withInput()
+                ->with('error', 'Não é possível alterar o tipo deste armazém enquanto tiver equipamentos alocados.');
         }
 
         $location->update($data);
@@ -128,7 +135,13 @@ class LocationController extends Controller
                 ->with('error', 'As obras pertencem aos clientes e não podem ser eliminadas aqui.');
         }
 
-        if ($location->equipment()->exists()) {
+        if ($location->type === 'technician' && $location->id_technician !== null && $location->technician()->exists()) {
+            return redirect()
+                ->route('admin.locations.index')
+                ->with('error', "Não é possível eliminar a base técnica \"{$location->name}\" enquanto estiver associada a um técnico.");
+        }
+
+        if ($location->equipment()->withTrashed()->exists()) {
             return redirect()
                 ->route('admin.locations.index')
                 ->with('error', "Não é possível eliminar o local \"{$location->name}\" porque existem equipamentos alocados neste local.");
@@ -149,7 +162,7 @@ class LocationController extends Controller
             ->with('success', "Local \"{$name}\" eliminado com sucesso.");
     }
 
-    private function validateLocation(Request $request): array
+    private function validateLocation(Request $request, ?Location $location = null): array
     {
         $isTech = $request->input('type') === 'technician';
 
@@ -164,12 +177,16 @@ class LocationController extends Controller
                 $isTech ? 'required' : 'nullable',
                 'integer',
                 'exists:technician,id_technician',
+                $isTech
+                    ? Rule::unique('location', 'id_technician')->ignore($location?->id_location, 'id_location')
+                    : 'nullable',
             ],
         ], [
             'name.required' => 'Indique o nome do local.',
             'address.required' => 'Indique a morada.',
             'type.in' => 'O tipo deve ser armazém ou base de técnico.',
             'id_technician.required' => 'Selecione o técnico associado a esta base.',
+            'id_technician.unique' => 'Este técnico já tem uma base técnica associada.',
         ]);
     }
 }

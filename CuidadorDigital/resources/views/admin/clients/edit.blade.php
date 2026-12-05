@@ -60,7 +60,7 @@
                         <input
                             id="client-phone"
                             name="phone"
-                            type="text"
+                            type="tel"
                             value="{{ old('phone', $client->phone) }}"
                             required
                             class="input mt-1.5 @error('phone') input-error @enderror"
@@ -106,7 +106,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between border-t border-stone-200 pt-5">
+                <div class="flex flex-col-reverse gap-3 border-t border-stone-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <a href="{{ route('admin.clients.show', $client) }}" class="btn btn-ghost">
                         Cancelar
                     </a>

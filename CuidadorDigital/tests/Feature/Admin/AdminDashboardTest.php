@@ -98,4 +98,89 @@ class AdminDashboardTest extends TestCase
         });
         $filtered->assertSee('Alpha Construções');
     }
+
+    public function test_graph_checkboxes_default_to_both_and_support_active_only_discarded_only_and_none(): void
+    {
+        $this->withoutVite();
+        $this->travelTo(now()->setDate(2026, 6, 15));
+
+        $admin = Admin::factory()->full()->create();
+        $client = Client::factory()->create();
+        $activeUnit = Equipment::factory()->create();
+        $discardedUnit = Equipment::factory()->create();
+
+        $rActive = RentalRecord::factory()->create([
+            'id_user' => $client->id_user,
+            'order_status' => RentalStatus::Returned,
+            'rental_date' => '2026-06-01',
+            'max_return_date' => '2026-06-03',
+            'return_date' => '2026-06-03',
+            'price' => 300.00,
+        ]);
+        $rActive->equipment()->attach($activeUnit->pin);
+
+        $rDiscarded = RentalRecord::factory()->create([
+            'id_user' => $client->id_user,
+            'order_status' => RentalStatus::Returned,
+            'rental_date' => '2026-06-05',
+            'max_return_date' => '2026-06-09',
+            'return_date' => '2026-06-09',
+            'price' => 500.00,
+        ]);
+        $rDiscarded->equipment()->attach($discardedUnit->pin);
+        $discardedUnit->delete();
+
+        // 1. Default on open: both checkboxes checked, both active & discarded series present
+        $defaultRes = $this->actingAs($admin, 'admin')->get(route('admin.dashboard'));
+        $defaultRes->assertStatus(200)
+            ->assertViewHas('includeActive', true)
+            ->assertViewHas('includeDiscarded', true)
+            ->assertViewHas('revenue', fn (array $r): bool => $r['this_month'] === 800.0)
+            ->assertViewHas('usageChartConfig', fn (array $cfg): bool => count($cfg['data']['datasets']) === 3)
+            ->assertViewHas('revenueChartConfig', fn (array $cfg): bool => count($cfg['data']['datasets']) === 2)
+            ->assertViewHas('topCategoriesChartConfig', fn (array $cfg): bool => count($cfg['data']['datasets']) === 2);
+
+        // 2. Active only
+        $activeRes = $this->actingAs($admin, 'admin')->get(route('admin.dashboard', [
+            'tab' => 'stats',
+            'eq_filter' => 1,
+            'include_active' => 1,
+        ]));
+        $activeRes->assertStatus(200)
+            ->assertViewHas('activeTab', 'stats')
+            ->assertViewHas('includeActive', true)
+            ->assertViewHas('includeDiscarded', false)
+            ->assertViewHas('revenue', fn (array $r): bool => $r['this_month'] === 300.0)
+            ->assertViewHas('usageChartConfig', fn (array $cfg): bool => count($cfg['data']['datasets']) === 2
+                && $cfg['data']['datasets'][0]['data'][11] === 3)
+            ->assertViewHas('revenueChartConfig', fn (array $cfg): bool => count($cfg['data']['datasets']) === 1);
+
+        // 3. Discarded only
+        $discardedRes = $this->actingAs($admin, 'admin')->get(route('admin.dashboard', [
+            'tab' => 'stats',
+            'eq_filter' => 1,
+            'include_discarded' => 1,
+        ]));
+        $discardedRes->assertStatus(200)
+            ->assertViewHas('includeActive', false)
+            ->assertViewHas('includeDiscarded', true)
+            ->assertViewHas('revenue', fn (array $r): bool => $r['this_month'] === 500.0)
+            ->assertViewHas('usageChartConfig', fn (array $cfg): bool => count($cfg['data']['datasets']) === 2
+                && $cfg['data']['datasets'][0]['data'][11] === 5)
+            ->assertViewHas('revenueChartConfig', fn (array $cfg): bool => count($cfg['data']['datasets']) === 1);
+
+        // 4. Neither checked (none)
+        $noneRes = $this->actingAs($admin, 'admin')->get(route('admin.dashboard', [
+            'tab' => 'stats',
+            'eq_filter' => 1,
+        ]));
+        $noneRes->assertStatus(200)
+            ->assertViewHas('includeActive', false)
+            ->assertViewHas('includeDiscarded', false)
+            ->assertViewHas('revenue', fn (array $r): bool => $r['this_month'] === 0.0 && $r['last_12_months'] === 0.0)
+            ->assertViewHas('usageChartConfig', fn (array $cfg): bool => $cfg['data']['datasets'] === [])
+            ->assertViewHas('revenueChartConfig', fn (array $cfg): bool => $cfg['data']['datasets'] === [])
+            ->assertViewHas('topCategoriesChartConfig', fn (array $cfg): bool => $cfg['data']['datasets'] === [])
+            ->assertSee('Nenhum estado selecionado');
+    }
 }

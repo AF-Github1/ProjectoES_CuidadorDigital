@@ -41,7 +41,7 @@ class StatusRecord extends Model
 
     public function equipment(): BelongsTo
     {
-        return $this->belongsTo(Equipment::class, 'pin', 'pin');
+        return $this->belongsTo(Equipment::class, 'pin', 'pin')->withTrashed();
     }
 
     public function scopeActiveBetween(Builder $query, CarbonInterface|string $from, CarbonInterface|string $to): Builder

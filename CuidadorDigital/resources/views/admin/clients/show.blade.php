@@ -21,7 +21,7 @@
             <h1 class="mt-1 font-display text-3xl font-bold tracking-tight text-ink">
                 {{ $client->name }}
             </h1>
-            <p class="mt-1 text-sm text-ink-muted">
+            <p class="mt-1 break-words text-sm text-ink-muted">
                 {{ $client->email }} · {{ $client->phone }}
                 @if ($client->address)
                     · {{ $client->address }}
@@ -47,7 +47,7 @@
         <x-stat-card label="Reservados" :value="(string) $counts['reserved']" />
         <x-stat-card label="Pendentes pag." :value="(string) $counts['pending_payment']" />
         <x-stat-card label="Suporte aberto" :value="(string) $counts['open_support']" />
-        <x-stat-card label="Em atraso" :value="(string) $counts['overdue']" />
+        <x-stat-card label="Em atraso" :value="(string) $counts['overdue']" class="col-span-2 sm:col-span-1" />
     </section>
 
     {{-- Client Usage & Spend Charts + Averages --}}
@@ -84,17 +84,19 @@
 
     {{-- Rented Equipment List --}}
     <section class="mb-8">
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-display text-xl font-bold text-ink">Equipamentos alugados</h2>
             <div class="inline-flex gap-2">
                 <a
                     href="{{ route('admin.clients.show', ['client' => $client, 'filter' => 'all']) }}"
+                    @if ($filter === 'all') aria-current="page" @endif
                     class="border px-3 py-1 text-xs font-semibold uppercase {{ $filter === 'all' ? 'border-secondary bg-secondary text-white' : 'border-stone-300 bg-surface text-ink' }}"
                 >
                     Todos
                 </a>
                 <a
                     href="{{ route('admin.clients.show', ['client' => $client, 'filter' => 'current']) }}"
+                    @if ($filter === 'current') aria-current="page" @endif
                     class="border px-3 py-1 text-xs font-semibold uppercase {{ $filter === 'current' ? 'border-secondary bg-secondary text-white' : 'border-stone-300 bg-surface text-ink' }}"
                 >
                     Atuais
@@ -108,12 +110,12 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-4 py-3">Equipamento</th>
-                        <th class="px-4 py-3">PIN</th>
-                        <th class="px-4 py-3">Aluguer</th>
-                        <th class="px-4 py-3">Datas</th>
-                        <th class="px-4 py-3">Estado</th>
-                        <th class="px-4 py-3 text-right">Valor linha</th>
+                        <th scope="col" class="px-4 py-3">Equipamento</th>
+                        <th scope="col" class="px-4 py-3">PIN</th>
+                        <th scope="col" class="px-4 py-3">Aluguer</th>
+                        <th scope="col" class="px-4 py-3">Datas</th>
+                        <th scope="col" class="px-4 py-3">Estado</th>
+                        <th scope="col" class="px-4 py-3 text-right">Valor linha</th>
                     </tr>
                 </x-slot:head>
 
@@ -142,7 +144,7 @@
     </section>
 
     {{-- Rentals & Orders Tables --}}
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-8 xl:grid-cols-2">
         <section>
             <h2 class="mb-3 font-display text-xl font-bold text-ink">Alugueres ({{ $rentals->count() }})</h2>
             @if ($rentals->isEmpty())
@@ -151,11 +153,11 @@
                 <x-table>
                     <x-slot:head>
                         <tr>
-                            <th class="px-4 py-3">#</th>
-                            <th class="px-4 py-3">Período</th>
-                            <th class="px-4 py-3">Estado</th>
-                            <th class="px-4 py-3 text-right">Valor</th>
-                            <th class="px-4 py-3 text-right">Ações</th>
+                            <th scope="col" class="px-4 py-3">#</th>
+                            <th scope="col" class="px-4 py-3">Período</th>
+                            <th scope="col" class="px-4 py-3">Estado</th>
+                            <th scope="col" class="px-4 py-3 text-right">Valor</th>
+                            <th scope="col" class="px-4 py-3 text-right">Ações</th>
                         </tr>
                     </x-slot:head>
                     @foreach ($rentals as $rental)
@@ -183,10 +185,10 @@
                 <x-table>
                     <x-slot:head>
                         <tr>
-                            <th class="px-4 py-3">#</th>
-                            <th class="px-4 py-3">Tipo</th>
-                            <th class="px-4 py-3">Estado</th>
-                            <th class="px-4 py-3 text-right">Ações</th>
+                            <th scope="col" class="px-4 py-3">#</th>
+                            <th scope="col" class="px-4 py-3">Tipo</th>
+                            <th scope="col" class="px-4 py-3">Estado</th>
+                            <th scope="col" class="px-4 py-3 text-right">Ações</th>
                         </tr>
                     </x-slot:head>
                     @foreach ($orders as $order)

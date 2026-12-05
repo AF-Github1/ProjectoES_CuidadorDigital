@@ -42,10 +42,6 @@ class OrderController extends Controller
             $query->where('type', $type);
         }
 
-        if (in_array($status, ['pending', 'approved', 'completed', 'rejected'], true)) {
-            $query->where('status', $status);
-        }
-
         if ($categoryId !== null) {
             $query->whereHas('rental.equipment', fn ($q) => $q->where('id_category', $categoryId));
         }
@@ -58,7 +54,7 @@ class OrderController extends Controller
                     ->orWhereNull('claimed_by_admin_id')
                     ->orWhere('claimed_by_admin_id', $admin->id_admin)
                     ->orWhereNull('claimed_at')
-                    ->orWhere('claimed_at', '<', $cutoff);
+                    ->orWhere('claimed_at', '<=', $cutoff);
             });
         }
 
@@ -68,6 +64,10 @@ class OrderController extends Controller
             'completed' => (clone $query)->where('status', 'completed')->count(),
             'rejected' => (clone $query)->where('status', 'rejected')->count(),
         ];
+
+        if (in_array($status, ['pending', 'approved', 'completed', 'rejected'], true)) {
+            $query->where('status', $status);
+        }
 
         $orders = $query->paginate(15)->withQueryString();
 
@@ -112,30 +112,40 @@ class OrderController extends Controller
 
     public function update(Request $request, Order $order): RedirectResponse
     {
+        $admin = $request->user('admin');
+
+        if ($order->isClaimedByOther($admin) && ! $admin->isFull()) {
+            return redirect()
+                ->route('admin.orders.show', $order)
+                ->with('error', 'Este pedido está a ser tratado por outro administrador.');
+        }
+
         $validated = $request->validate([
             'status' => ['required', 'string', Rule::in(['pending', 'approved', 'completed', 'rejected'])],
             'technicians' => ['nullable', 'array'],
             'technicians.*' => ['integer', 'exists:technician,id_technician'],
+            'lead_technician' => ['nullable', 'integer', 'exists:technician,id_technician'],
         ], [], [
             'status' => 'estado do pedido',
             'technicians' => 'técnicos atribuídos',
+            'lead_technician' => 'técnico responsável',
         ]);
 
-        $technicianIds = $order->type === 'support'
-            ? array_map('intval', $validated['technicians'] ?? [])
-            : null;
+        $technicianIds = null;
+        if ($order->type === 'support') {
+            $technicianIds = array_values(array_unique(array_map('intval', $validated['technicians'] ?? [])));
 
-        if (in_array((string) $validated['status'], ['completed', 'rejected'], true)) {
-            $order->update([
-                'claimed_by_admin_id' => null,
-                'claimed_at' => null,
-            ]);
+            // Place the explicitly chosen lead technician first so ResolveOrderCommand assigns them as lead.
+            if (! empty($validated['lead_technician'])) {
+                $leadId = (int) $validated['lead_technician'];
+                $technicianIds = array_values(array_unique(array_merge([$leadId], $technicianIds)));
+            }
         }
 
         Rentals::resolveOrder(
             order: $order,
             status: (string) $validated['status'],
-            by: $request->user('admin'),
+            by: $admin,
             technicianIds: $technicianIds,
         );
 

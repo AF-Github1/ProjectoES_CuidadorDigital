@@ -5,6 +5,8 @@
 @section('content')
     @php
         $nextDir = fn (string $col): string => ($sort === $col && $dir === 'asc') ? 'desc' : 'asc';
+        $sortMark = fn (string $col): string => $sort === $col ? ($dir === 'asc' ? ' ↑' : ' ↓') : '';
+        $ariaSort = fn (string $col): string => $sort === $col ? ($dir === 'asc' ? 'ascending' : 'descending') : 'none';
     @endphp
 
     <x-breadcrumbs :items="[
@@ -47,33 +49,33 @@
         <x-table>
             <x-slot:head>
                 <tr>
-                    <th class="px-4 py-3">
+                    <th scope="col" aria-sort="{{ $ariaSort('name') }}" class="px-4 py-3">
                         <a href="{{ route('admin.clients.index', ['q' => $search, 'sort' => 'name', 'dir' => $nextDir('name')]) }}" class="hover:text-brand-400">
-                            Cliente
+                            Cliente{{ $sortMark('name') }}
                         </a>
                     </th>
-                    <th class="px-4 py-3">Telefone</th>
-                    <th class="px-4 py-3 text-right">
+                    <th scope="col" class="px-4 py-3">Telefone</th>
+                    <th scope="col" aria-sort="{{ $ariaSort('rentals') }}" class="px-4 py-3 text-right">
                         <a href="{{ route('admin.clients.index', ['q' => $search, 'sort' => 'rentals', 'dir' => $nextDir('rentals')]) }}" class="hover:text-brand-400">
-                            Alugueres
+                            Alugueres{{ $sortMark('rentals') }}
                         </a>
                     </th>
-                    <th class="px-4 py-3 text-right">
+                    <th scope="col" aria-sort="{{ $ariaSort('active') }}" class="px-4 py-3 text-right">
                         <a href="{{ route('admin.clients.index', ['q' => $search, 'sort' => 'active', 'dir' => $nextDir('active')]) }}" class="hover:text-brand-400">
-                            Ativos
+                            Ativos{{ $sortMark('active') }}
                         </a>
                     </th>
-                    <th class="px-4 py-3 text-right">
+                    <th scope="col" aria-sort="{{ $ariaSort('spent') }}" class="px-4 py-3 text-right">
                         <a href="{{ route('admin.clients.index', ['q' => $search, 'sort' => 'spent', 'dir' => $nextDir('spent')]) }}" class="hover:text-brand-400">
-                            Total gasto
+                            Total gasto{{ $sortMark('spent') }}
                         </a>
                     </th>
-                    <th class="px-4 py-3">
+                    <th scope="col" aria-sort="{{ $ariaSort('last_rental') }}" class="px-4 py-3">
                         <a href="{{ route('admin.clients.index', ['q' => $search, 'sort' => 'last_rental', 'dir' => $nextDir('last_rental')]) }}" class="hover:text-brand-400">
-                            Último aluguer
+                            Último aluguer{{ $sortMark('last_rental') }}
                         </a>
                     </th>
-                    <th class="px-4 py-3 text-right">Ações</th>
+                    <th scope="col" class="px-4 py-3 text-right">Ações</th>
                 </tr>
             </x-slot:head>
 

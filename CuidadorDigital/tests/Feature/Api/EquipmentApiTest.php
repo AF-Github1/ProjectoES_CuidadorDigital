@@ -11,6 +11,7 @@ use App\Models\Equipment;
 use App\Models\Location;
 use App\Models\RentalRecord;
 use App\Models\Specification;
+use App\Models\StatusRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -128,10 +129,69 @@ class EquipmentApiTest extends TestCase
         ])->assertStatus(200)
             ->assertJsonPath('data.description', 'Atualizado via API');
 
-        // Destroy (200)
+        // Destroy (200 — soft-deleted, history preserved)
         $this->deleteJson('/api/v1/equipment/445566')->assertStatus(200);
-        $this->assertDatabaseMissing('equipment', ['pin' => 445566]);
+        $this->assertSoftDeleted('equipment', ['pin' => 445566]);
 
         $this->assertSame(3, AdminActionHistory::where('id_admin', $partial->id_admin)->count());
+    }
+
+    public function test_api_discard_preserves_history_and_only_full_admin_can_purge(): void
+    {
+        $client = Client::factory()->create();
+        $readOnly = Admin::factory()->readOnly()->create();
+        $partial = Admin::factory()->partial()->create();
+        $full = Admin::factory()->full()->create();
+
+        $unit = Equipment::factory()->create();
+        $pastRental = RentalRecord::factory()->create(['order_status' => RentalStatus::Returned]);
+        $pastRental->equipment()->attach($unit->pin);
+        $statusRecord = StatusRecord::factory()->create(['pin' => $unit->pin]);
+
+        // Partial admin discards via DELETE /api/v1/equipment/{pin}
+        Sanctum::actingAs($partial);
+        $this->deleteJson('/api/v1/equipment/'.$unit->pin)->assertStatus(200);
+
+        $this->assertSoftDeleted('equipment', ['pin' => $unit->pin]);
+        $this->assertDatabaseHas('equipment_order', ['pin' => $unit->pin, 'id_record' => $pastRental->id_record]);
+        $this->assertDatabaseHas('status_record', ['id_status_record' => $statusRecord->id_status_record]);
+
+        // Discarded unit cannot be rented via API
+        Sanctum::actingAs($client);
+        $this->postJson('/api/v1/rentals', [
+            'pins' => [$unit->pin],
+            'from' => now()->addDays(2)->toDateString(),
+            'until' => now()->addDays(4)->toDateString(),
+        ])->assertStatus(422);
+
+        // Client, ReadOnly, and Partial cannot purge
+        $this->deleteJson('/api/v1/equipment/'.$unit->pin.'/purge')->assertStatus(403);
+
+        Sanctum::actingAs($readOnly);
+        $this->deleteJson('/api/v1/equipment/'.$unit->pin.'/purge')->assertStatus(403);
+
+        Sanctum::actingAs($partial);
+        $this->deleteJson('/api/v1/equipment/'.$unit->pin.'/purge')->assertStatus(403);
+
+        // Full admin can explicitly purge
+        Sanctum::actingAs($full);
+        $this->deleteJson('/api/v1/equipment/'.$unit->pin.'/purge')->assertStatus(200);
+
+        $this->assertDatabaseMissing('equipment', ['pin' => $unit->pin]);
+        $this->assertDatabaseMissing('equipment_order', ['pin' => $unit->pin]);
+        $this->assertDatabaseMissing('status_record', ['id_status_record' => $statusRecord->id_status_record]);
+        $this->assertSame(1, AdminActionHistory::where('id_admin', $full->id_admin)->count());
+    }
+
+    public function test_api_purge_returns_422_when_equipment_has_active_rental(): void
+    {
+        $full = Admin::factory()->full()->create();
+        $unit = Equipment::factory()->create();
+        $activeRental = RentalRecord::factory()->create(['order_status' => RentalStatus::Active]);
+        $activeRental->equipment()->attach($unit->pin);
+
+        Sanctum::actingAs($full);
+        $this->deleteJson('/api/v1/equipment/'.$unit->pin.'/purge')->assertStatus(422);
+        $this->assertDatabaseHas('equipment', ['pin' => $unit->pin, 'deleted_at' => null]);
     }
 }

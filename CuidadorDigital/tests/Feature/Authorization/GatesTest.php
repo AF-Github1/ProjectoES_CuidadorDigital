@@ -21,6 +21,7 @@ class GatesTest extends TestCase
             'admin.process-rentals',
             'admin.force-edit-clients',
             'admin.manage-admins',
+            'admin.purge-equipment',
         ];
 
         foreach ($gates as $gate) {
@@ -41,6 +42,7 @@ class GatesTest extends TestCase
         $this->assertFalse(Gate::forUser($client)->allows('admin.process-rentals'));
         $this->assertFalse(Gate::forUser($client)->allows('admin.force-edit-clients'));
         $this->assertFalse(Gate::forUser($client)->allows('admin.manage-admins'));
+        $this->assertFalse(Gate::forUser($client)->allows('admin.purge-equipment'));
     }
 
     public function test_read_only_admin_permissions(): void
@@ -53,6 +55,7 @@ class GatesTest extends TestCase
         $this->assertFalse(Gate::forUser($admin)->allows('admin.process-rentals'));
         $this->assertFalse(Gate::forUser($admin)->allows('admin.force-edit-clients'));
         $this->assertFalse(Gate::forUser($admin)->allows('admin.manage-admins'));
+        $this->assertFalse(Gate::forUser($admin)->allows('admin.purge-equipment'));
     }
 
     public function test_partial_admin_permissions(): void
@@ -65,6 +68,7 @@ class GatesTest extends TestCase
         $this->assertTrue(Gate::forUser($admin)->allows('admin.process-rentals'));
         $this->assertFalse(Gate::forUser($admin)->allows('admin.force-edit-clients'));
         $this->assertFalse(Gate::forUser($admin)->allows('admin.manage-admins'));
+        $this->assertFalse(Gate::forUser($admin)->allows('admin.purge-equipment'));
     }
 
     public function test_full_admin_permissions(): void
@@ -77,5 +81,6 @@ class GatesTest extends TestCase
         $this->assertTrue(Gate::forUser($admin)->allows('admin.process-rentals'));
         $this->assertTrue(Gate::forUser($admin)->allows('admin.force-edit-clients'));
         $this->assertTrue(Gate::forUser($admin)->allows('admin.manage-admins'));
+        $this->assertTrue(Gate::forUser($admin)->allows('admin.purge-equipment'));
     }
 }

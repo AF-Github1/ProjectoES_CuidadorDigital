@@ -71,7 +71,7 @@
             </div>
         </div>
 
-        <div class="mt-10 flex flex-col items-start justify-between gap-2 border-t border-secondary-soft pt-6 text-xs text-stone-500 sm:flex-row sm:items-center">
+        <div class="mt-10 flex flex-col items-start justify-between gap-2 border-t border-secondary-soft pt-6 text-xs text-stone-400 sm:flex-row sm:items-center">
             <p>&copy; {{ date('Y') }} Alugueres Construção Civil Lda. Todos os direitos reservados.</p>
             <p>Aluguer profissional de equipamento e maquinaria · Região Autónoma dos Açores.</p>
         </div>

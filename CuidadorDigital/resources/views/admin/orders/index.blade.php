@@ -24,10 +24,10 @@
             </p>
         </div>
 
-        <form method="GET" action="{{ route('admin.orders.index') }}" class="flex flex-wrap items-end gap-2">
-            <div>
+        <form method="GET" action="{{ route('admin.orders.index') }}" class="flex w-full flex-wrap items-end gap-2 xl:w-auto">
+            <div class="w-full sm:w-auto">
                 <label for="order-category" class="form-label">Categoria</label>
-                <select id="order-category" name="category" class="input mt-1 w-52">
+                <select id="order-category" name="category" class="input mt-1 w-full sm:w-52">
                     <option value="">Todas as categorias</option>
                     @foreach ($categories as $cat)
                         <option value="{{ $cat->id_category }}" @selected($filters['category'] === $cat->id_category)>
@@ -37,18 +37,18 @@
                 </select>
             </div>
 
-            <div>
+            <div class="w-full sm:w-auto">
                 <label for="order-type" class="form-label">Tipo</label>
-                <select id="order-type" name="type" class="input mt-1 w-40">
+                <select id="order-type" name="type" class="input mt-1 w-full sm:w-40">
                     <option value="">Todos</option>
                     <option value="support" @selected($filters['type'] === 'support')>Assistência</option>
                     <option value="extension" @selected($filters['type'] === 'extension')>Prolongamento</option>
                 </select>
             </div>
 
-            <div>
+            <div class="w-full sm:w-auto">
                 <label for="order-status" class="form-label">Estado</label>
-                <select id="order-status" name="status" class="input mt-1 w-40">
+                <select id="order-status" name="status" class="input mt-1 w-full sm:w-40">
                     <option value="">Todos</option>
                     <option value="pending" @selected($filters['status'] === 'pending')>Pendente</option>
                     <option value="approved" @selected($filters['status'] === 'approved')>Aprovado</option>
@@ -75,7 +75,7 @@
         </form>
     </div>
 
-    {{-- Category-aware Breakdown Cards (replaces generic global count) --}}
+    {{-- Category-aware Breakdown Cards --}}
     <section aria-label="Resumo dos pedidos filtrados" class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <x-stat-card
             label="Pendentes"
@@ -108,15 +108,15 @@
         <x-table>
             <x-slot:head>
                 <tr>
-                    <th class="px-4 py-3">#</th>
-                    <th class="px-4 py-3">Tipo</th>
-                    <th class="px-4 py-3">Cliente</th>
-                    <th class="px-4 py-3">Aluguer &amp; Categorias</th>
-                    <th class="px-4 py-3">Técnicos</th>
-                    <th class="px-4 py-3">Estado</th>
-                    <th class="px-4 py-3">Ticket</th>
-                    <th class="px-4 py-3 text-right">Valor</th>
-                    <th class="px-4 py-3 text-right">Ações</th>
+                    <th scope="col" class="px-4 py-3">#</th>
+                    <th scope="col" class="px-4 py-3">Tipo</th>
+                    <th scope="col" class="px-4 py-3">Cliente</th>
+                    <th scope="col" class="px-4 py-3">Aluguer &amp; Categorias</th>
+                    <th scope="col" class="px-4 py-3">Técnicos</th>
+                    <th scope="col" class="px-4 py-3">Estado</th>
+                    <th scope="col" class="px-4 py-3">Ticket</th>
+                    <th scope="col" class="px-4 py-3 text-right">Valor</th>
+                    <th scope="col" class="px-4 py-3 text-right">Ações</th>
                 </tr>
             </x-slot:head>
 
@@ -184,12 +184,14 @@
                         <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                             @if ($order->status === 'pending')
                                 @can('admin.process-rentals')
-                                    @if (! $claimedByMe)
+                                    @if (! $claimedByMe && (! $claimedByOther || $admin->isFull()))
                                         <form method="POST" action="{{ route('admin.tickets.orders.claim', $order) }}">
                                             @csrf
                                             <button type="submit" class="btn btn-primary btn-sm">Assumir</button>
                                         </form>
-                                    @else
+                                    @endif
+
+                                    @if ($claimedByMe || ($claimedByOther && $admin->isFull()))
                                         <form method="POST" action="{{ route('admin.tickets.orders.release', $order) }}">
                                             @csrf
                                             <button type="submit" class="btn btn-ghost btn-sm">Libertar</button>

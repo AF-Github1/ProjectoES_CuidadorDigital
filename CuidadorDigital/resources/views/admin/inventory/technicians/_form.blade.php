@@ -19,7 +19,7 @@
 
     <div>
         <label for="tech-phone" class="form-label">Telefone <span class="text-status-overdue" aria-hidden="true">*</span></label>
-        <input id="tech-phone" name="phone" type="text" value="{{ old('phone', $technician->phone ?? '') }}" required class="input mt-1.5 @error('phone') input-error @enderror">
+        <input id="tech-phone" name="phone" type="tel" value="{{ old('phone', $technician->phone ?? '') }}" required class="input mt-1.5 @error('phone') input-error @enderror">
         @error('phone')<p class="form-error">{{ $message }}</p>@enderror
     </div>
 
@@ -29,11 +29,13 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
                 <label for="tech-base-name" class="form-label">Nome da base</label>
-                <input id="tech-base-name" name="base_name" type="text" value="{{ old('base_name', $base->name ?? '') }}" class="input mt-1.5">
+                <input id="tech-base-name" name="base_name" type="text" value="{{ old('base_name', $base->name ?? '') }}" class="input mt-1.5 @error('base_name') input-error @enderror">
+                @error('base_name')<p class="form-error">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label for="tech-base-cp" class="form-label">Código postal</label>
-                <input id="tech-base-cp" name="base_postal_code" type="text" value="{{ old('base_postal_code', $base->postal_code ?? '') }}" class="input mt-1.5">
+                <input id="tech-base-cp" name="base_postal_code" type="text" value="{{ old('base_postal_code', $base->postal_code ?? '') }}" class="input mt-1.5 @error('base_postal_code') input-error @enderror">
+                @error('base_postal_code')<p class="form-error">{{ $message }}</p>@enderror
             </div>
         </div>
 
@@ -46,12 +48,13 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
                 <label for="tech-mun" class="form-label">Concelho (define GPS)</label>
-                <select id="tech-mun" name="municipality" class="input mt-1.5">
+                <select id="tech-mun" name="municipality" class="input mt-1.5 @error('municipality') input-error @enderror">
                     <option value="">— Usar coordenadas —</option>
                     @foreach ($municipalities as $mun)
                         <option value="{{ $mun }}" @selected(old('municipality') === $mun)>{{ $mun }}</option>
                     @endforeach
                 </select>
+                @error('municipality')<p class="form-error">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label for="tech-lat" class="form-label">Latitude</label>
@@ -64,5 +67,6 @@
                 @error('longitude')<p class="form-error">{{ $message }}</p>@enderror
             </div>
         </div>
+        <p class="text-xs text-ink-muted">Se selecionar um concelho, as coordenadas GPS da base são preenchidas automaticamente com o centro do concelho.</p>
     </div>
 </div>

@@ -86,7 +86,7 @@
                         @error('description')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
-                    <div class="flex items-center justify-between border-t border-stone-200 pt-5">
+                    <div class="flex flex-col-reverse gap-3 border-t border-stone-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
                         <a href="{{ route('client.rentals.show', $rental) }}" class="btn btn-ghost">
                             Cancelar
                         </a>

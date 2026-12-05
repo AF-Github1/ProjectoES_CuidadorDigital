@@ -4,6 +4,7 @@ namespace App\Commands;
 
 use App\Commands\Contracts\Command;
 use App\Exceptions\EquipmentUnavailable;
+use App\Models\Equipment;
 use App\Models\Payment;
 use App\Models\RentalRecord;
 use App\Services\AvailabilityService;
@@ -23,16 +24,34 @@ class PayRentalCommand implements Command
 
     public function execute(): Payment
     {
+        // Lock the rental row inside the surrounding transaction to prevent concurrent double-payments.
+        $lockedRental = RentalRecord::query()
+            ->whereKey($this->rental->getKey())
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $this->rental = $lockedRental;
+
         $state = $this->rental->state();
         if (! $state->can('pay')) {
             $state->pay(); // throws InvalidRentalTransition
         }
 
-        $this->rental->loadMissing('equipment');
+        $this->rental->load('equipment');
+        $pins = $this->rental->equipment->pluck('pin')->map(fn ($p): int => (int) $p)->sort()->values()->all();
+
+        // Acquire ordered row locks on involved equipment to prevent concurrent double-booking.
+        if ($pins !== []) {
+            Equipment::withTrashed()
+                ->whereIn('pin', $pins)
+                ->orderBy('pin')
+                ->lockForUpdate()
+                ->get();
+        }
 
         $unavailablePins = [];
         foreach ($this->rental->equipment as $unit) {
-            if (! $this->availability->isAvailable(
+            if ($unit->trashed() || ! $this->availability->isAvailable(
                 $unit,
                 $this->rental->rental_date,
                 $this->rental->max_return_date,

@@ -153,7 +153,7 @@ class TechnicianController extends Controller
                 ->with('error', "Não é possível eliminar o técnico \"{$technician->name}\" porque tem pedidos em aberto.");
         }
 
-        if ($technician->baseLocation && $technician->baseLocation->equipment()->exists()) {
+        if ($technician->baseLocation && $technician->baseLocation->equipment()->withTrashed()->exists()) {
             return redirect()
                 ->route('admin.technicians.index')
                 ->with('error', "Não é possível eliminar o técnico \"{$technician->name}\" porque a sua base tem equipamentos associados.");

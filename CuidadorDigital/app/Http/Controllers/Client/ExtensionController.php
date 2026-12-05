@@ -128,11 +128,11 @@ class ExtensionController extends Controller
             ) ?? $extraFrom;
 
             return back()
-                ->withInput($request->except('card_cvc'))
+                ->withInput($request->except(['card_cvc', 'card_number']))
                 ->with('error', "Não é possível prolongar: o equipamento já está reservado a partir de {$conflictDate->format('d/m/Y')}.");
         } catch (InvalidArgumentException $e) {
             return back()
-                ->withInput($request->except('card_cvc'))
+                ->withInput($request->except(['card_cvc', 'card_number']))
                 ->with('error', $e->getMessage());
         }
 

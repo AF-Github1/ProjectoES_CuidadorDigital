@@ -33,6 +33,9 @@ class RentalController extends Controller
 
         if ($user instanceof Client) {
             $query->where('id_user', $user->id_user);
+            if (filled($request->query('status')) && RentalStatus::tryFrom((string) $request->query('status')) !== null) {
+                $query->where('order_status', (string) $request->query('status'));
+            }
         } elseif ($user instanceof Admin) {
             if (filled($request->query('status')) && RentalStatus::tryFrom((string) $request->query('status')) !== null) {
                 $query->where('order_status', (string) $request->query('status'));
@@ -58,7 +61,7 @@ class RentalController extends Controller
 
         $validated = $request->validate([
             'pins' => ['required', 'array', 'min:1'],
-            'pins.*' => ['required', 'integer', 'exists:equipment,pin'],
+            'pins.*' => ['required', 'integer', Rule::exists('equipment', 'pin')->whereNull('deleted_at')],
             'from' => ['required', 'date', 'after_or_equal:today'],
             'until' => ['required', 'date', 'after_or_equal:from'],
             'id_location' => [
@@ -153,12 +156,15 @@ class RentalController extends Controller
 
         if ($user instanceof Admin) {
             Gate::forUser($user)->authorize('admin.process-rentals');
+            if ($rental->isClaimedByOther($user) && ! $user->isFull()) {
+                abort(403, 'Este aluguer em atraso está a ser tratado por outro administrador.');
+            }
         } else {
             Gate::forUser($user)->authorize('return', $rental);
         }
 
         $validated = $request->validate([
-            'return_date' => ['nullable', 'date'],
+            'return_date' => ['nullable', 'date', 'after_or_equal:'.$rental->rental_date->toDateString()],
         ]);
 
         $date = ! empty($validated['return_date']) ? (string) $validated['return_date'] : today();

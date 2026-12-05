@@ -73,7 +73,7 @@ class CategoryController extends Controller
 
     public function destroy(Request $request, Category $category): JsonResponse
     {
-        if ($category->equipment()->exists()) {
+        if ($category->equipment()->withTrashed()->exists()) {
             return response()->json([
                 'message' => 'Não é possível eliminar a categoria porque existem equipamentos associados.',
             ], 422);

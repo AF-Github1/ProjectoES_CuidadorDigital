@@ -17,6 +17,17 @@
             <h1 class="mt-1 font-display text-3xl font-bold tracking-tight text-ink">
                 Forçar alteração — Aluguer #{{ $rental->id_record }}
             </h1>
+            <p class="mt-1 text-sm text-ink-muted">
+                @if ($rental->client)
+                    Cliente: <strong class="text-ink">{{ $rental->client->name }}</strong>
+                @endif
+                @if ($rental->equipment->isNotEmpty())
+                    · Equipamentos:
+                    <span class="text-ink">
+                        {{ $rental->equipment->map(fn ($u) => $u->name . ' (#' . $u->pin . ')')->implode(', ') }}
+                    </span>
+                @endif
+            </p>
         </div>
 
         <x-alert type="warning" :dismissible="false" class="mb-6">
@@ -126,7 +137,7 @@
                     @error('reason')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
-                <div class="flex items-center justify-between border-t border-stone-200 pt-5">
+                <div class="flex flex-col-reverse gap-3 border-t border-stone-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <a href="{{ route('admin.rentals.show', $rental) }}" class="btn btn-ghost">
                         Cancelar
                     </a>

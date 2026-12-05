@@ -17,12 +17,12 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-4 py-3">#</th>
-                        <th class="px-4 py-3">Cliente</th>
-                        <th class="px-4 py-3">Período</th>
-                        <th class="px-4 py-3">Devolução</th>
-                        <th class="px-4 py-3">Estado</th>
-                        <th class="px-4 py-3 text-right">Valor</th>
+                        <th scope="col" class="px-4 py-3">#</th>
+                        <th scope="col" class="px-4 py-3">Cliente</th>
+                        <th scope="col" class="px-4 py-3">Período</th>
+                        <th scope="col" class="px-4 py-3">Devolução</th>
+                        <th scope="col" class="px-4 py-3">Estado</th>
+                        <th scope="col" class="px-4 py-3 text-right">Valor</th>
                     </tr>
                 </x-slot:head>
 
@@ -77,17 +77,17 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-4 py-3">Estado</th>
-                        <th class="px-4 py-3">Início</th>
-                        <th class="px-4 py-3">Fim</th>
-                        <th class="px-4 py-3">Motivo</th>
+                        <th scope="col" class="px-4 py-3">Estado</th>
+                        <th scope="col" class="px-4 py-3">Início</th>
+                        <th scope="col" class="px-4 py-3">Fim</th>
+                        <th scope="col" class="px-4 py-3">Motivo</th>
                     </tr>
                 </x-slot:head>
 
                 @foreach ($statusHistory as $record)
                     <tr class="hover:bg-accent-50">
                         <td class="whitespace-nowrap px-4 py-3">
-                            <x-badge status="maintenance" :label="$record->status" />
+                            <x-badge status="maintenance" :label="\App\Models\StatusRecord::STATUSES[$record->status] ?? ucfirst($record->status)" />
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 text-xs text-ink">
                             {{ $record->start_date?->format('d/m/Y H:i') }}
@@ -95,7 +95,7 @@
                         <td class="whitespace-nowrap px-4 py-3 text-xs text-ink-muted">
                             {{ $record->end_date?->format('d/m/Y H:i') ?? 'Em curso' }}
                         </td>
-                        <td class="px-4 py-3 text-xs text-ink-muted">
+                        <td class="max-w-md break-words px-4 py-3 text-xs text-ink-muted">
                             {{ $record->reason ?? '—' }}
                         </td>
                     </tr>

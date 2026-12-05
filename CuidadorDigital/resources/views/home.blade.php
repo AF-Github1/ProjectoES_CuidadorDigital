@@ -128,7 +128,7 @@
                     >
                         <img
                             src="{{ $iconPath }}"
-                            alt="{{ $category->name }}"
+                            alt=""
                             class="h-14 w-14 object-contain transition-transform group-hover:scale-105"
                             loading="lazy"
                         >
@@ -231,7 +231,7 @@
             </div>
             <div class="shrink-0">
                 @if (auth('admin')->check())
-                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary btn-lg">
+                    <a href="{{ route('admin.orders.index') }}" class="btn btn-primary btn-lg">
                         Gerir pedidos
                     </a>
                 @else

@@ -42,7 +42,7 @@
         </form>
 
         {{-- Right actions: Admin Panel CTA (admins) / Cart (clients only) + Account Dropdown + Mobile Menu Toggle --}}
-        <div class="order-2 flex items-center gap-3 md:order-3">
+        <div class="order-2 ml-auto flex items-center gap-3 md:order-3 md:ml-0">
             @if ($currentAdmin)
                 <a
                     href="{{ route('admin.dashboard') }}"
@@ -75,6 +75,8 @@
                         type="button"
                         data-dropdown-toggle
                         aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="header-account-menu"
                         class="btn btn-secondary text-xs sm:text-sm"
                     >
                         <span class="max-w-32 truncate">{{ ($currentAdmin ?? $currentClient)->name }}</span>
@@ -82,8 +84,9 @@
                     </button>
 
                     <div
+                        id="header-account-menu"
                         data-dropdown-panel
-                        class="absolute right-0 z-40 mt-1 hidden w-56 border border-stone-300 bg-surface py-1 shadow-lg"
+                        class="absolute right-0 z-40 mt-1 hidden w-56 max-w-[calc(100vw-2rem)] border border-stone-300 bg-surface py-1 shadow-lg"
                     >
                         @if ($currentClient)
                             <a href="{{ route('client.dashboard') }}" class="block px-4 py-2 text-sm text-ink hover:bg-brand-50">
@@ -115,7 +118,7 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}" class="btn btn-secondary hidden text-xs sm:inline-flex">
+                <a href="{{ route('login') }}" class="btn btn-secondary text-xs">
                     Entrar
                 </a>
             @endif
@@ -124,6 +127,7 @@
                 type="button"
                 data-mobile-menu-toggle="mobile-category-menu"
                 aria-expanded="false"
+                aria-controls="mobile-category-menu"
                 aria-label="Abrir menu de categorias"
                 class="inline-flex items-center justify-center border border-stone-300 p-2 text-ink hover:border-brand-500 lg:hidden"
             >

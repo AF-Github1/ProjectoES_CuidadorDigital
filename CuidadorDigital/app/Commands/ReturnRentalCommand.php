@@ -22,6 +22,14 @@ class ReturnRentalCommand implements Command, DescribesAdminAction
     {
         $this->rental->state()->return($this->date);
 
+        // Clear any active overdue-ticket claim atomically inside the command transaction.
+        if ($this->rental->claimed_by_admin_id !== null || $this->rental->claimed_at !== null) {
+            $this->rental->forceFill([
+                'claimed_by_admin_id' => null,
+                'claimed_at' => null,
+            ])->save();
+        }
+
         return $this->rental->fresh();
     }
 

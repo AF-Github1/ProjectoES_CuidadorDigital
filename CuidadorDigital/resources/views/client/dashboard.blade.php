@@ -75,7 +75,7 @@
             subtitle="Em aberto"
         />
 
-        <div class="card border-t-4 {{ $counts['overdue'] > 0 ? 'border-t-status-overdue' : 'border-t-brand-500' }} p-5">
+        <div class="card col-span-2 border-t-4 {{ $counts['overdue'] > 0 ? 'border-t-status-overdue' : 'border-t-brand-500' }} p-5 sm:col-span-1">
             <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Em atraso</p>
             <p class="mt-2 font-display text-2xl font-bold {{ $counts['overdue'] > 0 ? 'text-status-overdue' : 'text-ink' }}">
                 {{ $counts['overdue'] }}
@@ -140,12 +140,14 @@
             <div class="inline-flex gap-2">
                 <a
                     href="{{ route('client.dashboard', ['filter' => 'all']) }}"
+                    @if ($filter === 'all') aria-current="page" @endif
                     class="border px-3 py-1.5 text-xs font-semibold uppercase tracking-wider {{ $filter === 'all' ? 'border-secondary bg-secondary text-white' : 'border-stone-300 bg-surface text-ink hover:border-brand-500' }}"
                 >
                     Todos
                 </a>
                 <a
                     href="{{ route('client.dashboard', ['filter' => 'current']) }}"
+                    @if ($filter === 'current') aria-current="page" @endif
                     class="border px-3 py-1.5 text-xs font-semibold uppercase tracking-wider {{ $filter === 'current' ? 'border-secondary bg-secondary text-white' : 'border-stone-300 bg-surface text-ink hover:border-brand-500' }}"
                 >
                     Atuais
@@ -170,14 +172,14 @@
                 <x-table>
                     <x-slot:head>
                         <tr>
-                            <th class="px-4 py-3">Equipamento</th>
-                            <th class="px-4 py-3">PIN</th>
-                            <th class="px-4 py-3">Aluguer</th>
-                            <th class="px-4 py-3">Datas</th>
-                            <th class="px-4 py-3">Devolução</th>
-                            <th class="px-4 py-3">Destino</th>
-                            <th class="px-4 py-3">Estado</th>
-                            <th class="px-4 py-3 text-right">Valor linha</th>
+                            <th scope="col" class="px-4 py-3">Equipamento</th>
+                            <th scope="col" class="px-4 py-3">PIN</th>
+                            <th scope="col" class="px-4 py-3">Aluguer</th>
+                            <th scope="col" class="px-4 py-3">Datas</th>
+                            <th scope="col" class="px-4 py-3">Devolução</th>
+                            <th scope="col" class="px-4 py-3">Destino</th>
+                            <th scope="col" class="px-4 py-3">Estado</th>
+                            <th scope="col" class="px-4 py-3 text-right">Valor linha</th>
                         </tr>
                     </x-slot:head>
 

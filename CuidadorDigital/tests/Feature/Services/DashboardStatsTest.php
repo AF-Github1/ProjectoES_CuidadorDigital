@@ -184,4 +184,71 @@ class DashboardStatsTest extends TestCase
         $this->assertSame(1, $counts['overdue']);
         $this->assertSame(1, $counts['open_support']);
     }
+
+    public function test_stats_filter_independently_by_active_discarded_both_and_none(): void
+    {
+        $this->travelTo(now()->setDate(2026, 6, 15));
+
+        $client = Client::factory()->create();
+        $activeUnit = Equipment::factory()->create();
+        $discardedUnit = Equipment::factory()->create();
+
+        // Rental with 1 active + 1 discarded unit for 4 days (Jun 1 -> Jun 4), total €400 (€200 each)
+        $mixedRental = RentalRecord::factory()->create([
+            'id_user' => $client->id_user,
+            'order_status' => RentalStatus::Returned,
+            'rental_date' => '2026-06-01',
+            'max_return_date' => '2026-06-04',
+            'return_date' => '2026-06-04',
+            'price' => 400.00,
+        ]);
+        $mixedRental->equipment()->attach([$activeUnit->pin, $discardedUnit->pin]);
+
+        // Rental with only the discarded unit for 2 days (Jun 6 -> Jun 7), total €150
+        $discardedOnlyRental = RentalRecord::factory()->create([
+            'id_user' => $client->id_user,
+            'order_status' => RentalStatus::Returned,
+            'rental_date' => '2026-06-06',
+            'max_return_date' => '2026-06-07',
+            'return_date' => '2026-06-07',
+            'price' => 150.00,
+        ]);
+        $discardedOnlyRental->equipment()->attach($discardedUnit->pin);
+
+        // Soft-delete discardedUnit
+        $discardedUnit->delete();
+
+        $stats = app(DashboardStats::class);
+        $junIdx = 11;
+
+        // Both (default): active 4 days + discarded (4 + 2) days = 10 eq-days; €550; 2 rentals
+        $bothUsage = $stats->usageByMonth(null, 12, null, true, true);
+        $bothSpend = $stats->spendByMonth(null, 12, null, true, true);
+        $this->assertSame(10, $bothUsage['equipment_days'][$junIdx]);
+        $this->assertSame(2, $bothUsage['rentals'][$junIdx]);
+        $this->assertSame(550.0, $bothSpend['amounts'][$junIdx]);
+
+        // Active only: 4 eq-days; €200; 1 rental
+        $activeUsage = $stats->usageByMonth(null, 12, null, true, false);
+        $activeSpend = $stats->spendByMonth(null, 12, null, true, false);
+        $this->assertSame(4, $activeUsage['equipment_days'][$junIdx]);
+        $this->assertSame(1, $activeUsage['rentals'][$junIdx]);
+        $this->assertSame(200.0, $activeSpend['amounts'][$junIdx]);
+
+        // Discarded only: 6 eq-days; €350; 2 rentals
+        $discardedUsage = $stats->usageByMonth(null, 12, null, false, true);
+        $discardedSpend = $stats->spendByMonth(null, 12, null, false, true);
+        $this->assertSame(6, $discardedUsage['equipment_days'][$junIdx]);
+        $this->assertSame(2, $discardedUsage['rentals'][$junIdx]);
+        $this->assertSame(350.0, $discardedSpend['amounts'][$junIdx]);
+
+        // None: all zeros & empty top categories
+        $noneUsage = $stats->usageByMonth(null, 12, null, false, false);
+        $noneSpend = $stats->spendByMonth(null, 12, null, false, false);
+        $noneTop = $stats->topCategoriesByEquipmentDays(5, 12, false, false);
+        $this->assertSame(0, array_sum($noneUsage['equipment_days']));
+        $this->assertSame(0, array_sum($noneUsage['rentals']));
+        $this->assertSame(0.0, array_sum($noneSpend['amounts']));
+        $this->assertSame([], $noneTop['labels']);
+    }
 }

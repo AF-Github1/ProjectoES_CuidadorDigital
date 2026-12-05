@@ -9,9 +9,16 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body id="topo" class="flex min-h-screen flex-col bg-surface-muted text-ink antialiased">
+    <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:border-2 focus:border-brand-500 focus:bg-secondary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+    >
+        Saltar para o conteúdo principal
+    </a>
+
     @include('partials.utility-bar')
 
-    <div class="sticky top-0 z-40 shadow-sm">
+    <div class="z-40 shadow-sm lg:sticky lg:top-0">
         @include('partials.header')
         @include('partials.category-nav')
 
@@ -20,7 +27,7 @@
         @endif
     </div>
 
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
         @include('partials.flash')
 
         @hasSection('full-width')
@@ -41,7 +48,7 @@
         id="back-to-top"
         data-back-to-top
         aria-label="Voltar ao topo"
-        class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-1.5 border-2 border-brand-500 bg-secondary px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-colors hover:bg-brand-500 hover:text-secondary focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+        class="fixed bottom-6 right-6 z-30 hidden inline-flex items-center gap-1.5 border-2 border-brand-500 bg-secondary px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-colors hover:bg-brand-500 hover:text-secondary focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
     >
         <span aria-hidden="true">↑</span>
         <span>Topo</span>

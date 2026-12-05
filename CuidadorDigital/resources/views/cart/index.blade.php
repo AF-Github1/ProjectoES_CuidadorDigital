@@ -18,13 +18,9 @@
         </div>
 
         @if ($items->isNotEmpty())
-            <form method="POST" action="{{ route('cart.clear') }}">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-ghost btn-sm">
-                    Limpar carrinho
-                </button>
-            </form>
+            <button type="button" data-modal-open="clear-cart-modal" class="btn btn-ghost btn-sm">
+                Limpar carrinho
+            </button>
         @endif
     </div>
 
@@ -55,7 +51,7 @@
                             <div class="flex h-20 w-20 shrink-0 items-center justify-center border border-stone-200 bg-accent-100 p-3">
                                 <img
                                     src="{{ $iconPath }}"
-                                    alt="{{ $unit->category?->name ?? 'Equipamento' }}"
+                                    alt=""
                                     class="h-12 w-12 object-contain"
                                 >
                             </div>
@@ -65,7 +61,7 @@
                                     {{ $unit->category?->name ?? 'Equipamento' }}
                                 </p>
                                 <h2 class="mt-0.5 font-display text-lg font-bold text-ink">
-                                    <a href="{{ route('catalog.show', $unit) }}" class="hover:text-brand-600">
+                                    <a href="{{ route('catalog.show', $unit) }}" class="hover:text-brand-700">
                                         {{ $unit->name }}
                                     </a>
                                 </h2>
@@ -144,5 +140,14 @@
                 </x-card>
             </aside>
         </div>
+
+        <x-modal-confirm
+            id="clear-cart-modal"
+            title="Limpar carrinho de aluguer"
+            message="Tem a certeza que pretende remover todos os equipamentos do carrinho?"
+            :action="route('cart.clear')"
+            method="DELETE"
+            confirm-label="Limpar carrinho"
+        />
     @endif
 @endsection

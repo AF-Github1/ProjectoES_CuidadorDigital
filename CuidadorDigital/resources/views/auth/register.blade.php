@@ -10,9 +10,9 @@
                 <div class="flex h-12 w-12 items-center justify-center border border-stone-700 bg-secondary-soft" aria-hidden="true">
                     <span class="h-4 w-4 bg-brand-500"></span>
                 </div>
-                <h2 class="mt-6 font-display text-2xl font-bold leading-tight text-white">
+                <p class="mt-6 font-display text-2xl font-bold leading-tight text-white">
                     Comece a alugar em minutos.
-                </h2>
+                </p>
                 <ul class="mt-5 space-y-3 text-sm text-stone-300">
                     <li class="flex items-start gap-2">
                         <span class="font-bold text-brand-400">■</span>
@@ -55,9 +55,10 @@
                         required
                         autofocus
                         autocomplete="name"
+                        @error('name') aria-invalid="true" aria-describedby="register-name-error" @enderror
                         class="input mt-1.5 @error('name') input-error @enderror"
                     >
-                    @error('name')<p class="form-error">{{ $message }}</p>@enderror
+                    @error('name')<p id="register-name-error" class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -70,9 +71,10 @@
                             value="{{ old('email') }}"
                             required
                             autocomplete="email"
+                            @error('email') aria-invalid="true" aria-describedby="register-email-error" @enderror
                             class="input mt-1.5 @error('email') input-error @enderror"
                         >
-                        @error('email')<p class="form-error">{{ $message }}</p>@enderror
+                        @error('email')<p id="register-email-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
@@ -80,13 +82,14 @@
                         <input
                             id="phone"
                             name="phone"
-                            type="text"
+                            type="tel"
                             value="{{ old('phone') }}"
                             required
                             autocomplete="tel"
+                            @error('phone') aria-invalid="true" aria-describedby="register-phone-error" @enderror
                             class="input mt-1.5 @error('phone') input-error @enderror"
                         >
-                        @error('phone')<p class="form-error">{{ $message }}</p>@enderror
+                        @error('phone')<p id="register-phone-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
@@ -98,9 +101,10 @@
                         type="text"
                         value="{{ old('address') }}"
                         autocomplete="street-address"
+                        @error('address') aria-invalid="true" aria-describedby="register-address-error" @enderror
                         class="input mt-1.5 @error('address') input-error @enderror"
                     >
-                    @error('address')<p class="form-error">{{ $message }}</p>@enderror
+                    @error('address')<p id="register-address-error" class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -112,9 +116,10 @@
                             type="password"
                             required
                             autocomplete="new-password"
+                            @error('password') aria-invalid="true" aria-describedby="register-password-error" @enderror
                             class="input mt-1.5 @error('password') input-error @enderror"
                         >
-                        @error('password')<p class="form-error">{{ $message }}</p>@enderror
+                        @error('password')<p id="register-password-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Commands\CommandInvoker;
+use App\Commands\PurgeEquipmentCommand;
 use App\Enums\RentalStatus;
+use App\Exceptions\InvalidRentalTransition;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Equipment;
@@ -19,13 +22,15 @@ class EquipmentController extends Controller
 {
     public function __construct(
         private AdminActionLogger $logger,
+        private CommandInvoker $invoker,
     ) {}
 
     public function index(Request $request, AvailabilityService $availability): View
     {
         $q = trim((string) $request->query('q', ''));
+        $show = $request->query('show') === 'discarded' ? 'discarded' : 'active';
 
-        $equipment = Equipment::query()
+        $equipment = ($show === 'discarded' ? Equipment::onlyTrashed() : Equipment::query())
             ->with(['specification', 'category', 'location'])
             ->when($q !== '', function ($query) use ($q): void {
                 $like = '%'.$q.'%';
@@ -43,13 +48,17 @@ class EquipmentController extends Controller
 
         $statuses = [];
         foreach ($equipment as $unit) {
-            $statuses[$unit->pin] = $availability->currentStatus($unit);
+            $statuses[$unit->pin] = $unit->trashed()
+                ? 'discarded'
+                : $availability->currentStatus($unit);
         }
 
         return view('admin.inventory.equipment.index', [
             'equipment' => $equipment,
             'statuses' => $statuses,
             'q' => $q,
+            'show' => $show,
+            'discardedCount' => Equipment::onlyTrashed()->count(),
         ]);
     }
 
@@ -94,7 +103,7 @@ class EquipmentController extends Controller
 
         return view('admin.inventory.equipment.show', [
             'equipment' => $equipment,
-            'currentStatus' => $availability->currentStatus($equipment),
+            'currentStatus' => $equipment->trashed() ? 'discarded' : $availability->currentStatus($equipment),
             'rentalHistory' => $rentalHistory,
             'statusHistory' => $statusHistory,
         ]);
@@ -137,7 +146,7 @@ class EquipmentController extends Controller
         if ($hasNonTerminal) {
             return redirect()
                 ->route('admin.equipment.index')
-                ->with('error', "Não é possível eliminar o equipamento PIN #{$equipment->pin} porque possui alugueres ativos, reservados ou pendentes.");
+                ->with('error', "Não é possível descartar o equipamento PIN #{$equipment->pin} porque possui alugueres ativos, reservados ou pendentes.");
         }
 
         $pin = $equipment->pin;
@@ -145,12 +154,46 @@ class EquipmentController extends Controller
 
         $this->logger->log(
             $request->user('admin'),
-            "Eliminou o equipamento PIN {$pin}."
+            "Descartou o equipamento PIN {$pin} (histórico preservado)."
         );
 
         return redirect()
             ->route('admin.equipment.index')
-            ->with('success', "Equipamento PIN #{$pin} eliminado com sucesso.");
+            ->with('success', "Equipamento PIN #{$pin} descartado. O histórico de utilização e manutenção foi preservado.");
+    }
+
+    public function restore(Request $request, Equipment $equipment): RedirectResponse
+    {
+        if ($equipment->trashed()) {
+            $equipment->restore();
+
+            $this->logger->log(
+                $request->user('admin'),
+                "Restaurou o equipamento PIN {$equipment->pin}."
+            );
+        }
+
+        return redirect()
+            ->route('admin.equipment.show', $equipment)
+            ->with('success', "Equipamento PIN #{$equipment->pin} restaurado e novamente ativo no catálogo.");
+    }
+
+    public function purge(Request $request, Equipment $equipment): RedirectResponse
+    {
+        try {
+            $pin = $this->invoker->run(
+                new PurgeEquipmentCommand($equipment),
+                $request->user('admin')
+            );
+        } catch (InvalidRentalTransition $e) {
+            return redirect()
+                ->route('admin.equipment.index', ['show' => $equipment->trashed() ? 'discarded' : 'active'])
+                ->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('admin.equipment.index', ['show' => 'discarded'])
+            ->with('success', "Equipamento PIN #{$pin} e todas as suas associações foram purgados permanentemente.");
     }
 
     private function validateEquipment(Request $request, bool $isCreate): array

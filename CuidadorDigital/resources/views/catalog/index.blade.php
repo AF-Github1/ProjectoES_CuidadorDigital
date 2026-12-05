@@ -13,12 +13,17 @@
             $breadcrumbs[] = ['label' => $activeCategory->name];
         }
 
-        $hasActiveFilters = filled($filters['q'])
-            || filled($filters['category'])
-            || filled($filters['location'])
-            || filled($filters['from'])
-            || filled($filters['until'])
-            || filled($filters['sort']);
+        $activeFilterCount = collect([
+            $filters['q'],
+            $filters['category'],
+            $filters['location'],
+            $filters['from'],
+            $filters['until'],
+            $filters['sort'],
+        ])->filter(fn ($v) => filled($v))->count();
+
+        $hasActiveFilters = $activeFilterCount > 0;
+        $hasFilterErrors = $errors->hasAny(['q', 'category', 'location', 'from', 'until']);
     @endphp
 
     <x-breadcrumbs :items="$breadcrumbs" />
@@ -41,16 +46,22 @@
         <button
             type="button"
             data-mobile-menu-toggle="catalog-filter-sidebar"
-            aria-expanded="false"
+            aria-expanded="{{ $hasFilterErrors ? 'true' : 'false' }}"
+            aria-controls="catalog-filter-sidebar"
             class="btn btn-secondary lg:hidden"
         >
-            Filtros
+            <span>Filtros</span>
+            @if ($activeFilterCount > 0)
+                <span class="inline-flex min-w-5 items-center justify-center bg-brand-500 px-1.5 py-0.5 text-[11px] font-bold text-secondary">
+                    {{ $activeFilterCount }}
+                </span>
+            @endif
         </button>
     </div>
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-4">
         {{-- Left Filter Sidebar --}}
-        <aside id="catalog-filter-sidebar" class="hidden lg:col-span-1 lg:block">
+        <aside id="catalog-filter-sidebar" class="{{ $hasFilterErrors ? '' : 'hidden' }} lg:col-span-1 lg:block">
             <form action="{{ route('catalog.index') }}" method="GET" class="card space-y-6 p-5">
                 @if (filled($filters['sort']))
                     <input type="hidden" name="sort" value="{{ $filters['sort'] }}">
@@ -179,9 +190,11 @@
                     <button type="submit" class="btn btn-primary w-full">
                         Aplicar
                     </button>
-                    <a href="{{ route('catalog.index') }}" class="btn btn-ghost w-full">
-                        Limpar
-                    </a>
+                    @if ($hasActiveFilters)
+                        <a href="{{ route('catalog.index') }}" class="btn btn-ghost w-full">
+                            Limpar
+                        </a>
+                    @endif
                 </div>
             </form>
         </aside>
@@ -204,21 +217,21 @@
                     @endif
                 </div>
 
-                <form action="{{ route('catalog.index') }}" method="GET" class="flex items-center gap-2">
+                <form action="{{ route('catalog.index') }}" method="GET" class="flex w-full items-center gap-2 sm:w-auto">
                     @foreach (['q', 'category', 'location', 'from', 'until'] as $preserveKey)
                         @if (filled($filters[$preserveKey]))
                             <input type="hidden" name="{{ $preserveKey }}" value="{{ $filters[$preserveKey] }}">
                         @endif
                     @endforeach
 
-                    <label for="catalog-sort" class="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                    <label for="catalog-sort" class="shrink-0 text-xs font-semibold uppercase tracking-wider text-ink-muted">
                         Ordenar:
                     </label>
                     <select
                         id="catalog-sort"
                         name="sort"
-                        onchange="this.form.submit()"
-                        class="input w-48 py-1.5 text-xs"
+                        data-auto-submit
+                        class="input w-full py-1.5 text-xs sm:w-48"
                     >
                         <option value="" @selected(empty($filters['sort']))>Relevância</option>
                         <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Preço: menor primeiro</option>

@@ -1,4 +1,7 @@
-@php $isEdit = isset($adminUser); @endphp
+@php
+    $isEdit = isset($adminUser);
+    $isSelf = $isEdit && (int) $adminUser->id_admin === (int) auth('admin')->id();
+@endphp
 
 <div class="space-y-5">
     <div>
@@ -15,13 +18,25 @@
 
     <div>
         <label for="adm-perm" class="form-label">Nível de permissão <span class="text-status-overdue" aria-hidden="true">*</span></label>
-        <select id="adm-perm" name="permission" required class="input mt-1.5 @error('permission') input-error @enderror">
-            @foreach ($permissions as $perm)
-                <option value="{{ $perm->value }}" @selected(old('permission', isset($adminUser) ? $adminUser->permission->value : 'partial') === $perm->value)>
-                    {{ $perm->label() }} ({{ $perm->value }})
-                </option>
-            @endforeach
-        </select>
+        @if ($isSelf)
+            <input type="hidden" name="permission" value="{{ $adminUser->permission->value }}">
+            <select id="adm-perm" disabled class="input mt-1.5 cursor-not-allowed bg-accent-100 text-ink-muted">
+                @foreach ($permissions as $perm)
+                    <option value="{{ $perm->value }}" @selected($adminUser->permission->value === $perm->value)>
+                        {{ $perm->label() }}
+                    </option>
+                @endforeach
+            </select>
+            <p class="mt-1 text-xs text-ink-muted">Não pode alterar o nível de permissão da sua própria conta.</p>
+        @else
+            <select id="adm-perm" name="permission" required class="input mt-1.5 @error('permission') input-error @enderror">
+                @foreach ($permissions as $perm)
+                    <option value="{{ $perm->value }}" @selected(old('permission', isset($adminUser) ? $adminUser->permission->value : 'partial') === $perm->value)>
+                        {{ $perm->label() }}
+                    </option>
+                @endforeach
+            </select>
+        @endif
         @error('permission')<p class="form-error">{{ $message }}</p>@enderror
     </div>
 

@@ -4,6 +4,7 @@
 
 @section('content')
     <x-breadcrumbs :items="[
+        ['label' => 'Início', 'href' => route('home')],
         ['label' => 'Administração', 'href' => route('admin.dashboard')],
         ['label' => 'Técnicos'],
     ]" />
@@ -13,10 +14,13 @@
             <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Inventário</p>
             <h1 class="mt-1 font-display text-3xl font-bold text-ink">Técnicos ({{ $technicians->total() }})</h1>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <form method="GET" action="{{ route('admin.technicians.index') }}" class="flex gap-2">
-                <input name="q" type="search" value="{{ $q }}" placeholder="Nome ou telefone..." class="input w-56">
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <form method="GET" action="{{ route('admin.technicians.index') }}" class="flex w-full flex-wrap gap-2 sm:w-auto">
+                <input name="q" type="search" value="{{ $q }}" aria-label="Pesquisar técnicos" placeholder="Nome ou telefone..." class="input w-full sm:w-56">
                 <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
+                @if (filled($q))
+                    <a href="{{ route('admin.technicians.index') }}" class="btn btn-ghost btn-sm">Limpar</a>
+                @endif
             </form>
             @can('admin.manage-inventory')
                 <a href="{{ route('admin.technicians.create') }}" class="btn btn-primary btn-sm">+ Novo técnico</a>
@@ -30,12 +34,12 @@
         <x-table>
             <x-slot:head>
                 <tr>
-                    <th class="px-4 py-3">Nome</th>
-                    <th class="px-4 py-3">Telefone</th>
-                    <th class="px-4 py-3">Base</th>
-                    <th class="px-4 py-3">Estado</th>
-                    <th class="px-4 py-3 text-right">Pedidos</th>
-                    <th class="px-4 py-3 text-right">Ações</th>
+                    <th scope="col" class="px-4 py-3">Nome</th>
+                    <th scope="col" class="px-4 py-3">Telefone</th>
+                    <th scope="col" class="px-4 py-3">Base</th>
+                    <th scope="col" class="px-4 py-3">Estado</th>
+                    <th scope="col" class="px-4 py-3 text-right">Pedidos</th>
+                    <th scope="col" class="px-4 py-3 text-right">Ações</th>
                 </tr>
             </x-slot:head>
             @foreach ($technicians as $tech)

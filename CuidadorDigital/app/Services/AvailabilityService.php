@@ -19,8 +19,7 @@ class AvailabilityService
         ?int $ignoreRecordId = null
     ): bool {
         $hasBlockingRental = RentalRecord::query()
-            ->blocking()
-            ->overlapping($from, $until)
+            ->blockingBetween($from, $until)
             ->when($ignoreRecordId !== null, fn ($q) => $q->where('rental_record.id_record', '!=', $ignoreRecordId))
             ->whereHas('equipment', fn ($q) => $q->where('equipment.pin', $equipment->pin))
             ->exists();
@@ -44,12 +43,22 @@ class AvailabilityService
     ): Collection {
         $fromDate = $from->copy()->startOfDay()->toDateString();
         $toDate = $until->copy()->startOfDay()->toDateString();
+        $todayDate = today()->toDateString();
 
         $rentalPins = DB::table('equipment_order')
             ->join('rental_record', 'equipment_order.id_record', '=', 'rental_record.id_record')
             ->whereIn('rental_record.order_status', RentalStatus::blockingValues())
             ->whereDate('rental_record.rental_date', '<=', $toDate)
-            ->whereDate('rental_record.max_return_date', '>=', $fromDate)
+            ->where(function ($q) use ($fromDate, $toDate, $todayDate): void {
+                $q->whereDate('rental_record.max_return_date', '>=', $fromDate);
+
+                if ($toDate >= $todayDate) {
+                    $q->orWhere(function ($overdue) use ($todayDate): void {
+                        $overdue->where('rental_record.order_status', RentalStatus::Active->value)
+                            ->whereDate('rental_record.max_return_date', '<', $todayDate);
+                    });
+                }
+            })
             ->when($ignoreRecordId !== null, fn ($q) => $q->where('rental_record.id_record', '!=', $ignoreRecordId))
             ->distinct()
             ->pluck('equipment_order.pin');
@@ -80,8 +89,7 @@ class AvailabilityService
         }
 
         $isRented = RentalRecord::query()
-            ->blocking()
-            ->overlapping($today, $today)
+            ->blockingBetween($today, $today)
             ->whereHas('equipment', fn ($q) => $q->where('equipment.pin', $equipment->pin))
             ->exists();
 

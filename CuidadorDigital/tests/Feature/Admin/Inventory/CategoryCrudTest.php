@@ -57,8 +57,15 @@ class CategoryCrudTest extends TestCase
             ->assertSessionHas('error');
         $this->assertDatabaseHas('category', ['id_category' => $cat->id_category]);
 
-        // Delete when empty
+        // Soft-deleted equipment still blocks deletion (restrictOnDelete FK)
         $unit->delete();
+        $this->actingAs($partial, 'admin')
+            ->delete(route('admin.categories.destroy', $cat))
+            ->assertSessionHas('error');
+        $this->assertDatabaseHas('category', ['id_category' => $cat->id_category]);
+
+        // Delete when empty (after permanent purge)
+        $unit->forceDelete();
         $this->actingAs($partial, 'admin')
             ->delete(route('admin.categories.destroy', $cat))
             ->assertRedirect(route('admin.categories.index'));

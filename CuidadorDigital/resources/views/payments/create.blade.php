@@ -27,7 +27,7 @@
                     <h2 class="font-display text-lg font-bold text-ink">Dados do cartão (simulação)</h2>
                 </x-slot:header>
 
-                <form method="POST" action="{{ route('payment.store', $rental) }}" class="space-y-6">
+                <form method="POST" action="{{ route('payment.store', $rental) }}" data-submit-once class="space-y-6">
                     @csrf
 
                     @include('payments._dummy-card-fields', [
@@ -52,7 +52,7 @@
         <aside class="lg:col-span-1">
             <x-card>
                 <x-slot:header>
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="font-display text-lg font-bold text-ink">Resumo do pedido</h2>
                         <x-badge :status="$rental->order_status" />
                     </div>

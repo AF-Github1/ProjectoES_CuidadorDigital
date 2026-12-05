@@ -4,6 +4,7 @@
 
 @section('content')
     <x-breadcrumbs :items="[
+        ['label' => 'Início', 'href' => route('home')],
         ['label' => 'Administração', 'href' => route('admin.dashboard')],
         ['label' => 'Especificações'],
     ]" />
@@ -13,10 +14,13 @@
             <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Inventário</p>
             <h1 class="mt-1 font-display text-3xl font-bold text-ink">Especificações ({{ $specifications->total() }})</h1>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <form method="GET" action="{{ route('admin.specifications.index') }}" class="flex gap-2">
-                <input name="q" type="search" value="{{ $q }}" placeholder="Código, modelo ou marca..." class="input w-56">
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <form method="GET" action="{{ route('admin.specifications.index') }}" class="flex w-full flex-wrap gap-2 sm:w-auto">
+                <input name="q" type="search" value="{{ $q }}" aria-label="Pesquisar especificações" placeholder="Código, modelo ou marca..." class="input w-full sm:w-56">
                 <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
+                @if (filled($q))
+                    <a href="{{ route('admin.specifications.index') }}" class="btn btn-ghost btn-sm">Limpar</a>
+                @endif
             </form>
             @can('admin.manage-inventory')
                 <a href="{{ route('admin.specifications.create') }}" class="btn btn-primary btn-sm">+ Nova especificação</a>
@@ -30,12 +34,12 @@
         <x-table>
             <x-slot:head>
                 <tr>
-                    <th class="px-4 py-3">Código</th>
-                    <th class="px-4 py-3">Modelo / Marca</th>
-                    <th class="px-4 py-3">Consumo</th>
-                    <th class="px-4 py-3 text-right">Unidades</th>
-                    <th class="px-4 py-3 text-right">Tarifa/dia</th>
-                    <th class="px-4 py-3 text-right">Ações</th>
+                    <th scope="col" class="px-4 py-3">Código</th>
+                    <th scope="col" class="px-4 py-3">Modelo / Marca</th>
+                    <th scope="col" class="px-4 py-3">Consumo</th>
+                    <th scope="col" class="px-4 py-3 text-right">Unidades</th>
+                    <th scope="col" class="px-4 py-3 text-right">Tarifa/dia</th>
+                    <th scope="col" class="px-4 py-3 text-right">Ações</th>
                 </tr>
             </x-slot:head>
             @foreach ($specifications as $spec)

@@ -4,6 +4,7 @@
 
 @section('content')
     <x-breadcrumbs :items="[
+        ['label' => 'Início', 'href' => route('home')],
         ['label' => 'Administração', 'href' => route('admin.dashboard')],
         ['label' => 'Categorias'],
     ]" />
@@ -13,10 +14,13 @@
             <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Inventário</p>
             <h1 class="mt-1 font-display text-3xl font-bold text-ink">Categorias ({{ $categories->total() }})</h1>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <form method="GET" action="{{ route('admin.categories.index') }}" class="flex gap-2">
-                <input name="q" type="search" value="{{ $q }}" placeholder="Nome da categoria..." class="input w-56">
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <form method="GET" action="{{ route('admin.categories.index') }}" class="flex w-full flex-wrap gap-2 sm:w-auto">
+                <input name="q" type="search" value="{{ $q }}" aria-label="Pesquisar categorias" placeholder="Nome da categoria..." class="input w-full sm:w-56">
                 <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
+                @if (filled($q))
+                    <a href="{{ route('admin.categories.index') }}" class="btn btn-ghost btn-sm">Limpar</a>
+                @endif
             </form>
             @can('admin.manage-inventory')
                 <a href="{{ route('admin.categories.create') }}" class="btn btn-primary btn-sm">+ Nova categoria</a>
@@ -30,18 +34,18 @@
         <x-table>
             <x-slot:head>
                 <tr>
-                    <th class="px-4 py-3">#</th>
-                    <th class="px-4 py-3">Nome</th>
-                    <th class="px-4 py-3">Descrição</th>
-                    <th class="px-4 py-3 text-right">Equipamentos</th>
-                    <th class="px-4 py-3 text-right">Ações</th>
+                    <th scope="col" class="px-4 py-3">#</th>
+                    <th scope="col" class="px-4 py-3">Nome</th>
+                    <th scope="col" class="px-4 py-3">Descrição</th>
+                    <th scope="col" class="px-4 py-3 text-right">Equipamentos</th>
+                    <th scope="col" class="px-4 py-3 text-right">Ações</th>
                 </tr>
             </x-slot:head>
             @foreach ($categories as $category)
                 <tr class="hover:bg-accent-50">
                     <td class="px-4 py-3 font-mono text-xs font-bold">#{{ $category->id_category }}</td>
                     <td class="px-4 py-3 font-semibold text-ink">{{ $category->name }}</td>
-                    <td class="px-4 py-3 text-xs text-ink-muted">{{ $category->description ?? '—' }}</td>
+                    <td class="max-w-md break-words px-4 py-3 text-xs text-ink-muted">{{ $category->description ?? '—' }}</td>
                     <td class="px-4 py-3 text-right font-semibold">{{ $category->equipment_count }}</td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
                         <div class="inline-flex items-center gap-2">

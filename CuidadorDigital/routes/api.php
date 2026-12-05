@@ -11,7 +11,7 @@ use App\Http\Controllers\Api\StatusRecordController;
 use App\Http\Controllers\Api\TechnicianController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->name('api.')->group(function () {
+Route::prefix('v1')->middleware('throttle:60,1')->name('api.')->group(function () {
     // Public auth
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:10,1')
@@ -109,7 +109,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 ->whereNumber('status_record');
         });
 
-        // Full-admin-only mutations (force-update rentals + client CRUD)
+        // Full-admin-only mutations (force-update rentals + client CRUD + equipment purge)
         Route::middleware('can:admin.force-edit-clients')->group(function () {
             Route::match(['put', 'patch'], '/rentals/{rental}', [RentalController::class, 'update'])
                 ->whereNumber('rental')
@@ -118,6 +118,13 @@ Route::prefix('v1')->name('api.')->group(function () {
             Route::apiResource('clients', ClientController::class)
                 ->only(['store', 'update', 'destroy'])
                 ->whereNumber('client');
+        });
+
+        Route::middleware('can:admin.purge-equipment')->group(function () {
+            Route::delete('/equipment/{equipment}/purge', [EquipmentController::class, 'purge'])
+                ->withTrashed()
+                ->whereNumber('equipment')
+                ->name('equipment.purge');
         });
     });
 });

@@ -17,6 +17,7 @@ class EquipmentResource extends JsonResource
             'name' => $this->name,
             'daily_price' => round((float) $this->daily_price, 2),
             'acquired_date' => $this->acquired_date?->toDateString(),
+            'deleted_at' => $this->deleted_at?->toIso8601String(),
             'description' => $this->description,
             'specification' => new SpecificationResource($this->whenLoaded('specification')),
             'category' => new CategoryResource($this->whenLoaded('category')),

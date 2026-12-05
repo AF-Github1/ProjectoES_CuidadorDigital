@@ -28,10 +28,10 @@ class SeederTest extends TestCase
         $this->seed();
 
         // Fixed demo accounts with password 'password'
-        $demoClient = Client::where('email', 'cliente@demo.pt')->first();
-        $fullAdmin = Admin::where('email', 'admin@demo.pt')->first();
-        $partialAdmin = Admin::where('email', 'gestor@demo.pt')->first();
-        $readOnlyAdmin = Admin::where('email', 'leitura@demo.pt')->first();
+        $demoClient = Client::where('email', 'client@client.com')->first();
+        $fullAdmin = Admin::where('email', 'admin@admin.com')->first();
+        $partialAdmin = Admin::where('email', 'partial@partial.com')->first();
+        $readOnlyAdmin = Admin::where('email', 'readonly@readonly.com')->first();
 
         $this->assertNotNull($demoClient);
         $this->assertNotNull($fullAdmin);
@@ -80,5 +80,38 @@ class SeederTest extends TestCase
         // Tinker sanity chain resolves
         $resolvedSpec = Client::first()->rentals->first()->equipment->first()->specification;
         $this->assertInstanceOf(Specification::class, $resolvedSpec);
+
+        // 5-year historical coverage
+        $oldestRental = RentalRecord::orderBy('rental_date')->first();
+        $this->assertNotNull($oldestRental);
+        $this->assertTrue($oldestRental->rental_date->lessThanOrEqualTo(now()->subMonths(54)));
+
+        // Discarded equipment with preserved rental & maintenance history
+        $discardedCount = Equipment::onlyTrashed()->count();
+        $this->assertGreaterThanOrEqual(10, $discardedCount);
+        $discardedWithRentals = Equipment::onlyTrashed()->whereHas('rentals')->count();
+        $this->assertGreaterThan(0, $discardedWithRentals);
+
+        // Healthy operational queues: overdue rentals & pending orders
+        $overdueCount = RentalRecord::where('order_status', RentalStatus::Active->value)
+            ->whereDate('max_return_date', '<', today()->toDateString())
+            ->count();
+        $this->assertGreaterThanOrEqual(5, $overdueCount);
+        $this->assertGreaterThanOrEqual(5, Order::where('status', 'pending')->count());
+
+        // Seasonality: May–Oct peak monthly average > Dec–Feb winter trough monthly average
+        $allPaid = RentalRecord::whereIn('order_status', [
+            RentalStatus::Reserved->value,
+            RentalStatus::Active->value,
+            RentalStatus::Returned->value,
+        ])->get(['rental_date']);
+
+        $peakCount = $allPaid->filter(fn (RentalRecord $r): bool => in_array((int) $r->rental_date->month, [5, 6, 7, 8, 9, 10], true))->count();
+        $winterCount = $allPaid->filter(fn (RentalRecord $r): bool => in_array((int) $r->rental_date->month, [12, 1, 2], true))->count();
+        $this->assertGreaterThan($winterCount / 3, $peakCount / 6);
+
+        // Pareto concentration: top 3 mega-contractors account for > 25% of all rentals
+        $top3Rentals = Client::withCount('rentals')->orderByDesc('rentals_count')->take(3)->get()->sum('rentals_count');
+        $this->assertGreaterThan($allPaid->count() * 0.25, $top3Rentals);
     }
 }

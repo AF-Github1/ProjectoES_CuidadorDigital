@@ -76,7 +76,14 @@ class LocationCrudTest extends TestCase
             ->assertSessionHas('error');
         $this->assertDatabaseHas('location', ['id_location' => $loc->id_location]);
 
+        // Soft-deleted equipment still blocks deletion (restrictOnDelete FK)
         $unit->delete();
+        $this->actingAs($partial, 'admin')
+            ->delete(route('admin.locations.destroy', $loc))
+            ->assertSessionHas('error');
+        $this->assertDatabaseHas('location', ['id_location' => $loc->id_location]);
+
+        $unit->forceDelete();
         $this->actingAs($partial, 'admin')
             ->delete(route('admin.locations.destroy', $loc))
             ->assertRedirect(route('admin.locations.index'));

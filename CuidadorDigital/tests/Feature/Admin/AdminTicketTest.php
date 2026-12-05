@@ -230,4 +230,39 @@ class AdminTicketTest extends TestCase
             ->assertSee('#'.$heavyOrder->id)
             ->assertDontSee('#'.$batteryOrder->id);
     }
+
+    public function test_partial_admin_cannot_bypass_claim_lock_via_order_update_or_rental_return(): void
+    {
+        $partialA = Admin::factory()->partial()->create();
+        $partialB = Admin::factory()->partial()->create();
+
+        $order = Order::factory()->create([
+            'type' => 'support',
+            'status' => 'pending',
+            'claimed_by_admin_id' => $partialA->id_admin,
+            'claimed_at' => now(),
+        ]);
+
+        $overdueRental = RentalRecord::factory()->create([
+            'order_status' => RentalStatus::Active,
+            'rental_date' => today()->subDays(10)->toDateString(),
+            'max_return_date' => today()->subDays(2)->toDateString(),
+            'claimed_by_admin_id' => $partialA->id_admin,
+            'claimed_at' => now(),
+        ]);
+
+        // Partial B cannot update order claimed by Partial A
+        $this->actingAs($partialB, 'admin')
+            ->put(route('admin.orders.update', $order), ['status' => 'completed'])
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHas('error');
+        $this->assertSame('pending', $order->fresh()->status);
+
+        // Partial B cannot return overdue rental claimed by Partial A
+        $this->actingAs($partialB, 'admin')
+            ->post(route('admin.rentals.return', $overdueRental))
+            ->assertRedirect(route('admin.rentals.show', $overdueRental))
+            ->assertSessionHas('error');
+        $this->assertSame(RentalStatus::Active, $overdueRental->fresh()->order_status);
+    }
 }

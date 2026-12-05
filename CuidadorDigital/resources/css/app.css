@@ -67,6 +67,11 @@
     h1, h2, h3, h4, .font-display {
         font-family: var(--font-display);
     }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
 }
 
 @layer components {
@@ -112,7 +117,7 @@
     }
 
     .input {
-        @apply block w-full border border-stone-300 bg-surface px-3 py-2 text-sm text-ink placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500;
+        @apply block w-full border border-stone-300 bg-surface px-3 py-2 text-sm text-ink placeholder:text-stone-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500;
         border-radius: var(--radius-control);
     }
 

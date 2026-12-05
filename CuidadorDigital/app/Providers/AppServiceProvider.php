@@ -13,6 +13,7 @@ use App\Services\AvailabilityService;
 use App\Services\PricingCalculator;
 use App\Services\RentalManager;
 use App\View\Composers\NavigationComposer;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -62,6 +63,13 @@ class AppServiceProvider extends ServiceProvider
             'admin.manage-admins',
             fn ($user): bool => $user instanceof Admin && $user->isFull()
         );
+
+        Gate::define(
+            'admin.purge-equipment',
+            fn ($user): bool => $user instanceof Admin && $user->isFull()
+        );
+
+        Paginator::defaultView('vendor.pagination.tailwind');
 
         View::composer('layouts.app', NavigationComposer::class);
     }

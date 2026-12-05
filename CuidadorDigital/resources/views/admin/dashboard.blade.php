@@ -6,7 +6,9 @@
     @php
         $fmtMoney = fn (float $v): string => number_format($v, 2, ',', '.') . ' €';
         $nextDir = fn (string $col): string => ($sort === $col && $dir === 'asc') ? 'desc' : 'asc';
-        $alertsTotal = $overdueRentals->count() + $pendingOrders->count();
+        $sortMark = fn (string $col): string => $sort === $col ? ($dir === 'asc' ? ' ↑' : ' ↓') : '';
+        $ariaSort = fn (string $col): string => $sort === $col ? ($dir === 'asc' ? 'ascending' : 'descending') : 'none';
+        $alertsTotal = $overdueTotalCount + $pendingOrdersTotalCount;
         $tabButtonClass = fn (string $name): string => $activeTab === $name
             ? 'border-brand-500 bg-secondary text-white'
             : 'border-stone-300 bg-surface text-ink hover:border-brand-500';
@@ -32,64 +34,51 @@
     </div>
 
     <div data-tab-group>
-        {{-- Priority Alerts Strip (always immediately visible at top of dashboard) --}}
+        {{-- Priority Alerts Strip (read-only informational overview) --}}
         <section aria-label="Resumo de alertas prioritários" class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <button
-                type="button"
-                data-tab-trigger="alerts"
-                class="card border-t-4 text-left transition-colors hover:bg-accent-50 {{ $overdueRentals->isNotEmpty() ? 'border-t-status-overdue' : 'border-t-brand-500' }} p-4"
-            >
+            <div class="card border-t-4 {{ $overdueTotalCount > 0 ? 'border-t-status-overdue' : 'border-t-brand-500' }} p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Alugueres em atraso</p>
-                <p class="mt-1.5 font-display text-2xl font-bold {{ $overdueRentals->isNotEmpty() ? 'text-status-overdue' : 'text-ink' }}">
-                    {{ $overdueRentals->count() }}
+                <p class="mt-1.5 font-display text-2xl font-bold {{ $overdueTotalCount > 0 ? 'text-status-overdue' : 'text-ink' }}">
+                    {{ $overdueTotalCount }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">Na sua fila visível</p>
-            </button>
+            </div>
 
-            <button
-                type="button"
-                data-tab-trigger="alerts"
-                class="card border-t-4 border-t-brand-500 p-4 text-left transition-colors hover:bg-accent-50"
-            >
+            <div class="card border-t-4 border-t-brand-500 p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Pedidos pendentes</p>
-                <p class="mt-1.5 font-display text-2xl font-bold {{ $pendingOrders->isNotEmpty() ? 'text-brand-700' : 'text-ink' }}">
-                    {{ $pendingOrders->count() }}
+                <p class="mt-1.5 font-display text-2xl font-bold {{ $pendingOrdersTotalCount > 0 ? 'text-brand-700' : 'text-ink' }}">
+                    {{ $pendingOrdersTotalCount }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">Assistência &amp; prolongamentos</p>
-            </button>
+            </div>
 
-            <button
-                type="button"
-                data-tab-trigger="alerts"
-                class="card border-t-4 border-t-secondary p-4 text-left transition-colors hover:bg-accent-50"
-            >
+            <div class="card border-t-4 border-t-secondary p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Em tratamento por si</p>
                 <p class="mt-1.5 font-display text-2xl font-bold text-ink">
                     {{ $myClaimedCount }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">Tickets sob a sua gestão</p>
-            </button>
+            </div>
 
-            <button
-                type="button"
-                data-tab-trigger="stats"
-                class="card border-t-4 border-t-stone-400 p-4 text-left transition-colors hover:bg-accent-50"
-            >
+            <div class="card border-t-4 border-t-stone-400 p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Alugueres ativos</p>
                 <p class="mt-1.5 font-display text-2xl font-bold text-ink">
                     {{ $counts['active'] }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">Frota disponível hoje: {{ $fleet['available'] }}/{{ $fleet['total'] }}</p>
-            </button>
+            </div>
         </section>
 
         {{-- Instant Switching Tab Bar --}}
         <div role="tablist" aria-label="Secções do painel de administração" class="mb-6 flex flex-wrap gap-2 border-b-2 border-secondary pb-3">
             <button
                 type="button"
+                id="admin-tab-alerts"
                 role="tab"
                 data-tab-trigger="alerts"
+                aria-controls="admin-panel-alerts"
                 aria-selected="{{ $activeTab === 'alerts' ? 'true' : 'false' }}"
+                tabindex="{{ $activeTab === 'alerts' ? '0' : '-1' }}"
                 class="inline-flex items-center gap-2 border-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors {{ $tabButtonClass('alerts') }}"
             >
                 <span>Alertas &amp; Tickets</span>
@@ -98,9 +87,12 @@
 
             <button
                 type="button"
+                id="admin-tab-stats"
                 role="tab"
                 data-tab-trigger="stats"
+                aria-controls="admin-panel-stats"
                 aria-selected="{{ $activeTab === 'stats' ? 'true' : 'false' }}"
+                tabindex="{{ $activeTab === 'stats' ? '0' : '-1' }}"
                 class="inline-flex items-center gap-2 border-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors {{ $tabButtonClass('stats') }}"
             >
                 <span>Estatísticas</span>
@@ -111,9 +103,12 @@
 
             <button
                 type="button"
+                id="admin-tab-clients"
                 role="tab"
                 data-tab-trigger="clients"
+                aria-controls="admin-panel-clients"
                 aria-selected="{{ $activeTab === 'clients' ? 'true' : 'false' }}"
+                tabindex="{{ $activeTab === 'clients' ? '0' : '-1' }}"
                 class="inline-flex items-center gap-2 border-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors {{ $tabButtonClass('clients') }}"
             >
                 <span>Clientes</span>
@@ -122,9 +117,12 @@
 
             <button
                 type="button"
+                id="admin-tab-rentals"
                 role="tab"
                 data-tab-trigger="rentals"
+                aria-controls="admin-panel-rentals"
                 aria-selected="{{ $activeTab === 'rentals' ? 'true' : 'false' }}"
+                tabindex="{{ $activeTab === 'rentals' ? '0' : '-1' }}"
                 class="inline-flex items-center gap-2 border-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors {{ $tabButtonClass('rentals') }}"
             >
                 <span>Alugueres</span>
@@ -133,9 +131,12 @@
 
             <button
                 type="button"
+                id="admin-tab-orders"
                 role="tab"
                 data-tab-trigger="orders"
+                aria-controls="admin-panel-orders"
                 aria-selected="{{ $activeTab === 'orders' ? 'true' : 'false' }}"
+                tabindex="{{ $activeTab === 'orders' ? '0' : '-1' }}"
                 class="inline-flex items-center gap-2 border-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors {{ $tabButtonClass('orders') }}"
             >
                 <span>Pedidos</span>
@@ -145,8 +146,10 @@
 
         {{-- TAB 1: ALERTS & TICKETS (Default visible at top) --}}
         <section
+            id="admin-panel-alerts"
+            role="tabpanel"
+            aria-labelledby="admin-tab-alerts"
             data-tab-panel="alerts"
-            aria-label="Alertas operacionais e fila de tickets"
             class="space-y-6 {{ $activeTab === 'alerts' ? '' : 'hidden' }}"
         >
             <div class="card flex flex-col items-start justify-between gap-4 border-l-4 border-l-brand-500 p-4 sm:flex-row sm:items-center">
@@ -184,7 +187,7 @@
                     <x-slot:header>
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="font-display text-lg font-bold text-ink">
-                                Alugueres em atraso ({{ $overdueRentals->count() }})
+                                Alugueres em atraso ({{ $overdueTotalCount }})
                             </h2>
                             <a href="{{ route('admin.rentals.index', ['overdue' => 1]) }}" class="text-xs font-semibold text-brand-700 hover:underline">
                                 Ver todos →
@@ -259,14 +262,13 @@
                                                 </form>
                                             @endif
 
-                                            <form
-                                                method="POST"
-                                                action="{{ route('admin.tickets.rentals.resolve', $rental) }}"
-                                                onsubmit="return confirm('Confirmar encerramento forçado (devolução) do aluguer #{{ $rental->id_record }}?');"
+                                            <button
+                                                type="button"
+                                                data-modal-open="resolve-overdue-rental-{{ $rental->id_record }}"
+                                                class="btn btn-danger btn-sm"
                                             >
-                                                @csrf
-                                                <button type="submit" class="btn btn-danger btn-sm">Forçar devolução</button>
-                                            </form>
+                                                Forçar devolução
+                                            </button>
                                         @endcan
 
                                         <a href="{{ route('admin.rentals.show', $rental) }}" class="btn btn-secondary btn-sm">
@@ -284,7 +286,7 @@
                     <x-slot:header>
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="font-display text-lg font-bold text-ink">
-                                Pedidos pendentes ({{ $pendingOrders->count() }})
+                                Pedidos pendentes ({{ $pendingOrdersTotalCount }})
                             </h2>
                             <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="text-xs font-semibold text-brand-700 hover:underline">
                                 Ver todos →
@@ -355,14 +357,13 @@
                                                 </form>
                                             @endif
 
-                                            <form
-                                                method="POST"
-                                                action="{{ route('admin.tickets.orders.resolve', $order) }}"
-                                                onsubmit="return confirm('Confirmar encerramento forçado do pedido #{{ $order->id }} como concluído?');"
+                                            <button
+                                                type="button"
+                                                data-modal-open="resolve-pending-order-{{ $order->id }}"
+                                                class="btn btn-danger btn-sm"
                                             >
-                                                @csrf
-                                                <button type="submit" class="btn btn-danger btn-sm">Encerrar pedido</button>
-                                            </form>
+                                                Encerrar pedido
+                                            </button>
                                         @endcan
 
                                         <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">
@@ -379,17 +380,20 @@
 
         {{-- TAB 2: STATISTICS (Category-filtered KPIs + Charts) --}}
         <section
+            id="admin-panel-stats"
+            role="tabpanel"
+            aria-labelledby="admin-tab-stats"
             data-tab-panel="stats"
-            aria-label="Indicadores e gráficos"
             class="space-y-6 {{ $activeTab === 'stats' ? '' : 'hidden' }}"
         >
-            {{-- Category Filter Bar --}}
+            {{-- Category & Equipment Status Filter Bar --}}
             <form method="GET" action="{{ route('admin.dashboard') }}" class="card flex flex-wrap items-end justify-between gap-4 p-4">
                 <input type="hidden" name="tab" value="stats">
-                <div class="flex flex-wrap items-end gap-3">
-                    <div>
+                <input type="hidden" name="eq_filter" value="1">
+                <div class="flex flex-wrap items-end gap-4">
+                    <div class="w-full sm:w-auto">
                         <label for="stats-category-filter" class="form-label">Filtrar indicadores por categoria</label>
-                        <select id="stats-category-filter" name="category" class="input mt-1 w-64">
+                        <select id="stats-category-filter" name="category" class="input mt-1 w-full sm:w-64">
                             <option value="">Todas as categorias (global)</option>
                             @foreach ($categories as $cat)
                                 <option value="{{ $cat->id_category }}" @selected($categoryId === $cat->id_category)>
@@ -398,8 +402,37 @@
                             @endforeach
                         </select>
                     </div>
+
+                    <fieldset class="flex flex-col gap-1">
+                        <legend class="form-label">Estado do equipamento nos gráficos</legend>
+                        <div class="mt-1 flex flex-wrap items-center gap-4">
+                            <label for="stats-include-active" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
+                                <input
+                                    id="stats-include-active"
+                                    type="checkbox"
+                                    name="include_active"
+                                    value="1"
+                                    @checked($includeActive)
+                                    class="h-4 w-4 border-stone-300 accent-brand-500"
+                                >
+                                <span>Ativos</span>
+                            </label>
+                            <label for="stats-include-discarded" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
+                                <input
+                                    id="stats-include-discarded"
+                                    type="checkbox"
+                                    name="include_discarded"
+                                    value="1"
+                                    @checked($includeDiscarded)
+                                    class="h-4 w-4 border-stone-300 accent-brand-500"
+                                >
+                                <span>Descartados (histórico)</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
                     <button type="submit" class="btn btn-primary btn-sm">Aplicar filtro</button>
-                    @if ($selectedCategory)
+                    @if ($selectedCategory || ! $includeActive || ! $includeDiscarded)
                         <a href="{{ route('admin.dashboard', ['tab' => 'stats']) }}" class="btn btn-ghost btn-sm">
                             Limpar filtro
                         </a>
@@ -407,10 +440,16 @@
                 </div>
 
                 <p class="text-xs text-ink-muted">
-                    @if ($selectedCategory)
-                        A analisar exclusivamente a categoria <strong class="text-ink">{{ $selectedCategory->name }}</strong>.
+                    @if (! $includeActive && ! $includeDiscarded)
+                        <strong class="text-status-overdue">Nenhum estado selecionado</strong> — os gráficos não apresentam séries até selecionar ativos e/ou descartados.
+                    @elseif ($includeActive && ! $includeDiscarded)
+                        A mostrar apenas <strong class="text-ink">equipamentos ativos</strong>{{ $selectedCategory ? ' na categoria ' . $selectedCategory->name : '' }}.
+                    @elseif (! $includeActive && $includeDiscarded)
+                        A mostrar apenas <strong class="text-ink">equipamentos descartados (histórico)</strong>{{ $selectedCategory ? ' na categoria ' . $selectedCategory->name : '' }}.
+                    @elseif ($selectedCategory)
+                        A analisar <strong class="text-ink">ativos e descartados</strong> na categoria <strong class="text-ink">{{ $selectedCategory->name }}</strong>.
                     @else
-                        Filtre por categoria para evitar que itens leves (ex.: baterias) distorçam métricas de maquinaria pesada.
+                        A acompanhar <strong class="text-ink">equipamentos ativos e descartados</strong> em simultâneo nos gráficos.
                     @endif
                 </p>
             </form>
@@ -468,8 +507,10 @@
 
         {{-- TAB 3: CLIENTS (Instant switchable) --}}
         <section
+            id="admin-panel-clients"
+            role="tabpanel"
+            aria-labelledby="admin-tab-clients"
             data-tab-panel="clients"
-            aria-label="Lista de clientes"
             class="{{ $activeTab === 'clients' ? '' : 'hidden' }}"
         >
             <div class="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -510,33 +551,33 @@
                 <x-table>
                     <x-slot:head>
                         <tr>
-                            <th class="px-4 py-3">
+                            <th scope="col" aria-sort="{{ $ariaSort('name') }}" class="px-4 py-3">
                                 <a href="{{ route('admin.dashboard', ['tab' => 'clients', 'q' => $search, 'sort' => 'name', 'dir' => $nextDir('name')]) }}" class="hover:text-brand-400">
-                                    Cliente
+                                    Cliente{{ $sortMark('name') }}
                                 </a>
                             </th>
-                            <th class="px-4 py-3">Contacto</th>
-                            <th class="px-4 py-3 text-right">
+                            <th scope="col" class="px-4 py-3">Telefone</th>
+                            <th scope="col" aria-sort="{{ $ariaSort('rentals') }}" class="px-4 py-3 text-right">
                                 <a href="{{ route('admin.dashboard', ['tab' => 'clients', 'q' => $search, 'sort' => 'rentals', 'dir' => $nextDir('rentals')]) }}" class="hover:text-brand-400">
-                                    Alugueres
+                                    Alugueres{{ $sortMark('rentals') }}
                                 </a>
                             </th>
-                            <th class="px-4 py-3 text-right">
+                            <th scope="col" aria-sort="{{ $ariaSort('active') }}" class="px-4 py-3 text-right">
                                 <a href="{{ route('admin.dashboard', ['tab' => 'clients', 'q' => $search, 'sort' => 'active', 'dir' => $nextDir('active')]) }}" class="hover:text-brand-400">
-                                    Ativos
+                                    Ativos{{ $sortMark('active') }}
                                 </a>
                             </th>
-                            <th class="px-4 py-3 text-right">
+                            <th scope="col" aria-sort="{{ $ariaSort('spent') }}" class="px-4 py-3 text-right">
                                 <a href="{{ route('admin.dashboard', ['tab' => 'clients', 'q' => $search, 'sort' => 'spent', 'dir' => $nextDir('spent')]) }}" class="hover:text-brand-400">
-                                    Total gasto
+                                    Total gasto{{ $sortMark('spent') }}
                                 </a>
                             </th>
-                            <th class="px-4 py-3">
+                            <th scope="col" aria-sort="{{ $ariaSort('last_rental') }}" class="px-4 py-3">
                                 <a href="{{ route('admin.dashboard', ['tab' => 'clients', 'q' => $search, 'sort' => 'last_rental', 'dir' => $nextDir('last_rental')]) }}" class="hover:text-brand-400">
-                                    Último aluguer
+                                    Último aluguer{{ $sortMark('last_rental') }}
                                 </a>
                             </th>
-                            <th class="px-4 py-3 text-right">Ações</th>
+                            <th scope="col" class="px-4 py-3 text-right">Ações</th>
                         </tr>
                     </x-slot:head>
 
@@ -581,8 +622,10 @@
 
         {{-- TAB 4: RENTALS (Instant switchable) --}}
         <section
+            id="admin-panel-rentals"
+            role="tabpanel"
+            aria-labelledby="admin-tab-rentals"
             data-tab-panel="rentals"
-            aria-label="Alugueres recentes"
             class="{{ $activeTab === 'rentals' ? '' : 'hidden' }}"
         >
             <div class="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -607,13 +650,13 @@
                 <x-table>
                     <x-slot:head>
                         <tr>
-                            <th class="px-4 py-3">#</th>
-                            <th class="px-4 py-3">Cliente</th>
-                            <th class="px-4 py-3">Equipamentos / Categorias</th>
-                            <th class="px-4 py-3">Período</th>
-                            <th class="px-4 py-3">Estado</th>
-                            <th class="px-4 py-3 text-right">Valor</th>
-                            <th class="px-4 py-3 text-right">Ações</th>
+                            <th scope="col" class="px-4 py-3">#</th>
+                            <th scope="col" class="px-4 py-3">Cliente</th>
+                            <th scope="col" class="px-4 py-3">Equipamentos / Categorias</th>
+                            <th scope="col" class="px-4 py-3">Período</th>
+                            <th scope="col" class="px-4 py-3">Estado</th>
+                            <th scope="col" class="px-4 py-3 text-right">Valor</th>
+                            <th scope="col" class="px-4 py-3 text-right">Ações</th>
                         </tr>
                     </x-slot:head>
 
@@ -663,8 +706,10 @@
 
         {{-- TAB 5: ORDERS (Instant switchable + Category filter) --}}
         <section
+            id="admin-panel-orders"
+            role="tabpanel"
+            aria-labelledby="admin-tab-orders"
             data-tab-panel="orders"
-            aria-label="Pedidos recentes"
             class="{{ $activeTab === 'orders' ? '' : 'hidden' }}"
         >
             <div class="mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -681,9 +726,9 @@
                         @if ($showClaimed)
                             <input type="hidden" name="show_claimed" value="1">
                         @endif
-                        <div>
+                        <div class="w-full sm:w-auto">
                             <label for="dashboard-order-category" class="form-label">Categoria</label>
-                            <select id="dashboard-order-category" name="order_category" class="input mt-1 w-56">
+                            <select id="dashboard-order-category" name="order_category" class="input mt-1 w-full sm:w-56">
                                 <option value="">Todas as categorias</option>
                                 @foreach ($categories as $cat)
                                     <option value="{{ $cat->id_category }}" @selected($orderCategoryId === $cat->id_category)>
@@ -713,13 +758,13 @@
                 <x-table>
                     <x-slot:head>
                         <tr>
-                            <th class="px-4 py-3">#</th>
-                            <th class="px-4 py-3">Tipo</th>
-                            <th class="px-4 py-3">Cliente</th>
-                            <th class="px-4 py-3">Aluguer / Categorias</th>
-                            <th class="px-4 py-3">Estado</th>
-                            <th class="px-4 py-3">Ticket</th>
-                            <th class="px-4 py-3 text-right">Ações</th>
+                            <th scope="col" class="px-4 py-3">#</th>
+                            <th scope="col" class="px-4 py-3">Tipo</th>
+                            <th scope="col" class="px-4 py-3">Cliente</th>
+                            <th scope="col" class="px-4 py-3">Aluguer / Categorias</th>
+                            <th scope="col" class="px-4 py-3">Estado</th>
+                            <th scope="col" class="px-4 py-3">Ticket</th>
+                            <th scope="col" class="px-4 py-3 text-right">Ações</th>
                         </tr>
                     </x-slot:head>
 
@@ -766,4 +811,28 @@
             @endif
         </section>
     </div>
+
+    @can('admin.process-rentals')
+        @foreach ($overdueRentals as $rental)
+            <x-modal-confirm
+                id="resolve-overdue-rental-{{ $rental->id_record }}"
+                title="Forçar devolução — Aluguer #{{ $rental->id_record }}"
+                message="Confirmar encerramento forçado (devolução) do aluguer #{{ $rental->id_record }}? O equipamento ficará novamente disponível e a ação será registada na auditoria."
+                :action="route('admin.tickets.rentals.resolve', $rental)"
+                method="POST"
+                confirm-label="Forçar devolução"
+            />
+        @endforeach
+
+        @foreach ($pendingOrders as $order)
+            <x-modal-confirm
+                id="resolve-pending-order-{{ $order->id }}"
+                title="Encerrar pedido #{{ $order->id }}"
+                message="Confirmar encerramento forçado do pedido #{{ $order->id }} como concluído?"
+                :action="route('admin.tickets.orders.resolve', $order)"
+                method="POST"
+                confirm-label="Encerrar pedido"
+            />
+        @endforeach
+    @endcan
 @endsection

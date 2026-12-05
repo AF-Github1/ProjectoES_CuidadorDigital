@@ -59,12 +59,12 @@
 
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-stone-200 text-left text-sm">
-                        <thead class="bg-accent-100 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                        <thead class="bg-secondary text-xs font-semibold uppercase tracking-wider text-white">
                             <tr>
-                                <th class="px-6 py-3">Equipamento</th>
-                                <th class="px-6 py-3">PIN</th>
-                                <th class="px-6 py-3">Armazém</th>
-                                <th class="px-6 py-3 text-right">Tarifa/dia</th>
+                                <th scope="col" class="px-6 py-3">Equipamento</th>
+                                <th scope="col" class="px-6 py-3">PIN</th>
+                                <th scope="col" class="px-6 py-3">Armazém</th>
+                                <th scope="col" class="px-6 py-3 text-right">Tarifa/dia</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-200">
@@ -355,6 +355,7 @@
             :action="route('client.rentals.return', $rental)"
             method="POST"
             confirm-label="Confirmar devolução"
+            confirm-variant="primary"
         />
     @endif
 

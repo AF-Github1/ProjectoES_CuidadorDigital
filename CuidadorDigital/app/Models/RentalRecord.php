@@ -96,7 +96,8 @@ class RentalRecord extends Model
 
     public function equipment(): BelongsToMany
     {
-        return $this->belongsToMany(Equipment::class, 'equipment_order', 'id_record', 'pin');
+        return $this->belongsToMany(Equipment::class, 'equipment_order', 'id_record', 'pin')
+            ->withTrashed();
     }
 
     public function destination(): BelongsTo
@@ -129,9 +130,34 @@ class RentalRecord extends Model
             ->whereDate('max_return_date', '>=', $fromDate);
     }
 
+    public function scopeBlockingBetween(Builder $query, CarbonInterface|string $from, CarbonInterface|string $to): Builder
+    {
+        $fromDate = Carbon::parse($from)->toDateString();
+        $toDate = Carbon::parse($to)->toDateString();
+        $todayDate = today()->toDateString();
+
+        return $query
+            ->blocking()
+            ->whereDate('rental_date', '<=', $toDate)
+            ->where(function (Builder $q) use ($fromDate, $toDate, $todayDate): void {
+                $q->whereDate('max_return_date', '>=', $fromDate);
+
+                // Unreturned overdue active rentals continue occupying the equipment until returned.
+                if ($toDate >= $todayDate) {
+                    $q->orWhere(function (Builder $overdue) use ($todayDate): void {
+                        $overdue->where('order_status', RentalStatus::Active->value)
+                            ->whereDate('max_return_date', '<', $todayDate);
+                    });
+                }
+            });
+    }
+
     public function days(): int
     {
-        return (int) $this->rental_date->copy()->startOfDay()->diffInDays($this->max_return_date->copy()->startOfDay()) + 1;
+        $fromUtc = Carbon::createFromFormat('!Y-m-d', $this->rental_date->toDateString(), 'UTC');
+        $untilUtc = Carbon::createFromFormat('!Y-m-d', $this->max_return_date->toDateString(), 'UTC');
+
+        return (int) $fromUtc->diffInDays($untilUtc) + 1;
     }
 
     public function state(): RentalState

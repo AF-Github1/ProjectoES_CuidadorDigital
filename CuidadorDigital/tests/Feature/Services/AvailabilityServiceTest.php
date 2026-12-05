@@ -200,4 +200,24 @@ class AvailabilityServiceTest extends TestCase
         $this->assertSame('maintenance', $this->service->currentStatus($maintenance));
         $this->assertSame('Em manutenção', $this->service->currentStatusLabel($maintenance));
     }
+
+    public function test_overdue_active_rental_still_blocks_future_bookings_and_reports_rented(): void
+    {
+        $unit = Equipment::factory()->create();
+        $overdue = RentalRecord::factory()->create([
+            'order_status' => RentalStatus::Active->value,
+            'rental_date' => today()->subDays(10)->toDateString(),
+            'max_return_date' => today()->subDays(2)->toDateString(),
+            'return_date' => null,
+        ]);
+        $overdue->equipment()->attach([$unit->pin]);
+
+        $this->assertFalse(
+            $this->service->isAvailable($unit, today(), today()->addDays(3))
+        );
+        $this->assertTrue(
+            $this->service->unavailablePins(today()->addDay(), today()->addDays(4))->contains($unit->pin)
+        );
+        $this->assertSame('rented', $this->service->currentStatus($unit));
+    }
 }

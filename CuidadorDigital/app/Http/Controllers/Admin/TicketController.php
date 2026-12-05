@@ -21,14 +21,32 @@ class TicketController extends Controller
     {
         $admin = $request->user('admin');
 
-        if ($order->isClaimedByOther($admin) && ! $admin->isFull()) {
-            return back()->with('error', 'Este pedido já está a ser tratado por outro administrador.');
+        if ($order->status !== 'pending') {
+            return back()->with('error', 'Apenas pedidos pendentes podem ser assumidos como ticket.');
         }
 
-        $order->update([
-            'claimed_by_admin_id' => $admin->id_admin,
-            'claimed_at' => now(),
-        ]);
+        $cutoff = now()->subDays(Order::CLAIM_TTL_DAYS)->toDateTimeString();
+
+        // Atomic conditional claim avoids TOCTOU race between two admins claiming concurrently.
+        $updated = Order::query()
+            ->whereKey($order->getKey())
+            ->where('status', 'pending')
+            ->when(! $admin->isFull(), function ($q) use ($admin, $cutoff): void {
+                $q->where(function ($sub) use ($admin, $cutoff): void {
+                    $sub->whereNull('claimed_by_admin_id')
+                        ->orWhereNull('claimed_at')
+                        ->orWhere('claimed_at', '<=', $cutoff)
+                        ->orWhere('claimed_by_admin_id', $admin->id_admin);
+                });
+            })
+            ->update([
+                'claimed_by_admin_id' => $admin->id_admin,
+                'claimed_at' => now(),
+            ]);
+
+        if ($updated === 0) {
+            return back()->with('error', 'Este pedido já está a ser tratado por outro administrador.');
+        }
 
         $this->logger->log($admin, "Assumiu o ticket do pedido #{$order->id}.");
 
@@ -61,11 +79,6 @@ class TicketController extends Controller
             return back()->with('error', 'Este pedido está a ser tratado por outro administrador.');
         }
 
-        $order->update([
-            'claimed_by_admin_id' => null,
-            'claimed_at' => null,
-        ]);
-
         Rentals::resolveOrder($order, 'completed', $admin);
 
         return back()->with('success', "Pedido #{$order->id} encerrado como concluído.");
@@ -75,14 +88,30 @@ class TicketController extends Controller
     {
         $admin = $request->user('admin');
 
-        if ($rental->isClaimedByOther($admin) && ! $admin->isFull()) {
-            return back()->with('error', 'Este atraso já está a ser tratado por outro administrador.');
+        if (! $rental->isOverdue()) {
+            return back()->with('error', 'Apenas alugueres ativos em atraso podem ser assumidos como ticket.');
         }
 
-        $rental->update([
-            'claimed_by_admin_id' => $admin->id_admin,
-            'claimed_at' => now(),
-        ]);
+        $cutoff = now()->subDays(RentalRecord::CLAIM_TTL_DAYS)->toDateTimeString();
+
+        $updated = RentalRecord::query()
+            ->whereKey($rental->getKey())
+            ->when(! $admin->isFull(), function ($q) use ($admin, $cutoff): void {
+                $q->where(function ($sub) use ($admin, $cutoff): void {
+                    $sub->whereNull('claimed_by_admin_id')
+                        ->orWhereNull('claimed_at')
+                        ->orWhere('claimed_at', '<=', $cutoff)
+                        ->orWhere('claimed_by_admin_id', $admin->id_admin);
+                });
+            })
+            ->update([
+                'claimed_by_admin_id' => $admin->id_admin,
+                'claimed_at' => now(),
+            ]);
+
+        if ($updated === 0) {
+            return back()->with('error', 'Este atraso já está a ser tratado por outro administrador.');
+        }
 
         $this->logger->log($admin, "Assumiu o ticket do aluguer em atraso #{$rental->id_record}.");
 
@@ -116,10 +145,6 @@ class TicketController extends Controller
         }
 
         try {
-            $rental->update([
-                'claimed_by_admin_id' => null,
-                'claimed_at' => null,
-            ]);
             Rentals::return($rental, today(), $admin);
         } catch (InvalidRentalTransition $e) {
             return back()->with('error', $e->getMessage());

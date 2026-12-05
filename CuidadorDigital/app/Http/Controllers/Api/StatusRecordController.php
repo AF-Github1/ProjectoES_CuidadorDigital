@@ -73,7 +73,7 @@ class StatusRecordController extends Controller
     private function validateStatusRecord(Request $request): array
     {
         return $request->validate([
-            'pin' => ['required', 'integer', 'exists:equipment,pin'],
+            'pin' => ['required', 'integer', Rule::exists('equipment', 'pin')->whereNull('deleted_at')],
             'status' => ['required', 'string', Rule::in(array_keys(StatusRecord::STATUSES))],
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],

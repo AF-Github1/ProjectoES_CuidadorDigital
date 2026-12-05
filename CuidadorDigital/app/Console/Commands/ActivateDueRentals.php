@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Commands\CommandInvoker;
 use App\Commands\DeliverRentalCommand;
 use App\Enums\RentalStatus;
+use App\Exceptions\InvalidRentalTransition;
 use App\Models\RentalRecord;
 use Illuminate\Console\Command;
 
@@ -22,13 +23,19 @@ class ActivateDueRentals extends Command
             ->get();
 
         $activated = 0;
+        $skipped = 0;
 
         foreach ($dueRentals as $rental) {
-            $invoker->run(new DeliverRentalCommand($rental), null);
-            $activated++;
+            try {
+                $invoker->run(new DeliverRentalCommand($rental), null);
+                $activated++;
+            } catch (InvalidRentalTransition $e) {
+                $skipped++;
+                $this->warn("Ignorado aluguer #{$rental->id_record}: {$e->getMessage()}");
+            }
         }
 
-        $this->info("Ativados {$activated} aluguer(es) reservados.");
+        $this->info("Ativados {$activated} aluguer(es) reservados.".($skipped > 0 ? " ({$skipped} ignorado(s))." : ''));
 
         return self::SUCCESS;
     }

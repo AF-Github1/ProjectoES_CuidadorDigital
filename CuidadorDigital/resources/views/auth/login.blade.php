@@ -10,9 +10,9 @@
                 <div class="flex h-12 w-12 items-center justify-center border border-stone-700 bg-secondary-soft" aria-hidden="true">
                     <span class="h-4 w-4 bg-brand-500"></span>
                 </div>
-                <h2 class="mt-6 font-display text-2xl font-bold leading-tight text-white">
+                <p class="mt-6 font-display text-2xl font-bold leading-tight text-white">
                     Alugueres Construção Civil Lda.
-                </h2>
+                </p>
                 <p class="mt-3 text-sm text-stone-300">
                     Gerencie reservas, prolongamentos, faturas e pedidos de assistência técnica num só lugar.
                 </p>
@@ -45,9 +45,10 @@
                         required
                         autofocus
                         autocomplete="email"
+                        @error('email') aria-invalid="true" aria-describedby="login-email-error" @enderror
                         class="input mt-1.5 @error('email') input-error @enderror"
                     >
-                    @error('email')<p class="form-error">{{ $message }}</p>@enderror
+                    @error('email')<p id="login-email-error" class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
@@ -58,9 +59,10 @@
                         type="password"
                         required
                         autocomplete="current-password"
+                        @error('password') aria-invalid="true" aria-describedby="login-password-error" @enderror
                         class="input mt-1.5 @error('password') input-error @enderror"
                     >
-                    @error('password')<p class="form-error">{{ $message }}</p>@enderror
+                    @error('password')<p id="login-password-error" class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="flex items-center gap-2">

@@ -88,16 +88,25 @@ class StatusRecordController extends Controller
 
     public function edit(StatusRecord $statusRecord): View
     {
+        $equipmentList = Equipment::withTrashed()
+            ->where(function ($query) use ($statusRecord): void {
+                $query->whereNull('deleted_at')
+                    ->orWhere('pin', $statusRecord->pin);
+            })
+            ->with('specification')
+            ->orderBy('pin')
+            ->get();
+
         return view('admin.inventory.status-records.edit', [
             'record' => $statusRecord,
-            'equipmentList' => Equipment::with('specification')->orderBy('pin')->get(),
+            'equipmentList' => $equipmentList,
             'statuses' => StatusRecord::STATUSES,
         ]);
     }
 
     public function update(Request $request, StatusRecord $statusRecord): RedirectResponse
     {
-        $statusRecord->update($this->validateStatusRecord($request));
+        $statusRecord->update($this->validateStatusRecord($request, $statusRecord));
 
         $this->logger->log(
             $request->user('admin'),
@@ -133,10 +142,15 @@ class StatusRecordController extends Controller
             ->with('success', "Registo de indisponibilidade #{$id} eliminado.");
     }
 
-    private function validateStatusRecord(Request $request): array
+    private function validateStatusRecord(Request $request, ?StatusRecord $existing = null): array
     {
+        $pinRule = Rule::exists('equipment', 'pin');
+        if ($existing === null || (int) $request->input('pin') !== (int) $existing->pin) {
+            $pinRule->whereNull('deleted_at');
+        }
+
         return $request->validate([
-            'pin' => ['required', 'integer', 'exists:equipment,pin'],
+            'pin' => ['required', 'integer', $pinRule],
             'status' => ['required', 'string', Rule::in(array_keys(StatusRecord::STATUSES))],
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],

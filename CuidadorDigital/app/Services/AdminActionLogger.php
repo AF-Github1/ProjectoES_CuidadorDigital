@@ -12,7 +12,7 @@ class AdminActionLogger
     {
         return AdminActionHistory::create([
             'id_admin' => $admin->id_admin,
-            'description' => Str::limit($description, 250, '...'),
+            'description' => Str::limit($description, 4000, '...'),
             'action_date' => now(),
         ]);
     }

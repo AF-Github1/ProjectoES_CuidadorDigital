@@ -56,10 +56,10 @@
         <x-table>
             <x-slot:head>
                 <tr>
-                    <th class="px-4 py-3">Data / Hora</th>
-                    <th class="px-4 py-3">Administrador</th>
-                    <th class="px-4 py-3">Permissão</th>
-                    <th class="px-4 py-3">Descrição</th>
+                    <th scope="col" class="px-4 py-3">Data / Hora</th>
+                    <th scope="col" class="px-4 py-3">Administrador</th>
+                    <th scope="col" class="px-4 py-3">Permissão</th>
+                    <th scope="col" class="px-4 py-3">Descrição</th>
                 </tr>
             </x-slot:head>
             @foreach ($actions as $action)
@@ -68,7 +68,7 @@
                         {{ $action->action_date?->format('d/m/Y H:i') }}
                     </td>
                     <td class="whitespace-nowrap px-4 py-3 font-semibold text-ink">
-                        {{ $action->admin?->name ?? 'Administrador #' . $action->id_admin }}
+                        {{ $action->admin?->name ?? ($action->id_admin !== null ? 'Administrador #' . $action->id_admin : 'Administrador removido') }}
                     </td>
                     <td class="whitespace-nowrap px-4 py-3">
                         @if ($action->admin)
@@ -80,7 +80,7 @@
                             —
                         @endif
                     </td>
-                    <td class="px-4 py-3 text-sm text-ink">
+                    <td class="max-w-lg break-words px-4 py-3 text-sm text-ink">
                         {{ $action->description }}
                     </td>
                 </tr>

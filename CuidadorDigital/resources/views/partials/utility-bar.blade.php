@@ -8,7 +8,7 @@
         <div class="flex items-center gap-4">
             <span class="font-medium text-white">Apoio: +351 296 000 000</span>
             <span class="hidden text-stone-600 sm:inline">|</span>
-            <a href="{{ route('home') }}#locais" class="hidden hover:text-brand-400 sm:inline">Locais</a>
+            <a href="#locais" class="hidden hover:text-brand-400 sm:inline">Locais</a>
             <span class="hidden text-stone-600 sm:inline">|</span>
             <span class="border border-stone-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-stone-300">PT</span>
         </div>

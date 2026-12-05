@@ -7,6 +7,7 @@ use App\Models\Location;
 use App\Models\RentalRecord;
 use App\Support\Geo;
 use App\Support\PriceQuote;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use InvalidArgumentException;
 
@@ -18,10 +19,9 @@ class PricingCalculator
         CarbonInterface $until,
         ?Location $destination = null
     ): PriceQuote {
-        $days = max(
-            1,
-            (int) $from->copy()->startOfDay()->diffInDays($until->copy()->startOfDay()) + 1
-        );
+        $fromUtc = Carbon::createFromFormat('!Y-m-d', $from->toDateString(), 'UTC');
+        $untilUtc = Carbon::createFromFormat('!Y-m-d', $until->toDateString(), 'UTC');
+        $days = max(1, (int) $fromUtc->diffInDays($untilUtc) + 1);
 
         $discountRate = $this->discountRateForDays($days);
         $feePerKm = (float) config('rentals.delivery_fee_per_km', 1.50);
@@ -82,7 +82,9 @@ class PricingCalculator
 
     public function extensionQuote(RentalRecord $rental, CarbonInterface $newUntil): PriceQuote
     {
-        $extraDays = (int) $rental->max_return_date->copy()->startOfDay()->diffInDays($newUntil->copy()->startOfDay());
+        $currentMaxUtc = Carbon::createFromFormat('!Y-m-d', $rental->max_return_date->toDateString(), 'UTC');
+        $newUntilUtc = Carbon::createFromFormat('!Y-m-d', $newUntil->toDateString(), 'UTC');
+        $extraDays = (int) $currentMaxUtc->diffInDays($newUntilUtc, false);
 
         if ($extraDays <= 0) {
             throw new InvalidArgumentException('A nova data de devolução deve ser posterior à data limite atual.');

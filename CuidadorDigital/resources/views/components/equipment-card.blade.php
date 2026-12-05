@@ -28,7 +28,7 @@
         <div class="relative flex h-40 items-center justify-center border-b border-stone-200 bg-accent-100 p-6">
             <img
                 src="{{ $iconPath }}"
-                alt="{{ $equipment->category?->name ?? 'Equipamento' }}"
+                alt=""
                 class="h-20 w-20 object-contain opacity-85"
                 loading="lazy"
             >
@@ -42,19 +42,19 @@
                 {{ $equipment->category?->name ?? 'Equipamento' }}
             </p>
             <h3 class="mt-1 font-display text-base font-bold text-ink">
-                <a href="{{ $detailUrl }}" class="hover:text-brand-600">
+                <a href="{{ $detailUrl }}" class="hover:text-brand-700">
                     {{ $equipment->name }}
                 </a>
             </h3>
 
             <dl class="mt-3 space-y-1 text-xs text-ink-muted">
-                <div class="flex justify-between">
-                    <dt>PIN:</dt>
+                <div class="flex justify-between gap-2">
+                    <dt class="shrink-0">PIN:</dt>
                     <dd class="font-mono font-semibold text-ink">{{ $equipment->pin }}</dd>
                 </div>
                 @if ($equipment->location)
                     <div class="flex justify-between gap-2">
-                        <dt>Armazém:</dt>
+                        <dt class="shrink-0">Armazém:</dt>
                         <dd class="truncate font-medium text-ink">{{ $equipment->location->name ?? $equipment->location->address }}</dd>
                     </div>
                 @endif
@@ -63,7 +63,7 @@
     </div>
 
     <div class="border-t border-stone-200 bg-accent-50 px-5 py-4">
-        <div class="flex items-baseline justify-between">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
             <div>
                 <p class="font-display text-lg font-bold text-ink">
                     <x-price :amount="$daily" suffix="/dia" />
@@ -73,7 +73,7 @@
                 </p>
             </div>
 
-            <a href="{{ $detailUrl }}" class="btn btn-secondary px-3 py-1.5 text-xs">
+            <a href="{{ $detailUrl }}" class="btn btn-secondary whitespace-nowrap px-3 py-1.5 text-xs">
                 Ver detalhes
             </a>
         </div>

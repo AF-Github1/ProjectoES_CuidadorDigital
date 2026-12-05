@@ -81,6 +81,7 @@ class RentalController extends Controller
             'equipment.location',
             'destination',
             'payments',
+            'claimedBy',
             'orders.technicians',
             'orders.leadTechnician',
         ]);
@@ -118,14 +119,24 @@ class RentalController extends Controller
 
     public function return(Request $request, RentalRecord $rental): RedirectResponse
     {
+        $admin = $request->user('admin');
+
+        if ($rental->isClaimedByOther($admin) && ! $admin->isFull()) {
+            return redirect()
+                ->route('admin.rentals.show', $rental)
+                ->with('error', 'Este aluguer em atraso está a ser tratado por outro administrador.');
+        }
+
         $validated = $request->validate([
-            'return_date' => ['nullable', 'date'],
+            'return_date' => ['nullable', 'date', 'after_or_equal:'.$rental->rental_date->toDateString()],
+        ], [
+            'return_date.after_or_equal' => 'A data de devolução não pode ser anterior à data de início do aluguer.',
         ]);
 
         $date = ! empty($validated['return_date']) ? (string) $validated['return_date'] : today();
 
         try {
-            Rentals::return($rental, $date, $request->user('admin'));
+            Rentals::return($rental, $date, $admin);
         } catch (InvalidRentalTransition $e) {
             return redirect()
                 ->route('admin.rentals.show', $rental)

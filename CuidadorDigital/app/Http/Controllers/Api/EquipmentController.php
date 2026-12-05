@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Builders\EquipmentSearchBuilder;
+use App\Commands\CommandInvoker;
+use App\Commands\PurgeEquipmentCommand;
 use App\Enums\RentalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CatalogFilterRequest;
@@ -19,6 +21,7 @@ class EquipmentController extends Controller
 {
     public function __construct(
         private AdminActionLogger $logger,
+        private CommandInvoker $invoker,
     ) {}
 
     public function index(CatalogFilterRequest $request, AvailabilityService $availability): AnonymousResourceCollection
@@ -91,10 +94,24 @@ class EquipmentController extends Controller
 
         $this->logger->log(
             $request->user(),
-            "API: Eliminou o equipamento PIN {$pin}."
+            "API: Descartou o equipamento PIN {$pin} (histórico preservado)."
         );
 
-        return response()->json(['message' => 'Equipamento eliminado com sucesso.']);
+        return response()->json([
+            'message' => 'Equipamento descartado com sucesso. O histórico foi preservado.',
+        ]);
+    }
+
+    public function purge(Request $request, Equipment $equipment): JsonResponse
+    {
+        $pin = $this->invoker->run(
+            new PurgeEquipmentCommand($equipment),
+            $request->user()
+        );
+
+        return response()->json([
+            'message' => "Equipamento PIN #{$pin} e todas as suas associações foram purgados permanentemente.",
+        ]);
     }
 
     private function validateEquipment(Request $request, bool $isCreate): array

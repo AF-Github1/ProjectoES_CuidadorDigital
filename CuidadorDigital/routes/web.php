@@ -57,7 +57,9 @@ Route::middleware('guest:client,admin')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 
     Route::get('/registo', [RegisterController::class, 'create'])->name('register');
-    Route::post('/registo', [RegisterController::class, 'store'])->name('register.store');
+    Route::post('/registo', [RegisterController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('register.store');
 });
 
 Route::post('/logout', [LogoutController::class, 'destroy'])
@@ -207,6 +209,11 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
                     ->parameters(['equipamentos' => 'equipment'])
                     ->whereNumber('equipment');
 
+                Route::post('equipamentos/{equipment}/restaurar', [AdminEquipmentController::class, 'restore'])
+                    ->withTrashed()
+                    ->whereNumber('equipment')
+                    ->name('equipment.restore');
+
                 Route::resource('especificacoes', AdminSpecificationController::class)
                     ->except(['index', 'show'])
                     ->names('specifications')
@@ -238,11 +245,19 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
                     ->whereNumber('status_record');
             });
 
+            Route::middleware('can:admin.purge-equipment')->group(function () {
+                Route::delete('equipamentos/{equipment}/purgar', [AdminEquipmentController::class, 'purge'])
+                    ->withTrashed()
+                    ->whereNumber('equipment')
+                    ->name('equipment.purge');
+            });
+
             Route::resource('equipamentos', AdminEquipmentController::class)
                 ->only(['index', 'show'])
                 ->names('equipment')
                 ->parameters(['equipamentos' => 'equipment'])
-                ->whereNumber('equipment');
+                ->whereNumber('equipment')
+                ->withTrashed(['show']);
 
             Route::resource('especificacoes', AdminSpecificationController::class)
                 ->only(['index', 'show'])

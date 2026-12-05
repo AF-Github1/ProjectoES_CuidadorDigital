@@ -82,8 +82,16 @@ class SpecificationCrudTest extends TestCase
             ->assertSessionHas('error');
         $this->assertDatabaseHas('specification', ['cat_code' => 77001]);
 
-        // After removing unit, destroy succeeds
+        // Soft-deleted equipment still blocks deletion (restrictOnDelete FK)
         $unit->delete();
+        $this->actingAs($partial, 'admin')
+            ->delete(route('admin.specifications.destroy', $spec))
+            ->assertRedirect(route('admin.specifications.index'))
+            ->assertSessionHas('error');
+        $this->assertDatabaseHas('specification', ['cat_code' => 77001]);
+
+        // After permanently removing unit, destroy succeeds
+        $unit->forceDelete();
         $this->actingAs($partial, 'admin')
             ->delete(route('admin.specifications.destroy', $spec))
             ->assertRedirect(route('admin.specifications.index'));

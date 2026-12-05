@@ -47,7 +47,16 @@ class LocationController extends Controller
             }
         }
 
-        return new LocationResource($location->load('technician'));
+        // Bases técnicas contêm dados privados dos técnicos e são restritas a administradores
+        if ($location->type === 'technician' && ! ($user instanceof Admin)) {
+            abort(403, 'Não tem permissão para consultar esta base técnica.');
+        }
+
+        if ($user instanceof Admin) {
+            $location->load('technician');
+        }
+
+        return new LocationResource($location);
     }
 
     public function store(Request $request): JsonResponse
@@ -77,9 +86,15 @@ class LocationController extends Controller
             return response()->json(['message' => 'Obras de clientes não podem ser editadas por este endpoint.'], 422);
         }
 
-        $data = $this->validateLocation($request);
+        $data = $this->validateLocation($request, $location);
         if ($data['type'] !== 'technician') {
             $data['id_technician'] = null;
+        }
+
+        if ($location->type === 'warehouse' && $data['type'] !== 'warehouse' && $location->equipment()->withTrashed()->exists()) {
+            return response()->json([
+                'message' => 'Não é possível alterar o tipo deste armazém enquanto tiver equipamentos alocados.',
+            ], 422);
         }
 
         $location->update($data);
@@ -99,7 +114,13 @@ class LocationController extends Controller
             return response()->json(['message' => 'Obras de clientes não podem ser eliminadas por este endpoint.'], 422);
         }
 
-        if ($location->equipment()->exists()) {
+        if ($location->type === 'technician' && $location->id_technician !== null && $location->technician()->exists()) {
+            return response()->json([
+                'message' => 'Não é possível eliminar a base técnica enquanto estiver associada a um técnico.',
+            ], 422);
+        }
+
+        if ($location->equipment()->withTrashed()->exists()) {
             return response()->json([
                 'message' => 'Não é possível eliminar o local porque existem equipamentos alocados.',
             ], 422);
@@ -118,7 +139,7 @@ class LocationController extends Controller
         return response()->json(['message' => 'Local eliminado com sucesso.']);
     }
 
-    private function validateLocation(Request $request): array
+    private function validateLocation(Request $request, ?Location $location = null): array
     {
         $isTech = $request->input('type') === 'technician';
 
@@ -133,6 +154,9 @@ class LocationController extends Controller
                 $isTech ? 'required' : 'nullable',
                 'integer',
                 'exists:technician,id_technician',
+                $isTech
+                    ? Rule::unique('location', 'id_technician')->ignore($location?->id_location, 'id_location')
+                    : 'nullable',
             ],
         ]);
     }

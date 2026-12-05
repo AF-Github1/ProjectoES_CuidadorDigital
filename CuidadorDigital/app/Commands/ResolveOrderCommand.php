@@ -24,6 +24,11 @@ class ResolveOrderCommand implements Command, DescribesAdminAction
             $this->order->technician = $ids[0] ?? null;
         }
 
+        if (in_array($this->status, ['completed', 'rejected'], true)) {
+            $this->order->claimed_by_admin_id = null;
+            $this->order->claimed_at = null;
+        }
+
         $this->order->save();
 
         return $this->order->fresh(['leadTechnician', 'technicians']);

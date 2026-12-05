@@ -38,7 +38,7 @@ class PaymentRequest extends FormRequest
                         return;
                     }
 
-                    $expiry = Carbon::createFromFormat('m/y', $raw);
+                    $expiry = Carbon::createFromFormat('!m/y', $raw);
                     if (! $expiry || ! $expiry->endOfMonth()->isFuture()) {
                         $fail('O cartão encontra-se expirado.');
                     }

@@ -17,12 +17,12 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             SpecificationSeeder::class,
             EquipmentSeeder::class,
-            StatusRecordSeeder::class,
             ClientSeeder::class,
+            AdminSeeder::class,
             RentalRecordSeeder::class,
             EquipmentOrderSeeder::class,
+            StatusRecordSeeder::class,
             OrderSeeder::class,
-            AdminSeeder::class,
             AdminActionHistorySeeder::class,
         ]);
     }

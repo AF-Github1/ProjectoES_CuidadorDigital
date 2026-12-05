@@ -22,7 +22,7 @@ class RentalRecordPolicy
     {
         if ($user instanceof Admin) {
             return $user->isFull()
-                && ! in_array($rental->order_status, [RentalStatus::Returned, RentalStatus::Cancelled], true);
+                && in_array($rental->order_status, [RentalStatus::PendingPayment, RentalStatus::Reserved], true);
         }
 
         return (int) $rental->id_user === (int) $user->id_user

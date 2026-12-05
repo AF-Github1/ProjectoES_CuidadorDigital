@@ -41,7 +41,7 @@
                     <div class="relative flex min-h-56 items-center justify-center border-b border-stone-200 bg-accent-100 p-8 md:col-span-2 md:border-b-0 md:border-r">
                         <img
                             src="{{ $iconPath }}"
-                            alt="{{ $equipment->category?->name ?? 'Equipamento' }}"
+                            alt=""
                             class="h-28 w-28 object-contain opacity-90"
                         >
                         <div class="absolute left-3 top-3">
@@ -262,9 +262,13 @@
                                 type="date"
                                 min="{{ now()->toDateString() }}"
                                 value="{{ old('from', $from) }}"
+                                required
+                                data-sync-target="#cart-add-from"
+                                data-min-target="#rent-until"
+                                @error('from') aria-invalid="true" aria-describedby="rent-from-error" @enderror
                                 class="input mt-1.5 @error('from') input-error @enderror"
                             >
-                            @error('from')<p class="form-error">{{ $message }}</p>@enderror
+                            @error('from')<p id="rent-from-error" class="form-error">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
@@ -273,11 +277,14 @@
                                 id="rent-until"
                                 name="until"
                                 type="date"
-                                min="{{ now()->toDateString() }}"
+                                min="{{ old('from', $from) ?: now()->toDateString() }}"
                                 value="{{ old('until', $until) }}"
+                                required
+                                data-sync-target="#cart-add-until"
+                                @error('until') aria-invalid="true" aria-describedby="rent-until-error" @enderror
                                 class="input mt-1.5 @error('until') input-error @enderror"
                             >
-                            @error('until')<p class="form-error">{{ $message }}</p>@enderror
+                            @error('until')<p id="rent-until-error" class="form-error">{{ $message }}</p>@enderror
                         </div>
 
                         <button type="submit" class="btn btn-secondary w-full">
@@ -337,12 +344,8 @@
                                 method="POST"
                             >
                                 @csrf
-                                @if ($from)
-                                    <input type="hidden" name="from" value="{{ $from }}">
-                                @endif
-                                @if ($until)
-                                    <input type="hidden" name="until" value="{{ $until }}">
-                                @endif
+                                <input type="hidden" id="cart-add-from" name="from" value="{{ old('from', $from) }}">
+                                <input type="hidden" id="cart-add-until" name="until" value="{{ old('until', $until) }}">
 
                                 <button
                                     type="submit"

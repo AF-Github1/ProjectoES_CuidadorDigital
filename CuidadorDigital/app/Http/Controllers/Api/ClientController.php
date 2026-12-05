@@ -11,6 +11,7 @@ use App\Services\AdminActionLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -26,7 +27,13 @@ class ClientController extends Controller
 
         $clients = Client::query()
             ->withCount('rentals')
-            ->when($q !== '', fn ($query) => $query->where('name', 'like', '%'.$q.'%')->orWhere('email', 'like', '%'.$q.'%'))
+            ->when($q !== '', function ($query) use ($q): void {
+                $like = '%'.$q.'%';
+                $query->where(fn ($sub) => $sub
+                    ->where('name', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('phone', 'like', $like));
+            })
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
@@ -101,9 +108,22 @@ class ClientController extends Controller
             ], 422);
         }
 
+        $hasFinancialHistory = $client->rentals()
+            ->where('order_status', RentalStatus::Returned->value)
+            ->exists() || $client->payments()->exists();
+
+        if ($hasFinancialHistory) {
+            return response()->json([
+                'message' => 'Não é possível eliminar o cliente porque possui histórico de alugueres concluídos ou pagamentos registados.',
+            ], 422);
+        }
+
         $id = $client->id_user;
         $name = $client->name;
-        $client->delete();
+        DB::transaction(function () use ($client): void {
+            $client->worksites()->delete();
+            $client->delete();
+        });
 
         $this->logger->log(
             $request->user(),

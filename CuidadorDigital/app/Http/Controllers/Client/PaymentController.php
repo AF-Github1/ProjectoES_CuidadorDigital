@@ -46,7 +46,7 @@ class PaymentController extends Controller
                 ->with('error', $e->getMessage());
         } catch (EquipmentUnavailable $e) {
             return back()
-                ->withInput($request->except('card_cvc'))
+                ->withInput($request->except(['card_cvc', 'card_number']))
                 ->with('error', $e->getMessage());
         }
 

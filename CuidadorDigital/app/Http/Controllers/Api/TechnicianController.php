@@ -115,7 +115,7 @@ class TechnicianController extends Controller
             ], 422);
         }
 
-        if ($technician->baseLocation && $technician->baseLocation->equipment()->exists()) {
+        if ($technician->baseLocation && $technician->baseLocation->equipment()->withTrashed()->exists()) {
             return response()->json([
                 'message' => 'Não é possível eliminar o técnico porque a sua base tem equipamentos alocados.',
             ], 422);
