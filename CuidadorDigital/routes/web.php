@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Biometric\LocationController;
 use App\Http\Controllers\Biometric\MetricConfigController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LiveStateController;
 use App\Http\Controllers\Medication\DoseConfirmationController;
 use App\Http\Controllers\Medication\MedicationController;
 use App\Http\Controllers\Medication\ScheduleController;
@@ -102,6 +103,7 @@ Route::middleware('auth')->group(function () {
         ->name('nuclei.')
         ->group(function () {
             Route::get('/snapshot-hoje', [HomeController::class, 'todaySnapshot'])->name('today-snapshot');
+            Route::get('/estado-vivo', [LiveStateController::class, 'show'])->name('live-state');
 
             Route::post('/convites', [InviteController::class, 'store'])->name('invites.store');
             Route::delete('/convites/{invite}', [InviteController::class, 'destroy'])

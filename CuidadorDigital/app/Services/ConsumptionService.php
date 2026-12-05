@@ -95,28 +95,8 @@ class ConsumptionService
             DoseConfirmedEvent::dispatch($lockedLog, $actor);
 
             if ($medication->total_quantity <= 0.0) {
-                NucleusNotification::create([
-                    'nucleus_id' => $medication->nucleus_id,
-                    'event_type' => NotificationType::OutOfStock,
-                    'severity' => NotificationSeverity::Critical,
-                    'occurred_at' => now(),
-                    'message' => "Sem stock disponível para {$medication->name}.",
-                    'status' => NotificationStatus::Pending,
-                ]);
-
                 OutOfStockDetectedEvent::dispatch($medication);
             } elseif ($medication->total_quantity <= $medication->min_quantity) {
-                $remaining = rtrim(rtrim(number_format($medication->total_quantity, 2, '.', ''), '0'), '.');
-
-                NucleusNotification::create([
-                    'nucleus_id' => $medication->nucleus_id,
-                    'event_type' => NotificationType::LowStock,
-                    'severity' => NotificationSeverity::Warning,
-                    'occurred_at' => now(),
-                    'message' => "Stock baixo para {$medication->name} ({$remaining} {$medication->unit_type} restantes).",
-                    'status' => NotificationStatus::Pending,
-                ]);
-
                 LowStockDetectedEvent::dispatch($medication);
             }
 

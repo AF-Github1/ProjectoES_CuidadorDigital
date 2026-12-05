@@ -1,10 +1,12 @@
 import './bootstrap';
 import { initCharts } from './charts';
 import { initOfflineCache } from './offline-cache';
+import { initLiveNotifications } from './live-notifications';
 
 document.addEventListener('DOMContentLoaded', () => {
     initCharts();
     initOfflineCache();
+    initLiveNotifications();
 
     const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

@@ -5,6 +5,10 @@
 @php
     $user = auth()->user();
     $firstName = $user ? \Illuminate\Support\Str::before($user->name, ' ') : '';
+    $shellNucleusId = session('active_nucleus_id');
+    $shellLiveStateUrl = $shellNucleusId ? route('nuclei.live-state', ['nucleus' => $shellNucleusId], false) : null;
+    $pusherKey = config('broadcasting.default') === 'pusher' ? config('broadcasting.connections.pusher.key') : null;
+    $pusherCluster = config('broadcasting.default') === 'pusher' ? config('broadcasting.connections.pusher.options.cluster') : null;
     $navItems = [
         [
             'label' => 'Início',
@@ -47,7 +51,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-canvas text-ink">
+<body
+    class="min-h-screen bg-canvas text-ink"
+    @if ($shellLiveStateUrl)
+        data-nucleus-id="{{ $shellNucleusId }}"
+        data-live-state-url="{{ $shellLiveStateUrl }}"
+    @endif
+    @if ($pusherKey)
+        data-pusher-key="{{ $pusherKey }}"
+        data-pusher-cluster="{{ $pusherCluster }}"
+    @endif
+>
+    <!-- Live Toast Notification Stack -->
+    <div id="live-toast-container" class="pointer-events-none fixed right-4 bottom-20 z-50 flex w-full max-w-sm flex-col gap-2 lg:bottom-6"></div>
     <div class="flex min-h-screen">
         <!-- Desktop Sidebar -->
         <aside class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-border-subtle lg:bg-surface">
