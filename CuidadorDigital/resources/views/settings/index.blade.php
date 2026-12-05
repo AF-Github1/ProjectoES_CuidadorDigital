@@ -6,7 +6,7 @@
                 <span>Perfil e palavra-passe</span>
                 <span class="text-ink-muted">&rarr;</span>
             </a>
-            <form method="POST" action="{{ route('logout') }}" class="p-4">
+            <form method="POST" action="{{ route('logout') }}" data-logout-form class="p-4">
                 @csrf
                 <button type="submit" class="btn btn-outline w-full sm:w-auto">Terminar sessão</button>
             </form>

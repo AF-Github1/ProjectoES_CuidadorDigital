@@ -88,6 +88,8 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('nucleus')
         ->name('nuclei.')
         ->group(function () {
+            Route::get('/snapshot-hoje', [HomeController::class, 'todaySnapshot'])->name('today-snapshot');
+
             Route::post('/convites', [InviteController::class, 'store'])->name('invites.store');
             Route::delete('/convites/{invite}', [InviteController::class, 'destroy'])
                 ->whereNumber('invite')

@@ -39,6 +39,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0F766E">
+    <link rel="manifest" href="/manifest.webmanifest">
     <title>{{ $title }} — Cuidador Digital</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,15 +119,20 @@
                 </a>
             </header>
 
-            <!-- Offline Status Banner Placeholder -->
+            <!-- Offline Status Banner -->
             <div
-                id="offline-status-banner"
+                id="offline-banner"
                 data-offline-banner
                 role="status"
                 class="hidden border-b border-warning-border/40 bg-warning-bg px-4 py-2 text-center text-xs font-medium text-warning"
             >
-                Sem ligação à internet. A mostrar lembretes guardados localmente.
+                Sem ligação ao servidor — a mostrar agenda em cache local. Lembretes locais ativos.
             </div>
+            <div
+                id="offline-reminder-banner"
+                role="alert"
+                class="hidden border-b border-brand/30 bg-brand-soft px-4 py-2 text-center text-xs font-semibold text-brand"
+            ></div>
 
             <main class="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:py-8">
                 @include('partials.flash')
