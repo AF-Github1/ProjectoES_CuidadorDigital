@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Exceptions\InvalidInviteTokenException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Services\AccountRegistrationService;
+use App\Services\ActiveNucleusResolver;
+use App\Services\InviteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
     public function __construct(
         private readonly AccountRegistrationService $registrationService,
+        private readonly InviteService $inviteService,
+        private readonly ActiveNucleusResolver $nucleusResolver,
     ) {}
 
     public function create(Request $request): View
@@ -62,10 +66,17 @@ class RegisterController extends Controller
         $request->session()->regenerate();
 
         if (is_string($inviteToken) && $inviteToken !== '') {
-            $request->session()->put('pending_invite_token', $inviteToken);
+            try {
+                $membership = $this->inviteService->accept($inviteToken, $user);
+                $this->nucleusResolver->switchTo($user, $membership->nucleus, $request);
 
-            if (Route::has('invites.show')) {
-                return redirect()->route('invites.show', ['token' => $inviteToken]);
+                return redirect()
+                    ->route('home')
+                    ->with('status', "Conta criada e associada ao núcleo {$membership->nucleus->name}.");
+            } catch (InvalidInviteTokenException $e) {
+                return redirect()
+                    ->route('home')
+                    ->with('error', $e->getMessage());
             }
         }
 

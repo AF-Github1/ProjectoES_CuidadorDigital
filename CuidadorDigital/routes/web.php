@@ -7,6 +7,9 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Nucleus\InviteController;
+use App\Http\Controllers\Nucleus\NucleusController;
+use App\Http\Controllers\Nucleus\NucleusMemberController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +20,8 @@ Route::get('/', function () {
 
     return view('landing');
 })->name('landing');
+
+Route::get('/convites/{token}', [InviteController::class, 'show'])->name('invites.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -36,7 +41,33 @@ Route::middleware('auth')->group(function () {
     Route::get('/inicio', [HomeController::class, 'index'])->name('home');
     Route::post('/nucleo/selecionar', [ActiveNucleusController::class, 'store'])->name('nucleus.switch');
 
+    Route::post('/convites/codigo', [InviteController::class, 'acceptByCode'])->name('invites.accept-code');
+    Route::post('/convites/{token}/aceitar', [InviteController::class, 'accept'])->name('invites.accept');
+
     Route::get('/definicoes/perfil', [ProfileController::class, 'edit'])->name('settings.profile.edit');
     Route::patch('/definicoes/perfil', [ProfileController::class, 'update'])->name('settings.profile.update');
     Route::patch('/definicoes/palavra-passe', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
+
+    Route::middleware('nucleus.member')
+        ->prefix('nucleos/{nucleus}')
+        ->whereNumber('nucleus')
+        ->name('nuclei.')
+        ->group(function () {
+            Route::post('/convites', [InviteController::class, 'store'])->name('invites.store');
+            Route::delete('/convites/{invite}', [InviteController::class, 'destroy'])
+                ->whereNumber('invite')
+                ->name('invites.destroy');
+
+            Route::patch('/membros/{member}', [NucleusMemberController::class, 'update'])
+                ->whereNumber('member')
+                ->name('members.update');
+            Route::delete('/membros/{member}', [NucleusMemberController::class, 'destroy'])
+                ->whereNumber('member')
+                ->name('members.destroy');
+            Route::post('/membros/{member}/transferir-super-admin', [NucleusMemberController::class, 'transferSuperAdmin'])
+                ->whereNumber('member')
+                ->name('super-admin.transfer');
+
+            Route::delete('/', [NucleusController::class, 'destroy'])->name('destroy');
+        });
 });

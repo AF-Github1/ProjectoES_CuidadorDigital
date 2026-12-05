@@ -2,6 +2,8 @@
 
 use App\Exceptions\DomainException;
 use App\Http\Middleware\AttachLogContext;
+use App\Http\Middleware\EnsureNucleusMember;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->append(AttachLogContext::class);
+
+        $middleware->alias([
+            'nucleus.member' => EnsureNucleusMember::class,
+        ]);
+
+        // Ensure authentication runs before resolving nucleus membership.
+        $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureNucleusMember::class);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
