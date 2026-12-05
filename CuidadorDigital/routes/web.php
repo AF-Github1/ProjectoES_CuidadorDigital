@@ -7,6 +7,9 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Medication\DoseConfirmationController;
+use App\Http\Controllers\Medication\MedicationController;
+use App\Http\Controllers\Medication\ScheduleController;
 use App\Http\Controllers\Nucleus\InviteController;
 use App\Http\Controllers\Nucleus\NucleusController;
 use App\Http\Controllers\Nucleus\NucleusMemberController;
@@ -44,7 +47,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
     Route::get('/inicio', [HomeController::class, 'index'])->name('home');
     Route::view('/dashboard', 'dashboard.index')->name('dashboard.index');
-    Route::view('/inventario', 'inventory.index')->name('inventory.index');
     Route::view('/definicoes', 'settings.index')->name('settings.index');
 
     Route::post('/nucleo/selecionar', [ActiveNucleusController::class, 'store'])->name('nucleus.switch');
@@ -55,6 +57,31 @@ Route::middleware('auth')->group(function () {
     Route::get('/definicoes/perfil', [ProfileController::class, 'edit'])->name('settings.profile.edit');
     Route::patch('/definicoes/perfil', [ProfileController::class, 'update'])->name('settings.profile.update');
     Route::patch('/definicoes/palavra-passe', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
+
+    Route::middleware('nucleus.member')->group(function () {
+        Route::get('/inventario', [MedicationController::class, 'index'])->name('inventory.index');
+        Route::get('/inventario/novo', [MedicationController::class, 'create'])->name('inventory.create');
+        Route::post('/inventario', [MedicationController::class, 'store'])->name('inventory.store');
+        Route::patch('/inventario/{medication}', [MedicationController::class, 'update'])
+            ->whereNumber('medication')
+            ->name('inventory.update');
+        Route::delete('/inventario/{medication}', [MedicationController::class, 'destroy'])
+            ->whereNumber('medication')
+            ->name('inventory.destroy');
+
+        Route::get('/regimes/novo', [ScheduleController::class, 'create'])->name('schedules.create');
+        Route::post('/regimes', [ScheduleController::class, 'store'])->name('schedules.store');
+        Route::patch('/regimes/{schedule}', [ScheduleController::class, 'update'])
+            ->whereNumber('schedule')
+            ->name('schedules.update');
+        Route::delete('/regimes/{schedule}', [ScheduleController::class, 'destroy'])
+            ->whereNumber('schedule')
+            ->name('schedules.destroy');
+
+        Route::post('/tomas/{doseLog}/confirmar', [DoseConfirmationController::class, 'store'])
+            ->whereNumber('doseLog')
+            ->name('doses.confirm');
+    });
 
     Route::middleware('nucleus.member')
         ->prefix('nucleos/{nucleus}')
