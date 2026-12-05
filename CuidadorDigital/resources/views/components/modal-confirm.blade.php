@@ -12,7 +12,7 @@
 @php
     $confirmClass = match ($confirmVariant) {
         'primary' => 'btn-primary',
-        'secondary' => 'btn-secondary',
+        'warning' => 'btn-warning',
         default => 'btn-danger',
     };
 @endphp
@@ -24,21 +24,28 @@
     aria-modal="true"
     aria-labelledby="{{ $id }}-title"
     aria-hidden="true"
-    class="fixed inset-0 z-50 hidden overflow-y-auto bg-secondary/70 p-4"
+    class="fixed inset-0 z-50 hidden overflow-y-auto bg-ink/50 p-4 backdrop-blur-xs"
 >
     <div class="flex min-h-full items-center justify-center" data-modal-backdrop>
-        <div data-modal-dialog class="w-full max-w-md border border-stone-300 bg-surface p-6 shadow-xl">
-            <div class="flex items-start justify-between gap-4 border-b border-stone-200 pb-3">
-                <h3 id="{{ $id }}-title" class="font-display text-lg font-bold text-ink">{{ $title }}</h3>
-                <button type="button" data-modal-close class="text-sm font-bold text-ink-muted hover:text-ink" aria-label="Fechar">✕</button>
+        <div data-modal-dialog class="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl">
+            <div class="flex items-start justify-between gap-4 border-b border-border-subtle pb-3">
+                <h3 id="{{ $id }}-title" class="text-lg font-semibold text-ink">{{ $title }}</h3>
+                <button
+                    type="button"
+                    data-modal-close
+                    class="rounded-lg p-1 text-sm font-semibold text-ink-muted hover:bg-canvas hover:text-ink"
+                    aria-label="Fechar"
+                >
+                    ✕
+                </button>
             </div>
 
-            <p class="mt-4 text-sm text-ink-muted">{{ $message }}</p>
+            <p class="mt-4 text-sm leading-relaxed text-ink-muted">{{ $message }}</p>
 
             <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
                 <button type="button" data-modal-close class="btn btn-ghost">{{ $cancelLabel }}</button>
 
-                <form method="POST" action="{{ $action }}">
+                <form method="POST" action="{{ $action }}" data-submit-once>
                     @csrf
                     @if (strtoupper($method) !== 'POST')
                         @method($method)

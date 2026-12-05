@@ -6,28 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-    // Mobile menu toggle
-    const closeAllMobileMenus = () => {
-        document.querySelectorAll('[data-mobile-menu-toggle]').forEach((btn) => {
-            const targetId = btn.getAttribute('data-mobile-menu-toggle');
-            const target = targetId ? document.getElementById(targetId) : null;
-            if (!target || target.classList.contains('hidden')) return;
-            target.classList.add('hidden');
-            btn.setAttribute('aria-expanded', 'false');
-        });
-    };
-
-    document.querySelectorAll('[data-mobile-menu-toggle]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const targetId = btn.getAttribute('data-mobile-menu-toggle');
-            const target = document.getElementById(targetId);
-            if (!target) return;
-            const expanded = btn.getAttribute('aria-expanded') === 'true';
-            btn.setAttribute('aria-expanded', String(!expanded));
-            target.classList.toggle('hidden');
-        });
-    });
-
     // Dropdowns
     const closeAllDropdowns = (except = null, restoreFocus = false) => {
         document.querySelectorAll('[data-dropdown]').forEach((wrapper) => {
@@ -146,7 +124,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeAllDropdowns(null, true);
-            closeAllMobileMenus();
             if (activeModal) {
                 closeAllModals();
             }
@@ -176,26 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Back-to-top button
-    const backToTopButtons = Array.from(document.querySelectorAll('[data-back-to-top]'));
-    if (backToTopButtons.length > 0) {
-        const updateBackToTop = () => {
-            const show = window.scrollY > 300;
-            backToTopButtons.forEach((btn) => btn.classList.toggle('hidden', !show));
-        };
-
-        updateBackToTop();
-        window.addEventListener('scroll', updateBackToTop, { passive: true });
-
-        backToTopButtons.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-            });
-        });
-    }
-
-    // Instant client-side tabs (e.g. Admin Dashboard)
+    // Instant client-side tabs with Cuidador Digital active teal pill styles
     document.querySelectorAll('[data-tab-group]').forEach((group) => {
         const triggers = Array.from(group.querySelectorAll('[data-tab-trigger]'));
         const panels = Array.from(group.querySelectorAll('[data-tab-panel]'));
@@ -205,12 +163,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isActive = btn.getAttribute('data-tab-trigger') === tabName;
                 btn.setAttribute('aria-selected', String(isActive));
                 btn.setAttribute('tabindex', isActive ? '0' : '-1');
-                btn.classList.toggle('border-brand-500', isActive);
-                btn.classList.toggle('bg-secondary', isActive);
-                btn.classList.toggle('text-white', isActive);
-                btn.classList.toggle('border-stone-300', !isActive);
+                btn.classList.toggle('border-brand', isActive);
+                btn.classList.toggle('bg-brand-soft', isActive);
+                btn.classList.toggle('text-brand', isActive);
+                btn.classList.toggle('border-border-subtle', !isActive);
                 btn.classList.toggle('bg-surface', !isActive);
-                btn.classList.toggle('text-ink', !isActive);
+                btn.classList.toggle('text-ink-muted', !isActive);
                 if (isActive && focusTrigger) {
                     btn.focus();
                 }
@@ -227,7 +185,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.history.replaceState({}, '', url.toString());
             }
 
-            // Ensure Chart.js canvases resize cleanly when revealed
             requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
         };
 
@@ -263,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Prevent double-submission on payment/checkout/extension forms
+    // Prevent double-submission on action forms
     document.querySelectorAll('form[data-submit-once]').forEach((form) => {
         form.addEventListener('submit', () => {
             if (form.dataset.submitting === 'true') {
@@ -276,81 +233,49 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Sync date inputs across paired forms and manage min constraints / stale quote warnings
-    document.querySelectorAll('[data-sync-target], [data-min-target]').forEach((input) => {
-        const handleUpdate = () => {
-            const syncSelector = input.getAttribute('data-sync-target');
-            if (syncSelector) {
-                document.querySelectorAll(syncSelector).forEach((target) => {
-                    target.value = input.value;
-                });
-            }
-
-            const minSelector = input.getAttribute('data-min-target');
-            if (minSelector && input.value) {
-                document.querySelectorAll(minSelector).forEach((target) => {
-                    target.min = input.value;
-                    if (target.value && target.value < input.value) {
-                        target.value = input.value;
-                        target.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
-                });
-            }
-
-            const initialValue = input.getAttribute('data-initial-value');
-            if (initialValue !== null) {
-                const isStale = input.value !== initialValue;
-                const noticeSelector = input.getAttribute('data-stale-notice');
-                if (noticeSelector) {
-                    document.querySelectorAll(noticeSelector).forEach((el) => {
-                        el.classList.toggle('hidden', !isStale);
-                    });
-                }
-                const disableSelector = input.getAttribute('data-stale-disable');
-                if (disableSelector) {
-                    document.querySelectorAll(disableSelector).forEach((btn) => {
-                        btn.disabled = isStale;
-                    });
-                }
-            }
-        };
-
-        input.addEventListener('input', handleUpdate);
-        input.addEventListener('change', handleUpdate);
-    });
-
-    // Checkout quote preview via GET without leaking CSRF token
-    document.querySelectorAll('[data-checkout-preview]').forEach((btn) => {
+    // Password visibility toggle ("Mostrar" / "Ocultar")
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            const form = btn.closest('form');
-            const baseUrl = btn.getAttribute('data-checkout-preview');
-            if (!form || !baseUrl) return;
+            const targetId = btn.getAttribute('data-toggle-password');
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
 
-            const params = new URLSearchParams();
-            const formData = new FormData(form);
-            for (const [key, value] of formData.entries()) {
-                if (key === '_token' || key === '_method') continue;
-                if (typeof value === 'string' && value.trim() !== '') {
-                    params.append(key, value);
-                }
-            }
-
-            const query = params.toString();
-            window.location.assign(baseUrl + (query ? `?${query}` : '') + '#orcamento-resumo');
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            btn.textContent = isPassword ? 'Ocultar' : 'Mostrar';
+            btn.setAttribute('aria-pressed', String(isPassword));
         });
     });
 
-    // Auto-select parent radio option when interacting with its nested fields
-    document.querySelectorAll('[data-select-radio]').forEach((field) => {
-        const selectRadio = () => {
-            const selector = field.getAttribute('data-select-radio');
-            const radio = selector ? document.querySelector(selector) : null;
-            if (radio && !radio.checked) {
-                radio.checked = true;
-            }
+    // Role selector card interactivity (Utente vs Cuidador)
+    const roleCards = Array.from(document.querySelectorAll('[data-role-card]'));
+    if (roleCards.length > 0) {
+        const syncRoleCards = () => {
+            roleCards.forEach((card) => {
+                const radio = card.querySelector('input[type="radio"]');
+                const badge = card.querySelector('[data-role-check]');
+                const selected = Boolean(radio?.checked);
+
+                card.classList.toggle('border-brand', selected);
+                card.classList.toggle('bg-brand-soft', selected);
+                card.classList.toggle('ring-2', selected);
+                card.classList.toggle('ring-brand/20', selected);
+                card.classList.toggle('border-border', !selected);
+                card.classList.toggle('bg-surface', !selected);
+
+                if (badge) {
+                    badge.classList.toggle('hidden', !selected);
+                }
+            });
         };
-        field.addEventListener('focus', selectRadio);
-        field.addEventListener('input', selectRadio);
-        field.addEventListener('change', selectRadio);
-    });
+
+        roleCards.forEach((card) => {
+            const radio = card.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.addEventListener('change', syncRoleCards);
+            }
+        });
+
+        syncRoleCards();
+    }
 });

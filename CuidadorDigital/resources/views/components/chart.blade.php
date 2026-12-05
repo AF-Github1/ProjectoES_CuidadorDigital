@@ -7,12 +7,12 @@
 
 <div {{ $attributes->merge(['class' => 'card flex flex-col p-5']) }}>
     @if ($title)
-        <h3 class="mb-4 font-display text-sm font-bold uppercase tracking-wider text-ink">{{ $title }}</h3>
+        <h3 class="mb-4 text-base font-semibold text-ink">{{ $title }}</h3>
     @endif
     <div class="relative w-full flex-1 {{ $height }}">
         <canvas
             id="{{ $id }}"
-            data-chart="{{ json_encode($config) }}"
+            data-chart="{{ json_encode($config, JSON_THROW_ON_ERROR) }}"
             role="img"
             aria-label="{{ $title ?? 'Gráfico estatístico' }}"
         ></canvas>

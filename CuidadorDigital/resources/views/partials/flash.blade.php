@@ -11,7 +11,7 @@
     @endphp
 
     @if ($hasAny)
-        <div class="mx-auto w-full max-w-[1600px] space-y-2 px-4 pt-6 sm:px-6 lg:px-8">
+        <div class="mb-4 space-y-2">
             @foreach ($flashes as $flash)
                 @if (session()->has($flash['key']))
                     <x-alert :type="$flash['type']">

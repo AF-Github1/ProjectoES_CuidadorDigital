@@ -21,6 +21,10 @@ Route::get('/', function () {
     return view('landing');
 })->name('landing');
 
+Route::view('/termos', 'legal.terms')->name('legal.terms');
+Route::view('/privacidade', 'legal.privacy')->name('legal.privacy');
+Route::view('/sobre', 'legal.about')->name('legal.about');
+
 Route::get('/convites/{token}', [InviteController::class, 'show'])->name('invites.show');
 
 Route::middleware('guest')->group(function () {
@@ -39,6 +43,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
     Route::get('/inicio', [HomeController::class, 'index'])->name('home');
+    Route::view('/dashboard', 'dashboard.index')->name('dashboard.index');
+    Route::view('/inventario', 'inventory.index')->name('inventory.index');
+    Route::view('/definicoes', 'settings.index')->name('settings.index');
+
     Route::post('/nucleo/selecionar', [ActiveNucleusController::class, 'store'])->name('nucleus.switch');
 
     Route::post('/convites/codigo', [InviteController::class, 'acceptByCode'])->name('invites.accept-code');

@@ -1,18 +1,14 @@
-@extends('layouts.app')
-
-@section('title', '403 — Acesso negado')
-
-@section('content')
-    <x-card class="mx-auto max-w-lg border-t-4 border-t-status-overdue text-center">
-        <p class="text-xs font-bold uppercase tracking-widest text-status-overdue">Erro 403</p>
-        <h1 class="mt-2 font-display text-3xl font-bold text-ink">Acesso negado</h1>
-        <p class="mt-3 text-sm text-ink-muted">
+<x-layouts.guest title="403 — Acesso negado">
+    <div class="card p-6 text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-danger">Erro 403</p>
+        <h1 class="mt-2 text-2xl font-bold text-ink">Acesso negado</h1>
+        <p class="mt-2 text-sm text-ink-muted">
             {{ $exception->getMessage() ?: 'Não tem permissão para aceder a esta página.' }}
         </p>
         <div class="mt-6">
-            <a href="{{ route('home') }}" class="btn btn-primary">
+            <a href="{{ auth()->check() ? route('home') : route('landing') }}" class="btn btn-primary w-full">
                 Voltar à página inicial
             </a>
         </div>
-    </x-card>
-@endsection
+    </div>
+</x-layouts.guest>
