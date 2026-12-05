@@ -1,47 +1,31 @@
 <?php
 
-use App\Models\Admin;
-use App\Models\Client;
+use App\Models\User;
 
 return [
 
     'defaults' => [
-        'guard' => env('AUTH_GUARD', 'client'),
-        'passwords' => env('AUTH_PASSWORD_BROKER', 'clients'),
+        'guard' => env('AUTH_GUARD', 'web'),
+        'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
     'guards' => [
-        'client' => [
-            'driver' => 'session',
-            'provider' => 'clients',
-        ],
-
-        'admin' => [
-            'driver' => 'session',
-            'provider' => 'admins',
-        ],
-
         'web' => [
             'driver' => 'session',
-            'provider' => 'clients',
+            'provider' => 'users',
         ],
     ],
 
     'providers' => [
-        'clients' => [
+        'users' => [
             'driver' => 'eloquent',
-            'model' => Client::class,
-        ],
-
-        'admins' => [
-            'driver' => 'eloquent',
-            'model' => Admin::class,
+            'model' => env('AUTH_MODEL', User::class),
         ],
     ],
 
     'passwords' => [
-        'clients' => [
-            'provider' => 'clients',
+        'users' => [
+            'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,

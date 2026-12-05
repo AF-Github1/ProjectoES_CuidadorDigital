@@ -1,10 +1,7 @@
 <?php
 
-use App\Exceptions\EquipmentUnavailable;
-use App\Exceptions\InvalidRentalTransition;
-use App\Http\Middleware\EnsureNotAdmin;
-use App\Http\Middleware\EnsureNotClient;
-use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use App\Exceptions\DomainException;
+use App\Http\Middleware\AttachLogContext;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,50 +15,30 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias([
-            'not-admin' => EnsureNotAdmin::class,
-            'not-client' => EnsureNotClient::class,
-        ]);
+        // Trust proxy headers forwarded by AWS ALB TLS termination.
+        $middleware->trustProxies(at: '*');
 
-        $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureNotAdmin::class);
-        $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureNotClient::class);
-
-        $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(
-            fn () => auth('admin')->check() ? route('admin.dashboard') : route('client.dashboard')
-        );
+        $middleware->append(AttachLogContext::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(function (Request $request, \Throwable $e): bool {
+        $exceptions->shouldRenderJsonWhen(function (Request $request, Throwable $e): bool {
             return $request->is('api/*') || $request->expectsJson();
         });
 
-        $exceptions->render(function (InvalidRentalTransition $e, Request $request) {
-            if ($request->expectsJson() || $request->is('api/*')) {
+        $exceptions->render(function (DomainException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => $e->getMessage(),
-                ], 422);
+                ], $e->statusCode());
+            }
+
+            if ($e->statusCode() === 403) {
+                abort(403, $e->getMessage());
             }
 
             return redirect()
                 ->back()
                 ->withInput()
-                ->withErrors(['rental' => $e->getMessage()])
-                ->with('error', $e->getMessage());
-        });
-
-        $exceptions->render(function (EquipmentUnavailable $e, Request $request) {
-            if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json([
-                    'message' => $e->getMessage(),
-                    'pins' => $e->pins(),
-                ], 422);
-            }
-
-            return redirect()
-                ->back()
-                ->withInput()
-                ->withErrors(['equipment' => $e->getMessage()])
                 ->with('error', $e->getMessage());
         });
     })->create();
