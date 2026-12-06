@@ -1,10 +1,34 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cat <<'EOF' > /etc/cron.d/cuidador_scheduler
-* * * * * webapp /bin/bash -c 'set -a; [ -f /opt/elasticbeanstalk/deployment/env ] && source /opt/elasticbeanstalk/deployment/env; set +a; /usr/bin/php /var/app/current/artisan schedule:run' >> /dev/null 2>&1
+cat <<'EOF' > /etc/systemd/system/cuidador-scheduler.service
+[Unit]
+Description=Cuidador Digital Laravel Scheduler
+After=network.target
+
+[Service]
+Type=oneshot
+User=webapp
+Group=webapp
+WorkingDirectory=/var/app/current
+EnvironmentFile=-/opt/elasticbeanstalk/deployment/env
+ExecStart=/usr/bin/php /var/app/current/artisan schedule:run
+StandardOutput=journal
+StandardError=journal
 EOF
-chmod 0644 /etc/cron.d/cuidador_scheduler
+
+cat <<'EOF' > /etc/systemd/system/cuidador-scheduler.timer
+[Unit]
+Description=Run Cuidador Digital Laravel Scheduler every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+Persistent=true
+Unit=cuidador-scheduler.service
+
+[Install]
+WantedBy=timers.target
+EOF
 
 cat <<'EOF' > /etc/systemd/system/cuidador-worker.service
 [Unit]
@@ -27,5 +51,6 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
+systemctl enable --now cuidador-scheduler.timer
 systemctl enable cuidador-worker.service
 systemctl restart cuidador-worker.service

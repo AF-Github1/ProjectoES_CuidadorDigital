@@ -4,10 +4,11 @@ set -euo pipefail
 cd /var/app/current
 
 if [ -f /opt/elasticbeanstalk/deployment/env ]; then
-    set -a
-    # shellcheck disable=SC1091
-    source /opt/elasticbeanstalk/deployment/env
-    set +a
+    while IFS='=' read -r key value; do
+        if [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+            export "$key=$value"
+        fi
+    done < /opt/elasticbeanstalk/deployment/env
 fi
 
 mkdir -p storage/framework/{sessions,views,cache/data} storage/logs bootstrap/cache

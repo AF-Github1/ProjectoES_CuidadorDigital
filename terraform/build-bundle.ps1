@@ -14,7 +14,8 @@
 [CmdletBinding()]
 param(
     [string]$OutputPath = "",
-    [switch]$SkipFrontendBuild
+    [switch]$SkipFrontendBuild,
+    [switch]$CleanVendorCache
 )
 
 $ErrorActionPreference = "Stop"
@@ -96,18 +97,40 @@ try {
         Set-Content -Path (Join-Path $targetDir ".gitkeep") -Value "" -NoNewline -Encoding Ascii
     }
 
-    Write-Host "[3/5] Installing production Composer dependencies (--no-dev)..." -ForegroundColor Cyan
-    & composer install --no-dev --no-autoloader --no-scripts --prefer-dist --no-interaction --no-progress --working-dir $stageDir
-    if ($LASTEXITCODE -ne 0) {
-        throw "composer install --no-dev failed with exit code $LASTEXITCODE"
-    }
-    & composer run-script pre-autoload-dump --working-dir $stageDir
-    if ($LASTEXITCODE -ne 0) {
-        throw "AWS SDK service pruning failed with exit code $LASTEXITCODE"
-    }
-    & composer dump-autoload --no-dev --optimize --no-scripts --working-dir $stageDir
-    if ($LASTEXITCODE -ne 0) {
-        throw "composer dump-autoload failed with exit code $LASTEXITCODE"
+    $lockHash = (Get-FileHash -Path (Join-Path $appDir "composer.lock") -Algorithm MD5).Hash.ToLowerInvariant()
+    $vendorCacheRoot = Join-Path $scriptDir ".build\_vendor_cache"
+    $vendorCacheHashFile = Join-Path $vendorCacheRoot ".lock_md5"
+    $vendorCacheDir = Join-Path $vendorCacheRoot "vendor"
+
+    if (-not $CleanVendorCache -and (Test-Path $vendorCacheDir) -and (Test-Path $vendorCacheHashFile) -and ((Get-Content $vendorCacheHashFile -Raw).Trim() -eq $lockHash)) {
+        Write-Host "[3/5] Reusing cached production vendor/ (composer.lock unchanged)..." -ForegroundColor Cyan
+        & robocopy $vendorCacheDir (Join-Path $stageDir "vendor") /E /NFL /NDL /NJH /NJS /NP /MT:8 | Out-Null
+        if ($LASTEXITCODE -ge 8) {
+            throw "Failed to copy cached vendor/ (exit code $LASTEXITCODE)"
+        }
+    } else {
+        Write-Host "[3/5] Installing production Composer dependencies (--no-dev)..." -ForegroundColor Cyan
+        & composer install --no-dev --no-autoloader --no-scripts --prefer-dist --no-interaction --no-progress --working-dir $stageDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "composer install --no-dev failed with exit code $LASTEXITCODE"
+        }
+        & composer run-script pre-autoload-dump --working-dir $stageDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "AWS SDK service pruning failed with exit code $LASTEXITCODE"
+        }
+        & composer dump-autoload --no-dev --optimize --no-scripts --working-dir $stageDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "composer dump-autoload failed with exit code $LASTEXITCODE"
+        }
+
+        if (Test-Path $vendorCacheRoot) {
+            Remove-Item -Path $vendorCacheRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        New-Item -ItemType Directory -Path $vendorCacheRoot -Force | Out-Null
+        & robocopy (Join-Path $stageDir "vendor") $vendorCacheDir /E /NFL /NDL /NJH /NJS /NP /MT:8 | Out-Null
+        if ($LASTEXITCODE -lt 8) {
+            Set-Content -Path $vendorCacheHashFile -Value $lockHash -NoNewline -Encoding Ascii
+        }
     }
 
     Write-Host "[4/5] Normalizing Unix LF endings on Elastic Beanstalk hook scripts..." -ForegroundColor Cyan
