@@ -70,7 +70,7 @@ aws sts get-caller-identity
 
 ### First-Time Greenfield Provisioning
 ```cmd
-cd /d c:\Users\Antonio\Desktop\Rep2\ProjectoES_CuidadorDigital\terraform
+cd ProjectoES_CuidadorDigital\terraform
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build-bundle.ps1
 copy terraform.tfvars.example terraform.tfvars
 ```
@@ -89,7 +89,7 @@ terraform apply
 ### Deploying Future Code Updates (No Manual Cleanup)
 Keep `terraform/terraform.tfstate` intact on your machine. Whenever you modify code in `CuidadorDigital/`:
 ```cmd
-cd /d c:\Users\Antonio\Desktop\Rep2\ProjectoES_CuidadorDigital\terraform
+cd ProjectoES_CuidadorDigital\terraform
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build-bundle.ps1
 terraform apply
 ```
@@ -100,7 +100,7 @@ Terraform checks `terraform.tfstate`, leaves existing RDS, SQS, SES, IAM, DNS, T
 
 ### Teardown (Stop AWS Billing)
 ```cmd
-cd /d c:\Users\Antonio\Desktop\Rep2\ProjectoES_CuidadorDigital\terraform
+cd ProjectoES_CuidadorDigital\terraform
 terraform destroy
 ```
 
