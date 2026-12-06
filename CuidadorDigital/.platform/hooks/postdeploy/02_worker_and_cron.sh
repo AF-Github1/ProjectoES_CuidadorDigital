@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cat <<'EOF' > /etc/cron.d/cuidador_scheduler
-* * * * * webapp /usr/bin/php /var/app/current/artisan schedule:run >> /dev/null 2>&1
+* * * * * webapp /bin/bash -c 'set -a; [ -f /opt/elasticbeanstalk/deployment/env ] && source /opt/elasticbeanstalk/deployment/env; set +a; /usr/bin/php /var/app/current/artisan schedule:run' >> /dev/null 2>&1
 EOF
 chmod 0644 /etc/cron.d/cuidador_scheduler
 
@@ -15,6 +15,7 @@ After=network.target
 User=webapp
 Group=webapp
 WorkingDirectory=/var/app/current
+EnvironmentFile=-/opt/elasticbeanstalk/deployment/env
 ExecStart=/usr/bin/php /var/app/current/artisan queue:work --sleep=3 --tries=3 --max-time=3600
 Restart=always
 RestartSec=5

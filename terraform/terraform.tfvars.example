@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------------------
+# Cuidador Digital — Greenfield AWS Terraform Variables
+# Copy this file to terraform.tfvars and adjust as needed.
+# Never commit terraform.tfvars to Git.
+# ---------------------------------------------------------------------------
+
+aws_region          = "eu-north-1"
+project_name        = "cuidador-digital"
+environment         = "production"
+eb_environment_name = "Cuidador-digital-env"
+
+# Compute & Database (Free Tier / low-cost defaults)
+php_version        = "8.3"
+ec2_instance_type  = "t3.micro"
+min_instances      = 1
+max_instances      = 2
+rds_instance_class = "db.t3.micro"
+db_identifier      = "cuidador-db"
+db_name            = "cuidador_digital"
+db_username        = "cuidador_admin"
+# Leave db_password and app_key empty to auto-generate cryptographically strong secrets.
+db_password = ""
+app_key     = ""
+
+# Custom Domain + HTTPS (requires Route 53 hosted zone for domain_name)
+# Tip: Set enable_custom_domain = false to launch an isolated test stack
+# on *.eu-north-1.elasticbeanstalk.com without touching live DNS.
+domain_name          = "cuidadordigital.store"
+enable_custom_domain = true
+
+# Email (Amazon SES). Set false if you prefer MAIL_MAILER=log for quick testing.
+enable_ses = true
+
+# Seed idempotent demo data on deploy (Núcleo de Teste + 4 demo accounts)
+seed_demo_data = true
+
+# Optional: Set true only if your AWS account blocks IAM role creation (e.g. AWS Academy)
+use_existing_iam_roles        = false
+existing_ec2_instance_profile = "aws-elasticbeanstalk-ec2-role"
+existing_service_role_arn     = ""
+
+# Optional: Pusher Channels for sub-second WebSockets (empty = automatic live polling)
+pusher_app_id      = ""
+pusher_app_key     = ""
+pusher_app_secret  = ""
+pusher_app_cluster = "eu"
+
+# Optional: Email address for CloudWatch Alarm notifications via SNS
+alarm_email = ""
