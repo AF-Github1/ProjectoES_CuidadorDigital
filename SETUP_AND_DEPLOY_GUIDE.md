@@ -68,40 +68,34 @@ aws configure
 aws sts get-caller-identity
 ```
 
-### First-Time Greenfield Provisioning
+### One-Command Deploy (Auto-Create Fresh Stack OR Update Existing Resources From Any Machine)
+
+`terraform/deploy.ps1` automatically stores Terraform state in a private, encrypted, versioned S3 bucket (`cuidador-digital-tfstate-<AWS_ACCOUNT_ID>-eu-north-1`) inside your AWS account:
+- **If the stack already exists in that AWS account** (even from a different PC after a fresh `git clone`), Terraform pulls the shared S3 state, leaves RDS, SQS, SES, IAM, DNS, and TLS untouched, uploads only the new Laravel ZIP, and rolls out the update in place.
+- **If the stack does not exist yet** (brand-new AWS account, or after running `-Destroy`), Terraform launches the complete fresh stack automatically.
+
+Run from `cmd`:
 ```cmd
 cd ProjectoES_CuidadorDigital\terraform
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build-bundle.ps1
-copy terraform.tfvars.example terraform.tfvars
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
 ```
 
-Edit `terraform.tfvars` if needed:
-- If an older RDS database (`cuidador-db`) or Elastic Beanstalk environment (`Cuidador-digital-env`) already exists in your AWS account, set unique names (e.g., `db_identifier = "cuidador-db-v2"`, `eb_environment_name = "Cuidador-digital-v2-env"`).
-- To deploy an isolated test stack without touching live DNS, set `enable_custom_domain = false` and `enable_ses = false`.
-
-Then initialize and apply:
-```cmd
-terraform init
-terraform plan
-terraform apply
-```
-
-### Deploying Future Code Updates (No Manual Cleanup)
-Keep `terraform/terraform.tfstate` intact on your machine. Whenever you modify code in `CuidadorDigital/`:
-```cmd
-cd ProjectoES_CuidadorDigital\terraform
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build-bundle.ps1
-terraform apply
-```
-
-Terraform checks `terraform.tfstate`, leaves existing RDS, SQS, SES, IAM, DNS, TLS, and EB environment resources untouched, uploads only the new ZIP bundle to S3, creates a new EB application version, and rolls it out in place.
-
-*(Note: `build-bundle.ps1` caches the `--no-dev` production `vendor/` folder in `terraform/.build/_vendor_cache` keyed by `composer.lock` MD5. Pass `-CleanVendorCache` to force a fresh Composer install.)*
+Useful flags:
+- **Sync/migrate local state into S3 or apply without rebuilding the ZIP:**
+  ```cmd
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1 -SkipBuild
+  ```
+- **Preview changes without applying:**
+  ```cmd
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1 -PlanOnly
+  ```
+- **Custom settings:** On first run `deploy.ps1` copies `terraform.tfvars.example` to `terraform.tfvars` if missing. Edit `terraform.tfvars` if you want `enable_custom_domain = false` / `enable_ses = false` for an isolated test stack.
+- **Fast rebuilds:** `build-bundle.ps1` caches the `--no-dev` production `vendor/` folder in `terraform/.build/_vendor_cache` keyed by `composer.lock` MD5. Pass `-CleanVendorCache` to `build-bundle.ps1` to force a fresh Composer install.
 
 ### Teardown (Stop AWS Billing)
 ```cmd
 cd ProjectoES_CuidadorDigital\terraform
-terraform destroy
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1 -Destroy
 ```
 
 ---

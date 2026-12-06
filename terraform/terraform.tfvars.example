@@ -7,7 +7,7 @@
 aws_region          = "eu-north-1"
 project_name        = "cuidador-digital"
 environment         = "production"
-eb_environment_name = "Cuidador-digital-env"
+eb_environment_name = "Cuidador-digital-v2-env"
 
 # Compute & Database (Free Tier / low-cost defaults)
 php_version        = "8.3"
@@ -15,7 +15,7 @@ ec2_instance_type  = "t3.micro"
 min_instances      = 1
 max_instances      = 2
 rds_instance_class = "db.t3.micro"
-db_identifier      = "cuidador-db"
+db_identifier      = "cuidador-db-v2"
 db_name            = "cuidador_digital"
 db_username        = "cuidador_admin"
 # Leave db_password and app_key empty to auto-generate cryptographically strong secrets.

@@ -1,6 +1,9 @@
 terraform {
   required_version = ">= 1.6.0"
 
+  # Remote state stored per AWS account in S3 (configured automatically by deploy.ps1)
+  backend "s3" {}
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"

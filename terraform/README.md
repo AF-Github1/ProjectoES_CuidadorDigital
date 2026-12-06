@@ -47,40 +47,26 @@ aws sts get-caller-identity
 
 ---
 
-## Step-by-Step Deployment
+## One-Command Deployment (Auto-Create or In-Place Update)
 
-### 1. Build the Linux-Safe Deployment Bundle
+`deploy.ps1` automatically configures an encrypted, versioned per-account S3 remote state bucket (`cuidador-digital-tfstate-<AWS_ACCOUNT_ID>-eu-north-1`), builds the Linux-safe Laravel ZIP bundle, and runs Terraform:
 
-From the `terraform/` directory:
+- **Existing stack in the AWS account** (even from a brand-new machine after `git clone`): pulls shared state from S3, leaves RDS/SQS/SES/IAM/DNS/TLS untouched, and rolls out only the new Laravel ZIP.
+- **No stack yet** (brand-new AWS account or after `-Destroy`): provisions the entire greenfield stack from scratch.
 
-```powershell
-cd c:\Users\Antonio\Desktop\Rep2\ProjectoES_CuidadorDigital\terraform
-.\build-bundle.ps1
+From `cmd`:
+```cmd
+cd ProjectoES_CuidadorDigital\terraform
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
 ```
 
-This builds Vite assets, stages production files in a temporary directory (leaving your local dev `CuidadorDigital/vendor` untouched), installs `--no-dev` Composer dependencies (including `aws/aws-sdk-php`), enforces Unix LF line endings on `.platform/hooks/*.sh`, and outputs `.build/cuidador-digital.zip`.
+Optional flags:
+- `-SkipBuild` — reuse the existing `.build/cuidador-digital.zip` (also ideal for migrating your existing local `terraform.tfstate` into S3 on the first run)
+- `-PlanOnly` — preview changes without applying
+- `-Destroy` — tear down all provisioned AWS resources (leaves the small S3 state bucket intact)
+- `-StackName staging` — deploy a separate named state key (`stacks/staging/terraform.tfstate`)
 
-### 2. Configure Variables
-
-```powershell
-Copy-Item terraform.tfvars.example terraform.tfvars
-```
-
-Edit `terraform.tfvars` if needed:
-- **Full production cutover on `cuidadordigital.store`**: keep `enable_custom_domain = true` (requires a public Route 53 hosted zone for `cuidadordigital.store` in the same AWS account).
-  - *Note*: If an older Elastic Beanstalk environment named `Cuidador-digital-env` or RDS instance named `cuidador-db` already exists in `eu-north-1`, either destroy the old stack first or pick new names (e.g. `eb_environment_name = "Cuidador-digital-v2"`, `db_identifier = "cuidador-db-v2"`).
-- **Safe side-by-side test stack (without touching live DNS)**: set `enable_custom_domain = false`, `enable_ses = false`, and choose a unique `eb_environment_name` + `db_identifier`.
-- **AWS Academy / restricted IAM accounts**: set `use_existing_iam_roles = true` and supply `existing_ec2_instance_profile` / `existing_service_role_arn`.
-
-### 3. Provision & Deploy
-
-```powershell
-terraform init
-terraform plan
-terraform apply
-```
-
-Provisioning a fresh RDS MySQL 8.0 instance + Elastic Beanstalk environment typically takes **8–12 minutes**. When finished, Terraform prints `app_url`, `health_url`, `cloudwatch_dashboard_url`, and all resource endpoints.
+*(If you want an isolated side-by-side test stack without touching live DNS, copy `terraform.tfvars.example` to `terraform.tfvars` and set `enable_custom_domain = false` and `enable_ses = false` before running `deploy.ps1`.)*
 
 ---
 
@@ -110,7 +96,7 @@ Provisioning a fresh RDS MySQL 8.0 instance + Elastic Beanstalk environment typi
 Whenever you change application code in `CuidadorDigital/`:
 
 ```powershell
-cd c:\Users\Antonio\Desktop\Rep2\ProjectoES_CuidadorDigital\terraform
+cd ProjectoES_CuidadorDigital\terraform
 .\build-bundle.ps1
 terraform apply
 ```
@@ -122,6 +108,6 @@ Terraform detects the new bundle MD5, uploads the new ZIP to S3, creates a new E
 ## Teardown (Stop AWS Billing)
 
 ```powershell
-cd c:\Users\Antonio\Desktop\Rep2\ProjectoES_CuidadorDigital\terraform
+cd ProjectoES_CuidadorDigital\terraform
 terraform destroy
 ```

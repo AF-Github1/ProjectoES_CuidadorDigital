@@ -25,7 +25,7 @@ variable "eb_application_name" {
 variable "eb_environment_name" {
   description = "Elastic Beanstalk environment name (globally unique per region)."
   type        = string
-  default     = "Cuidador-digital-env"
+  default     = "Cuidador-digital-v2-env"
 }
 
 variable "php_version" {
@@ -61,7 +61,7 @@ variable "rds_instance_class" {
 variable "db_identifier" {
   description = "RDS DB instance identifier."
   type        = string
-  default     = "cuidador-db"
+  default     = "cuidador-db-v2"
 }
 
 variable "db_name" {
