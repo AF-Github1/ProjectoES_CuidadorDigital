@@ -9,6 +9,7 @@ use App\Mail\AlertNotificationMail;
 use App\Models\Channel;
 use App\Models\NucleusNotification;
 use App\Services\AlertPipelineService;
+use App\Services\ChannelService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Throwable;
 
 class SendExternalChannelAlertJob implements ShouldQueue
@@ -28,6 +30,8 @@ class SendExternalChannelAlertJob implements ShouldQueue
     use SerializesModels;
 
     public int $tries = 3;
+
+    public bool $deleteWhenMissingModels = true;
 
     /**
      * @var list<int>
@@ -51,6 +55,10 @@ class SendExternalChannelAlertJob implements ShouldQueue
         if ($channel->channel_type === ChannelType::Email) {
             Mail::to($channel->address)->send(new AlertNotificationMail($this->alertNotification, $nucleus));
         } else {
+            if (! ChannelService::isSafeExternalUrl($channel->address)) {
+                throw new RuntimeException('Endereço externo bloqueado por segurança.');
+            }
+
             $payload = [
                 'event' => $this->alertNotification->event_type->value,
                 'severity' => $this->alertNotification->severity->value,
@@ -104,12 +112,16 @@ class SendExternalChannelAlertJob implements ShouldQueue
             'error' => $exception->getMessage(),
         ]);
 
+        if ($channel->nucleus === null) {
+            return;
+        }
+
         // Prevent recursive external dispatch loops when notifying about a channel failure.
         app(AlertPipelineService::class)->recordAndDispatch(
             nucleus: $channel->nucleus,
             type: NotificationType::ChannelFailure,
             severity: NotificationSeverity::Warning,
-            message: "Falha ao enviar alerta para o canal {$channel->channel_type->label()} ({$channel->address}).",
+            message: Str::limit("Falha ao enviar alerta para o canal {$channel->channel_type->label()} ({$channel->address}).", 252),
             sendExternal: false,
         );
     }

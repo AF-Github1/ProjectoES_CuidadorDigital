@@ -12,6 +12,7 @@ use App\Models\Nucleus;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class NucleusHomeService
@@ -286,7 +287,15 @@ class NucleusHomeService
 
     private function formatDoseText(DoseLog $dose): string
     {
-        $qty = $dose->consumed_dose ?? $dose->medication?->dosage_quantity ?? 1.0;
+        $pivotQty = null;
+        if ($dose->consumed_dose === null && $dose->schedule_id !== null && $dose->medication_id !== null) {
+            $pivotQty = DB::table('medication_schedules')
+                ->where('schedule_id', $dose->schedule_id)
+                ->where('medication_id', $dose->medication_id)
+                ->value('dose_quantity');
+        }
+
+        $qty = $dose->consumed_dose ?? $pivotQty ?? $dose->medication?->dosage_quantity ?? 1.0;
         $formatted = rtrim(rtrim(number_format((float) $qty, 2, '.', ''), '0'), '.');
         $unit = $dose->medication?->unit_type ?? 'unidades';
 

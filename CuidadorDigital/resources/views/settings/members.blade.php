@@ -14,6 +14,10 @@
             </div>
         </div>
 
+        @error('permission')
+            <x-alert type="error">{{ $message }}</x-alert>
+        @enderror
+
         <div class="grid gap-6 lg:grid-cols-12">
             <!-- Left: Members List -->
             <div class="space-y-4 lg:col-span-7">
@@ -51,17 +55,29 @@
                                     >
                                         <option value="basic" @selected($member->permission->value === 'basic')>Acesso básico</option>
                                         <option value="edit" @selected($member->permission->value === 'edit')>Edição</option>
-                                        <option value="full" @selected($member->permission->value === 'full')>Administrador</option>
+                                        @if ($currentUser->isSuperAdminOf($nucleus))
+                                            <option value="full" @selected($member->permission->value === 'full')>Administrador</option>
+                                        @endif
                                     </select>
                                 </form>
 
                                 @if ($canTransfer)
-                                    <form method="POST" action="{{ route('nuclei.super-admin.transfer', [$nucleus, $member]) }}">
-                                        @csrf
-                                        <button type="submit" class="btn btn-ghost btn-sm">
-                                            Transferir Super Admin
-                                        </button>
-                                    </form>
+                                    <button
+                                        type="button"
+                                        data-modal-open="transfer-super-admin-{{ $member->id }}"
+                                        class="btn btn-ghost btn-sm"
+                                    >
+                                        Transferir Super Admin
+                                    </button>
+
+                                    <x-modal-confirm
+                                        :id="'transfer-super-admin-' . $member->id"
+                                        title="Transferir Super Admin"
+                                        :message="'Tem a certeza que pretende transferir a liderança de Super Admin para ' . $memberUser->name . '? Perderá os privilégios exclusivos de Super Admin.'"
+                                        :action="route('nuclei.super-admin.transfer', [$nucleus, $member])"
+                                        method="POST"
+                                        confirm-label="Transferir liderança"
+                                    />
                                 @endif
 
                                 @if ($nucleus->patient_id !== $memberUser->id)

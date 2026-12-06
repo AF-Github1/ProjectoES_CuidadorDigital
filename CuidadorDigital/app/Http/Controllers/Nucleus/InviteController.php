@@ -23,12 +23,12 @@ class InviteController extends Controller
         private readonly ActiveNucleusResolver $nucleusResolver,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         /** @var Nucleus|null $nucleus */
         $nucleus = $request->attributes->get('current_nucleus');
         if ($nucleus === null) {
-            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
+            return redirect()->route('home')->with('info', 'Associe-se a um núcleo para gerir convites.');
         }
 
         Gate::authorize('createInvite', $nucleus);
@@ -96,6 +96,10 @@ class InviteController extends Controller
         Gate::authorize('createInvite', $nucleus);
 
         $permission = NucleusPermission::from($request->validated('permission'));
+        if ($permission === NucleusPermission::Full && ! $request->user()->isSuperAdminOf($nucleus)) {
+            abort(403, 'Apenas o Super Administrador pode gerar convites de Administrador.');
+        }
+
         $expiresInHours = (int) ($request->validated('expires_in_hours') ?? 48);
 
         $invite = $this->inviteService->create($nucleus, $request->user(), $permission, $expiresInHours);
@@ -108,12 +112,20 @@ class InviteController extends Controller
         ]);
     }
 
-    public function destroy(Nucleus $nucleus, InviteLink $invite): RedirectResponse
+    public function destroy(Request $request, Nucleus $nucleus, InviteLink $invite): RedirectResponse
     {
         Gate::authorize('createInvite', $nucleus);
 
         if ($invite->nucleus_id !== $nucleus->id) {
             abort(404);
+        }
+
+        if ($invite->permission === NucleusPermission::Full && ! $request->user()->isSuperAdminOf($nucleus)) {
+            abort(403, 'Apenas o Super Administrador pode revogar convites de Administrador.');
+        }
+
+        if ($invite->isUsed()) {
+            return back()->with('error', 'Este convite já foi utilizado e não pode ser revogado.');
         }
 
         $this->inviteService->revoke($invite);

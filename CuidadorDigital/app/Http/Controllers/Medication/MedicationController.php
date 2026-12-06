@@ -40,9 +40,14 @@ class MedicationController extends Controller
         ]);
     }
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
-        $nucleus = $this->requireNucleus($request);
+        /** @var Nucleus|null $nucleus */
+        $nucleus = $request->attributes->get('current_nucleus');
+        if ($nucleus === null) {
+            return redirect()->route('home')->with('info', 'Associe-se a um núcleo para adicionar medicamentos.');
+        }
+
         Gate::authorize('manageMedications', $nucleus);
 
         return view('inventory.create', [
@@ -76,7 +81,7 @@ class MedicationController extends Controller
 
         return redirect()
             ->route('inventory.index')
-            ->with('status', "Stock de {$medication->name} atualizado com sucesso.");
+            ->with('status', "Medicamento {$medication->name} atualizado com sucesso.");
     }
 
     public function destroy(Request $request, Medication $medication): RedirectResponse

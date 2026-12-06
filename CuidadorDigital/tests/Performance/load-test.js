@@ -2,7 +2,12 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 const BASE_URL = __ENV.BASE_URL || 'https://cuidadordigital.store';
-const TEST_EMAIL = __ENV.TEST_EMAIL || 'admin@cuidadordigital.store';
+const TEST_EMAILS = (__ENV.TEST_EMAILS || [
+    'admin@cuidadordigital.store',
+    'caregiverBasic@cuidadordigital.store',
+    'caregiverFull@cuidadordigital.store',
+    'caregiverEdit@cuidadordigital.store',
+].join(',')).split(',').map((e) => e.trim()).filter(Boolean);
 const TEST_PASSWORD = __ENV.TEST_PASSWORD || 'password';
 const DEVICE_TOKEN = __ENV.DEVICE_TOKEN || '';
 const PATIENT_ID = __ENV.PATIENT_ID || '1';
@@ -20,29 +25,35 @@ export const options = {
 };
 
 export function setup() {
-    const loginRes = http.post(
-        `${BASE_URL}/api/v1/auth/login`,
-        JSON.stringify({
-            email: TEST_EMAIL,
-            password: TEST_PASSWORD,
-            device_name: 'k6-load-test',
-        }),
-        { headers: { 'Content-Type': 'application/json', Accept: 'application/json' } }
-    );
+    const sessions = [];
 
-    if (loginRes.status !== 200) {
-        return { token: null, nucleusId: null };
+    for (const email of TEST_EMAILS) {
+        const loginRes = http.post(
+            `${BASE_URL}/api/v1/auth/login`,
+            JSON.stringify({
+                email,
+                password: TEST_PASSWORD,
+                device_name: 'k6-load-test',
+            }),
+            { headers: { 'Content-Type': 'application/json', Accept: 'application/json' } }
+        );
+
+        if (loginRes.status === 200) {
+            const body = loginRes.json();
+            if (body.token && body.nuclei && body.nuclei.length > 0) {
+                sessions.push({
+                    token: body.token,
+                    nucleusId: body.nuclei[0].id,
+                });
+            }
+        }
     }
 
-    const body = loginRes.json();
-    const token = body.token || null;
-    const nucleusId = body.nuclei && body.nuclei.length > 0 ? body.nuclei[0].id : null;
-
-    return { token, nucleusId };
+    return { sessions };
 }
 
 export default function (data) {
-    // Scenario 1: Health probe
+    // Scenario 1: Public health probe
     const healthRes = http.get(`${BASE_URL}/api/health`, {
         headers: { Accept: 'application/json' },
     });
@@ -51,24 +62,24 @@ export default function (data) {
         'health status is ok': (r) => r.json('status') === 'ok',
     });
 
-    // Scenario 2: Authenticated read workflow
-    if (data.token && data.nucleusId) {
+    // Scenario 2: Authenticated read workflow distributed across user sessions to respect per-user throttle:60,1
+    if (data.sessions && data.sessions.length > 0) {
+        const session = data.sessions[(__VU - 1) % data.sessions.length];
         const authHeaders = {
-            Authorization: `Bearer ${data.token}`,
+            Authorization: `Bearer ${session.token}`,
             Accept: 'application/json',
         };
 
-        const nucleiRes = http.get(`${BASE_URL}/api/v1/nuclei`, { headers: authHeaders });
-        check(nucleiRes, { 'nuclei returns 200': (r) => r.status === 200 });
+        const endpoints = [
+            `${BASE_URL}/api/v1/nuclei`,
+            `${BASE_URL}/api/v1/nuclei/${session.nucleusId}/dashboard`,
+            `${BASE_URL}/api/v1/nuclei/${session.nucleusId}/meds`,
+            `${BASE_URL}/api/v1/nuclei/${session.nucleusId}/live-state?light=1`,
+        ];
 
-        const dashRes = http.get(`${BASE_URL}/api/v1/nuclei/${data.nucleusId}/dashboard`, { headers: authHeaders });
-        check(dashRes, { 'dashboard returns 200': (r) => r.status === 200 });
-
-        const medsRes = http.get(`${BASE_URL}/api/v1/nuclei/${data.nucleusId}/meds`, { headers: authHeaders });
-        check(medsRes, { 'meds returns 200': (r) => r.status === 200 });
-
-        const liveRes = http.get(`${BASE_URL}/api/v1/nuclei/${data.nucleusId}/live-state`, { headers: authHeaders });
-        check(liveRes, { 'live-state returns 200': (r) => r.status === 200 });
+        const targetUrl = endpoints[__ITER % endpoints.length];
+        const res = http.get(targetUrl, { headers: authHeaders });
+        check(res, { 'authenticated api returns 200': (r) => r.status === 200 });
     }
 
     // Scenario 3: Simulated IoT telemetry ingestion
@@ -87,5 +98,5 @@ export default function (data) {
         check(metricRes, { 'telemetry returns 201': (r) => r.status === 201 });
     }
 
-    sleep(1);
+    sleep(8);
 }

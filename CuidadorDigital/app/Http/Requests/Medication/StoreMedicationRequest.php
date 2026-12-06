@@ -32,6 +32,10 @@ class StoreMedicationRequest extends FormRequest
         if ($this->input('week_days') === []) {
             $this->merge(['week_days' => null]);
         }
+
+        if ($this->filled('end_date') && ! $this->filled('start_date')) {
+            $this->merge(['start_date' => now()->toDateString()]);
+        }
     }
 
     /**
@@ -48,7 +52,7 @@ class StoreMedicationRequest extends FormRequest
             'expiry_date' => ['nullable', 'date'],
             'opened_at' => ['nullable', 'date', 'before_or_equal:today'],
             'description' => ['nullable', 'string', 'max:255'],
-            'week_days' => ['nullable', 'array'],
+            'week_days' => ['nullable', 'required_with:times_to_take', 'array'],
             'week_days.*' => ['integer', 'between:0,6'],
             'times_to_take' => ['nullable', 'array'],
             'times_to_take.*' => ['date_format:H:i'],

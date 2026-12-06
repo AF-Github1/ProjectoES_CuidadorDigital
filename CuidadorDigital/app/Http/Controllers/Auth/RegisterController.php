@@ -25,6 +25,10 @@ class RegisterController extends Controller
 
     public function create(Request $request): View
     {
+        if ($request->boolean('cancel_invite')) {
+            $request->session()->forget('pending_invite_token');
+        }
+
         $inviteToken = $request->query('invite', $request->session()->get('pending_invite_token'));
 
         if (is_string($inviteToken) && $inviteToken !== '') {
@@ -32,7 +36,7 @@ class RegisterController extends Controller
         }
 
         return view('auth.register', [
-            'inviteToken' => is_string($inviteToken) ? $inviteToken : null,
+            'inviteToken' => is_string($inviteToken) && $inviteToken !== '' ? $inviteToken : null,
         ]);
     }
 
@@ -51,24 +55,29 @@ class RegisterController extends Controller
             return back()
                 ->withInput($request->except('password', 'password_confirmation'))
                 ->withErrors([
-                    'email' => __('auth.throttle', ['seconds' => $seconds]),
+                    'email' => "Demasiadas tentativas de registo. Tente novamente dentro de {$seconds} segundos.",
                 ]);
         }
 
         RateLimiter::hit($throttleKey, 60);
 
         $validated = $request->validated();
-        $inviteToken = $validated['invite_token'] ?? $request->session()->pull('pending_invite_token');
+        $sessionInviteToken = $request->session()->pull('pending_invite_token');
+        $inviteToken = $validated['invite_token'] ?? $sessionInviteToken;
 
         $user = $this->registrationService->register($validated);
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->forget('pending_invite_token');
 
         if (is_string($inviteToken) && $inviteToken !== '') {
             try {
                 $membership = $this->inviteService->accept($inviteToken, $user);
-                $this->nucleusResolver->switchTo($user, $membership->nucleus, $request);
+
+                if ($user->isCaregiver()) {
+                    $this->nucleusResolver->switchTo($user, $membership->nucleus, $request);
+                }
 
                 return redirect()
                     ->route('home')

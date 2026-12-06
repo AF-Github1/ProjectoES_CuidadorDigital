@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\NucleusPermission;
 use App\Exceptions\InvalidInviteTokenException;
+use App\Exceptions\NucleusPermissionException;
 use App\Models\InviteLink;
 use App\Models\Nucleus;
 use App\Models\NucleusMember;
@@ -20,6 +21,10 @@ class InviteService
         NucleusPermission $permission,
         int $expiresInHours = 48,
     ): InviteLink {
+        if ($permission === NucleusPermission::Full && ! $creator->isSuperAdminOf($nucleus)) {
+            throw new NucleusPermissionException('Apenas o Super Administrador pode gerar convites de Administrador.');
+        }
+
         $invite = InviteLink::create([
             'nucleus_id' => $nucleus->id,
             'created_by' => $creator->id,

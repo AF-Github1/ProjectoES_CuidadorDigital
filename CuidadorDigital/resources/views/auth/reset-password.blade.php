@@ -8,6 +8,12 @@
         <form method="POST" action="{{ route('password.update') }}" class="space-y-4" novalidate>
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
+            @error('token')
+                <p class="form-error" role="alert">
+                    <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white" aria-hidden="true">!</span>
+                    <span>{{ $message }}</span>
+                </p>
+            @enderror
 
             <div>
                 <label for="reset-email" class="form-label">Email</label>

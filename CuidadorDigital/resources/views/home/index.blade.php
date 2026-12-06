@@ -96,7 +96,12 @@
                 <!-- Left Column: Hero Dose Card + Stock Alerts + Patient Status (Caregiver) -->
                 <div class="space-y-4 lg:col-span-6">
                     <!-- Hero Card -->
-                    <section data-hero-card class="rounded-2xl border p-6 {{ $heroCardClasses }}">
+                    <section
+                        data-hero-card
+                        data-hero-state="{{ $heroState }}"
+                        data-hero-dose-id="{{ $heroDose?->id ?? '' }}"
+                        class="rounded-2xl border p-6 {{ $heroCardClasses }}"
+                    >
                         @if ($heroState === 'empty')
                             <div class="space-y-3 text-center">
                                 <h2 class="text-lg font-bold text-ink">Sem tomas agendadas para hoje</h2>
@@ -237,7 +242,7 @@
                                     <dt class="text-ink-muted">
                                         {{ $patientStatus['metric']['label'] ?? 'Oxigénio' }}
                                     </dt>
-                                    <dd class="font-semibold tabular-nums {{ ($patientStatus['metric']['is_irregular'] ?? false) ? 'text-danger' : 'text-brand' }}">
+                                    <dd data-status-metric class="font-semibold tabular-nums {{ ($patientStatus['metric']['is_irregular'] ?? false) ? 'text-danger' : 'text-brand' }}">
                                         @if ($patientStatus['metric'])
                                             {{ $patientStatus['metric']['value'] }} — {{ $patientStatus['metric']['status_text'] }}
                                         @else
@@ -248,12 +253,12 @@
 
                                 <div class="flex items-center justify-between py-2.5">
                                     <dt class="text-ink-muted">Localização</dt>
-                                    <dd class="font-semibold text-ink">{{ $patientStatus['location'] }}</dd>
+                                    <dd data-status-location class="font-semibold text-ink">{{ $patientStatus['location'] }}</dd>
                                 </div>
 
                                 <div class="flex items-center justify-between py-2.5">
                                     <dt class="text-ink-muted">Dispositivo</dt>
-                                    <dd class="font-semibold {{ $patientStatus['device_tone'] === 'brand' ? 'text-brand' : ($patientStatus['device_tone'] === 'danger' ? 'text-danger' : 'text-ink-muted') }}">
+                                    <dd data-status-device class="font-semibold {{ $patientStatus['device_tone'] === 'brand' ? 'text-brand' : ($patientStatus['device_tone'] === 'danger' ? 'text-danger' : 'text-ink-muted') }}">
                                         {{ $patientStatus['device_label'] }}
                                     </dd>
                                 </div>
@@ -296,7 +301,7 @@
                                             default => 'bg-canvas text-ink-muted',
                                         };
                                     @endphp
-                                    <li class="flex items-center justify-between gap-3 py-3">
+                                    <li data-dose-row-id="{{ $row['model']->id }}" class="flex items-center justify-between gap-3 py-3">
                                         <div class="flex items-center gap-3 min-w-0">
                                             <span class="w-12 shrink-0 text-sm font-bold text-ink tabular-nums">
                                                 {{ $row['time'] }}
@@ -309,7 +314,7 @@
                                             </div>
                                         </div>
 
-                                        <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold {{ $pillClass }}">
+                                        <span data-dose-badge class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold {{ $pillClass }}">
                                             {{ $row['badge_label'] }}
                                         </span>
                                     </li>

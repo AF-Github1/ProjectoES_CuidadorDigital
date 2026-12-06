@@ -4,7 +4,7 @@
 
 <div {{ $attributes->merge(['class' => 'card']) }}>
     @isset($header)
-        <div class="border-b border-stone-200 px-6 py-4">
+        <div class="border-b border-border-subtle px-6 py-4">
             {{ $header }}
         </div>
     @endisset
@@ -14,7 +14,7 @@
     </div>
 
     @isset($footer)
-        <div class="border-t border-stone-200 bg-accent-50 px-6 py-4">
+        <div class="border-t border-border-subtle bg-canvas px-6 py-4">
             {{ $footer }}
         </div>
     @endisset

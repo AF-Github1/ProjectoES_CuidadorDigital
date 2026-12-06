@@ -11,6 +11,7 @@ use App\Models\Nucleus;
 use App\Models\NucleusNotification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class AlertPipelineService
 {
@@ -33,7 +34,7 @@ class AlertPipelineService
             'event_type' => $type,
             'severity' => $severity,
             'occurred_at' => now(),
-            'message' => $message,
+            'message' => Str::limit($message, 252),
             'status' => NotificationStatus::Unread,
         ]);
 

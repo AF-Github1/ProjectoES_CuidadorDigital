@@ -13,7 +13,19 @@
             @csrf
             @if ($inviteToken)
                 <input type="hidden" name="invite_token" value="{{ old('invite_token', $inviteToken) }}">
+                <div class="flex items-center justify-between gap-2 rounded-xl border border-brand/30 bg-brand-soft px-3.5 py-2.5 text-xs text-brand">
+                    <span class="font-semibold">Registo associado a um convite de núcleo.</span>
+                    <a href="{{ route('register', ['cancel_invite' => 1]) }}" class="shrink-0 font-semibold underline hover:text-brand-hover">
+                        Cancelar convite
+                    </a>
+                </div>
             @endif
+            @error('invite_token')
+                <p class="form-error" role="alert">
+                    <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white" aria-hidden="true">!</span>
+                    <span>{{ $message }}</span>
+                </p>
+            @enderror
 
             <!-- Role Selector Cards -->
             <div>
@@ -126,7 +138,7 @@
                     value="{{ old('phone') }}"
                     required
                     autocomplete="tel"
-                    placeholder="+351 912 345 678"
+                    placeholder="+351 960 000 000"
                     class="input {{ $errors->has('phone') ? 'input-error' : '' }}"
                 >
                 @error('phone')

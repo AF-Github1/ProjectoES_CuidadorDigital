@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\MedicationStatus;
 use App\Events\MedicationExpiryAlertEvent;
 use App\Models\Medication;
+use App\Services\DashboardService;
 use Illuminate\Console\Command;
 
 class CheckMedicationExpiryCommand extends Command
@@ -25,6 +26,7 @@ class CheckMedicationExpiryCommand extends Command
                     if ($medication->expiry_date !== null && $medication->expiry_date->lt($today)) {
                         if ($medication->status !== MedicationStatus::Expired) {
                             $medication->forceFill(['status' => MedicationStatus::Expired])->save();
+                            DashboardService::forgetForNucleus($medication->nucleus_id);
                         }
 
                         MedicationExpiryAlertEvent::dispatch($medication, 'expired');

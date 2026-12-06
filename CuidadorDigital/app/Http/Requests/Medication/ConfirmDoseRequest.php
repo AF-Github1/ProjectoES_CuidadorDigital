@@ -18,6 +18,7 @@ class ConfirmDoseRequest extends FormRequest
     {
         return [
             'consumed_dose' => ['nullable', 'numeric', 'gt:0', 'max:9999'],
+            'confirmed_at' => ['nullable', 'date', 'before_or_equal:now'],
         ];
     }
 }

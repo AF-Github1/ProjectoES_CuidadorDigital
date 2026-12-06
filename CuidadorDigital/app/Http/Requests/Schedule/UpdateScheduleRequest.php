@@ -4,7 +4,9 @@ namespace App\Http\Requests\Schedule;
 
 use App\Models\Medication;
 use App\Models\Nucleus;
+use App\Models\Schedule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
 
 class UpdateScheduleRequest extends FormRequest
@@ -22,6 +24,13 @@ class UpdateScheduleRequest extends FormRequest
             $this->merge([
                 'times_to_take' => array_values(array_filter(
                     array_map('trim', explode(',', $rawTimes)),
+                    static fn (string $v): bool => $v !== ''
+                )),
+            ]);
+        } elseif (is_array($rawTimes)) {
+            $this->merge([
+                'times_to_take' => array_values(array_filter(
+                    array_map(static fn ($v): string => trim((string) $v), $rawTimes),
                     static fn (string $v): bool => $v !== ''
                 )),
             ]);
@@ -75,6 +84,24 @@ class UpdateScheduleRequest extends FormRequest
                         'medication_ids',
                         'Um ou mais medicamentos selecionados não pertencem a este núcleo.'
                     );
+                }
+            },
+            function (Validator $validator): void {
+                if ($validator->errors()->hasAny(['start_date', 'end_date'])) {
+                    return;
+                }
+
+                /** @var Schedule|null $schedule */
+                $schedule = $this->route('schedule');
+                $effectiveStart = $this->filled('start_date')
+                    ? Carbon::parse((string) $this->input('start_date'))->startOfDay()
+                    : $schedule?->start_date?->copy()->startOfDay();
+                $effectiveEnd = $this->has('end_date')
+                    ? ($this->filled('end_date') ? Carbon::parse((string) $this->input('end_date'))->startOfDay() : null)
+                    : $schedule?->end_date?->copy()->startOfDay();
+
+                if ($effectiveStart !== null && $effectiveEnd !== null && $effectiveEnd->lt($effectiveStart)) {
+                    $validator->errors()->add('end_date', 'A data de fim deve ser igual ou posterior à data de início.');
                 }
             },
         ];

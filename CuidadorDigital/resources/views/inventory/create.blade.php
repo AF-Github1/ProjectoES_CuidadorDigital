@@ -1,7 +1,9 @@
 @php
     $dayLabels = [0 => 'Dom', 1 => 'Seg', 2 => 'Ter', 3 => 'Qua', 4 => 'Qui', 5 => 'Sex', 6 => 'Sáb'];
     $unitOptions = ['comprimidos', 'cápsulas', 'ml', 'gotas', 'saquetas', 'unidades'];
-    $oldWeekDays = array_map('intval', old('week_days', [0, 1, 2, 3, 4, 5, 6]));
+    $oldWeekDays = $errors->any()
+        ? array_map('intval', old('week_days') ?? [])
+        : array_map('intval', old('week_days', [0, 1, 2, 3, 4, 5, 6]));
 @endphp
 
 <x-layouts.app title="Adicionar medicamento">
@@ -108,6 +110,7 @@
                         id="med-opened"
                         type="date"
                         name="opened_at"
+                        max="{{ now()->toDateString() }}"
                         value="{{ old('opened_at') }}"
                         class="input {{ $errors->has('opened_at') ? 'input-error' : '' }}"
                     >
@@ -153,6 +156,8 @@
                             </label>
                         @endforeach
                     </div>
+                    @error('week_days') <p class="form-error">{{ $message }}</p> @enderror
+                    @error('week_days.*') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -164,7 +169,7 @@
                             name="times_to_take"
                             value="{{ is_array(old('times_to_take')) ? implode(', ', old('times_to_take')) : old('times_to_take') }}"
                             placeholder="08:30"
-                            class="input tabular-nums {{ $errors->has('times_to_take') || $errors->has('times_to_take.0') ? 'input-error' : '' }}"
+                            class="input tabular-nums {{ $errors->has('times_to_take') || $errors->has('times_to_take.*') ? 'input-error' : '' }}"
                         >
                         @error('times_to_take') <p class="form-error">{{ $message }}</p> @enderror
                         @error('times_to_take.*') <p class="form-error">{{ $message }}</p> @enderror

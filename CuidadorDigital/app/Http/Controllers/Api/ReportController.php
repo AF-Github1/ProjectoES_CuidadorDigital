@@ -8,9 +8,9 @@ use App\Http\Resources\MedicationResource;
 use App\Http\Resources\MetricRecordResource;
 use App\Models\Nucleus;
 use App\Services\ReportExportService;
+use App\Support\DateRangeResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -24,12 +24,7 @@ class ReportController extends Controller
     {
         Gate::authorize('view', $nucleus);
 
-        $from = is_string($request->query('from')) && $request->query('from') !== ''
-            ? Carbon::parse($request->query('from'))->startOfDay()
-            : now()->subDays(6)->startOfDay();
-        $to = is_string($request->query('to')) && $request->query('to') !== ''
-            ? Carbon::parse($request->query('to'))->endOfDay()
-            : now()->endOfDay();
+        [$from, $to] = DateRangeResolver::resolve($request);
 
         if ($request->query('format') === 'csv') {
             return $this->reportExportService->exportCsv($nucleus, $from, $to);

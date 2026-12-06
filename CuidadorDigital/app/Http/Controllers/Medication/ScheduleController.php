@@ -19,9 +19,14 @@ class ScheduleController extends Controller
         private readonly ScheduleService $scheduleService,
     ) {}
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
-        $nucleus = $this->requireNucleus($request);
+        /** @var Nucleus|null $nucleus */
+        $nucleus = $request->attributes->get('current_nucleus');
+        if ($nucleus === null) {
+            return redirect()->route('home')->with('info', 'Associe-se a um núcleo para criar regimes.');
+        }
+
         Gate::authorize('manageSchedules', $nucleus);
 
         return view('schedules.create', [

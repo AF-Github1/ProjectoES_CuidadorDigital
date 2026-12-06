@@ -30,6 +30,7 @@ class SimulateDeviceTelemetry extends Command
 
         $metricName = mb_strtolower(trim((string) $this->option('metric')));
         $config = $nucleus->metricConfigs()
+            ->where('is_active', true)
             ->get()
             ->first(fn ($c) => mb_strtolower($c->metric_type) === $metricName);
 

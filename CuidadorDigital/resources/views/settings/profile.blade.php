@@ -1,8 +1,11 @@
 <x-layouts.app title="Perfil">
     <div class="space-y-6">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-ink">Perfil</h1>
-            <p class="mt-1 text-sm text-ink-muted">Atualize os seus dados pessoais e a palavra-passe.</p>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-ink">Perfil</h1>
+                <p class="mt-1 text-sm text-ink-muted">Atualize os seus dados pessoais e a palavra-passe.</p>
+            </div>
+            <a href="{{ route('settings.index') }}" class="btn btn-outline btn-sm">&larr; Voltar</a>
         </div>
 
         <div class="card p-6">
@@ -27,6 +30,32 @@
                     <label for="profile-phone" class="form-label">Telefone</label>
                     <input id="profile-phone" type="tel" name="phone" value="{{ old('phone', $user->phone) }}" class="input">
                     @error('phone') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="profile-birth-date" class="form-label">Data de nascimento (opcional)</label>
+                    <input
+                        id="profile-birth-date"
+                        type="date"
+                        name="birth_date"
+                        max="{{ now()->subDay()->toDateString() }}"
+                        value="{{ old('birth_date', $user->birth_date?->toDateString()) }}"
+                        class="input {{ $errors->has('birth_date') ? 'input-error' : '' }}"
+                    >
+                    @error('birth_date') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="profile-conditions" class="form-label">Condições de saúde / notas clínicas (opcional)</label>
+                    <textarea
+                        id="profile-conditions"
+                        name="conditions"
+                        rows="3"
+                        maxlength="1000"
+                        placeholder="Ex: Hipertensão ligeira, alergias conhecidas..."
+                        class="input {{ $errors->has('conditions') ? 'input-error' : '' }}"
+                    >{{ old('conditions', $user->conditions) }}</textarea>
+                    @error('conditions') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
 
                 <button type="submit" class="btn btn-primary">Guardar alterações</button>

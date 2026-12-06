@@ -12,9 +12,11 @@ use App\Services\AccountRegistrationService;
 use App\Services\InviteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -31,18 +33,23 @@ class AuthController extends Controller
             $seconds = RateLimiter::availableIn($throttleKey);
 
             return response()->json([
-                'message' => __('auth.throttle', ['seconds' => $seconds]),
+                'message' => "Demasiadas tentativas de registo. Tente novamente dentro de {$seconds} segundos.",
             ], 429, ['Retry-After' => (string) $seconds]);
         }
 
         RateLimiter::hit($throttleKey, 60);
 
         $validated = $request->validated();
-        $user = $this->registrationService->register($validated);
 
-        if (! empty($validated['invite_token'])) {
-            $this->inviteService->accept((string) $validated['invite_token'], $user);
-        }
+        $user = DB::transaction(function () use ($validated): User {
+            $user = $this->registrationService->register($validated);
+
+            if (! empty($validated['invite_token'])) {
+                $this->inviteService->accept((string) $validated['invite_token'], $user);
+            }
+
+            return $user;
+        });
 
         $token = $user->createToken('api-client')->plainTextToken;
         $nuclei = $user->nuclei()->with('config')->orderBy('nuclei.id')->get();
@@ -77,7 +84,9 @@ class AuthController extends Controller
             ], 429, ['Retry-After' => (string) $seconds]);
         }
 
-        $user = User::where('email', $email)->first();
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower((string) $email)])
+            ->first();
 
         if ($user === null || ! Hash::check($password, $user->password)) {
             RateLimiter::hit($throttleKey, 60);
@@ -121,7 +130,11 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()?->delete();
+        $token = $request->user()?->currentAccessToken();
+
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json([
             'message' => 'Sessão terminada com sucesso.',

@@ -15,6 +15,8 @@ class HandleLowStockAlert implements ShouldQueue
 {
     use InteractsWithQueue;
 
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(
         private readonly AlertPipelineService $alertPipeline,
     ) {}
@@ -29,11 +31,16 @@ class HandleLowStockAlert implements ShouldQueue
         $isOut = $event instanceof OutOfStockDetectedEvent;
         $type = $isOut ? NotificationType::OutOfStock : NotificationType::LowStock;
 
+        $escapedName = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $medication->name);
+        $expectedPrefix = $isOut
+            ? "Sem stock disponível para {$escapedName}."
+            : "Stock baixo para {$escapedName} (%";
+
         $recentlyAlerted = NucleusNotification::query()
             ->where('nucleus_id', $medication->nucleus_id)
             ->where('event_type', $type->value)
             ->unresolved()
-            ->where('message', 'like', '%'.$medication->name.'%')
+            ->where('message', 'like', $expectedPrefix)
             ->where('occurred_at', '>=', now()->subHours(12))
             ->exists();
 

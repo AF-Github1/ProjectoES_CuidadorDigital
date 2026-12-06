@@ -16,6 +16,7 @@ use App\Models\Nucleus;
 use App\Models\NucleusNotification;
 use App\Models\Schedule;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -26,9 +27,21 @@ class ConsumptionService
         private readonly ScheduleService $scheduleService,
     ) {}
 
-    public function confirmDose(DoseLog $doseLog, User $actor, ?float $consumedDose = null): DoseLog
-    {
-        $confirmedLog = DB::transaction(function () use ($doseLog, $actor, $consumedDose): DoseLog {
+    public function confirmDose(
+        DoseLog $doseLog,
+        User $actor,
+        ?float $consumedDose = null,
+        ?CarbonInterface $confirmedAt = null,
+    ): DoseLog {
+        $effectiveConsumedAt = $confirmedAt !== null
+            ? $confirmedAt->copy()->setTimezone(config('app.timezone'))
+            : now();
+
+        if ($effectiveConsumedAt->gt(now())) {
+            $effectiveConsumedAt = now();
+        }
+
+        $confirmedLog = DB::transaction(function () use ($doseLog, $actor, $consumedDose, $effectiveConsumedAt): DoseLog {
             $lockedLog = DoseLog::query()
                 ->whereKey($doseLog->id)
                 ->lockForUpdate()
@@ -57,7 +70,7 @@ class ConsumptionService
             $lockedLog->forceFill([
                 'status' => DoseStatus::Confirmed,
                 'consumed_dose' => $dose,
-                'consumed_at' => now(),
+                'consumed_at' => $effectiveConsumedAt,
                 'confirmed_by' => $actor->id,
             ])->save();
 
@@ -87,7 +100,7 @@ class ConsumptionService
                 'event_type' => NotificationType::DoseConfirmed,
                 'severity' => NotificationSeverity::Info,
                 'occurred_at' => now(),
-                'message' => "{$patientFirstName} tomou {$medication->name} das {$lockedLog->scheduled_for->format('H:i')}",
+                'message' => Str::limit("{$patientFirstName} tomou {$medication->name} das {$lockedLog->scheduled_for->format('H:i')}", 252),
                 'status' => NotificationStatus::Unread,
             ]);
 
@@ -134,14 +147,13 @@ class ConsumptionService
 
         $todayLogs = $this->scheduleService->materializeForDate($nucleus, now());
 
-        $candidate = $todayLogs
+        $matchingLogs = $todayLogs
             ->where('schedule_id', $schedule->id)
-            ->when($medicationId !== null, fn ($collection) => $collection->where('medication_id', $medicationId))
-            ->firstWhere('status', DoseStatus::Pending)
-            ?? $todayLogs
-                ->where('schedule_id', $schedule->id)
-                ->when($medicationId !== null, fn ($collection) => $collection->where('medication_id', $medicationId))
-                ->first();
+            ->when($medicationId !== null, fn ($collection) => $collection->where('medication_id', $medicationId));
+
+        $candidate = $matchingLogs->firstWhere('status', DoseStatus::Pending)
+            ?? $matchingLogs->firstWhere('status', DoseStatus::Missed)
+            ?? $matchingLogs->first();
 
         if ($candidate === null) {
             throw new class('Não existe nenhuma toma agendada para este regime hoje.') extends DomainException {};

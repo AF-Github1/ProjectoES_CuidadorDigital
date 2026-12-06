@@ -19,9 +19,14 @@ class MetricConfigController extends Controller
         private readonly BiometricService $biometricService,
     ) {}
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
-        $nucleus = $this->requireNucleus($request);
+        /** @var Nucleus|null $nucleus */
+        $nucleus = $request->attributes->get('current_nucleus');
+        if ($nucleus === null) {
+            return redirect()->route('home')->with('info', 'Associe-se a um núcleo para configurar métricas.');
+        }
+
         Gate::authorize('manageMetrics', $nucleus);
 
         return view('metrics.create', [

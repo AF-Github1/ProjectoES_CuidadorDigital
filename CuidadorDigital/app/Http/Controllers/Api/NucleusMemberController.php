@@ -12,7 +12,9 @@ use App\Models\NucleusMember;
 use App\Models\User;
 use App\Services\NucleusMemberService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class NucleusMemberController extends Controller
@@ -49,6 +51,18 @@ class NucleusMemberController extends Controller
         );
 
         return new NucleusMemberResource($updated->load('user'));
+    }
+
+    public function destroy(Request $request, Nucleus $nucleus, User $user): Response
+    {
+        $target = NucleusMember::query()
+            ->where('nucleus_id', $nucleus->id)
+            ->where('user_id', $user->id)
+            ->firstOrFail();
+
+        $this->memberService->removeMember($nucleus, $target, $request->user());
+
+        return response()->noContent();
     }
 
     public function transferSuperAdmin(TransferSuperAdminRequest $request, Nucleus $nucleus): JsonResponse

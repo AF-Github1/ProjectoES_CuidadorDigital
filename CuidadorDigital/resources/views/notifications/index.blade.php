@@ -18,6 +18,18 @@
             </a>
         </div>
 
+        @if (! $nucleus)
+            <x-empty-state
+                title="Sem núcleo ativo"
+                description="Associe-se a um núcleo de cuidados para consultar e gerir notificações."
+            >
+                <x-slot:action>
+                    <a href="{{ route('home') }}" class="btn btn-primary">
+                        Inserir código de convite
+                    </a>
+                </x-slot:action>
+            </x-empty-state>
+        @else
         <form method="GET" action="{{ route('notifications.index') }}" class="card flex flex-wrap items-end gap-3 p-4">
             <div>
                 <label for="notif-status" class="form-label">Estado</label>
@@ -26,6 +38,18 @@
                     <option value="unread" @selected($statusFilter === 'unread')>Por ler</option>
                     <option value="pending" @selected($statusFilter === 'pending')>Pendente</option>
                     <option value="resolved" @selected($statusFilter === 'resolved')>Resolvida</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="notif-type" class="form-label">Tipo</label>
+                <select id="notif-type" name="type" class="input py-2">
+                    <option value="">Todos os tipos</option>
+                    @foreach (NotificationType::cases() as $notifType)
+                        <option value="{{ $notifType->value }}" @selected(($typeFilter ?? '') === $notifType->value)>
+                            {{ $notifType->label() }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
 
@@ -61,6 +85,7 @@
                             NotificationType::DoseDue,
                             NotificationType::DoseReminder,
                             NotificationType::DoseMissed,
+                            NotificationType::DoseConfirmed,
                         ], true);
                         $canResolve = $notification->status !== NotificationStatus::Resolved
                             && ($canResolveAny || ($isDose && $canResolveOwnDose));
@@ -101,6 +126,7 @@
             <div>
                 {{ $notifications->links() }}
             </div>
+        @endif
         @endif
     </div>
 </x-layouts.app>

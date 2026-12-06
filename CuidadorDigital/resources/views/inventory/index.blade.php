@@ -2,6 +2,7 @@
     use App\Enums\MedicationStatus;
 
     $dayLabels = [0 => 'Dom', 1 => 'Seg', 2 => 'Ter', 3 => 'Qua', 4 => 'Qui', 5 => 'Sex', 6 => 'Sáb'];
+    $unitOptions = ['comprimidos', 'cápsulas', 'ml', 'gotas', 'saquetas', 'unidades'];
     $canManageMeds = $nucleus && auth()->user()->can('manageMedications', $nucleus);
     $canManageSchedules = $nucleus && auth()->user()->can('manageSchedules', $nucleus);
     $formatQty = static fn (float $n): string => rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
@@ -30,9 +31,24 @@
         @if (! $nucleus)
             <x-empty-state
                 title="Sem núcleo ativo"
-                description="Aceite um convite ou crie um núcleo para gerir medicamentos e horários de toma."
-            />
+                description="Aceite um convite com código ou link para gerir medicamentos e horários de toma."
+            >
+                <x-slot:action>
+                    <a href="{{ route('home') }}" class="btn btn-primary">
+                        Inserir código de convite
+                    </a>
+                </x-slot:action>
+            </x-empty-state>
         @else
+            @if ($errors->any())
+                <x-alert type="error">
+                    <ul class="list-disc pl-4 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </x-alert>
+            @endif
             <!-- Tab Bar -->
             <div role="tablist" aria-label="Secções do inventário" class="flex items-center gap-2">
                 <button
@@ -144,13 +160,23 @@
 
                                 @if ($canManageMeds)
                                     <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2">
-                                        <button
-                                            type="button"
-                                            data-modal-open="stock-modal-{{ $medication->id }}"
-                                            class="btn btn-outline btn-sm"
-                                        >
-                                            Atualizar stock
-                                        </button>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button
+                                                type="button"
+                                                data-modal-open="stock-modal-{{ $medication->id }}"
+                                                class="btn btn-outline btn-sm"
+                                            >
+                                                Atualizar stock
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                data-modal-open="edit-med-modal-{{ $medication->id }}"
+                                                class="btn btn-ghost btn-sm"
+                                            >
+                                                Editar
+                                            </button>
+                                        </div>
 
                                         <button
                                             type="button"
@@ -215,6 +241,7 @@
                                                             id="stock-opened-{{ $medication->id }}"
                                                             type="date"
                                                             name="opened_at"
+                                                            max="{{ now()->toDateString() }}"
                                                             value="{{ $medication->opened_at?->toDateString() }}"
                                                             class="input"
                                                         >
@@ -237,6 +264,87 @@
                                         method="DELETE"
                                         confirm-label="Remover"
                                     />
+
+                                    <!-- Full Edit Medication Modal -->
+                                    <div
+                                        id="edit-med-modal-{{ $medication->id }}"
+                                        data-modal
+                                        role="dialog"
+                                        aria-modal="true"
+                                        aria-labelledby="edit-med-modal-{{ $medication->id }}-title"
+                                        aria-hidden="true"
+                                        class="fixed inset-0 z-50 hidden overflow-y-auto bg-ink/50 p-4 backdrop-blur-xs"
+                                    >
+                                        <div class="flex min-h-full items-center justify-center" data-modal-backdrop>
+                                            <div data-modal-dialog class="w-full max-w-lg rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl">
+                                                <div class="flex items-start justify-between gap-4 border-b border-border-subtle pb-3">
+                                                    <h3 id="edit-med-modal-{{ $medication->id }}-title" class="text-lg font-semibold text-ink">
+                                                        Editar medicamento — {{ $medication->name }}
+                                                    </h3>
+                                                    <button type="button" data-modal-close class="rounded-lg p-1 text-sm font-semibold text-ink-muted hover:text-ink" aria-label="Fechar">✕</button>
+                                                </div>
+
+                                                <form method="POST" action="{{ route('inventory.update', $medication) }}" class="mt-4 space-y-4">
+                                                    @csrf
+                                                    @method('PATCH')
+
+                                                    <div class="grid gap-3 sm:grid-cols-2">
+                                                        <div class="sm:col-span-2">
+                                                            <label for="edit-med-name-{{ $medication->id }}" class="form-label">Nome do medicamento</label>
+                                                            <input id="edit-med-name-{{ $medication->id }}" type="text" name="name" value="{{ $medication->name }}" required class="input">
+                                                        </div>
+
+                                                        <div>
+                                                            <label for="edit-med-dosage-{{ $medication->id }}" class="form-label">Dose por toma</label>
+                                                            <input id="edit-med-dosage-{{ $medication->id }}" type="number" step="0.01" min="0.01" name="dosage_quantity" value="{{ $formatQty($medication->dosage_quantity) }}" required class="input tabular-nums">
+                                                        </div>
+
+                                                        <div>
+                                                            <label for="edit-med-unit-{{ $medication->id }}" class="form-label">Unidade</label>
+                                                            <select id="edit-med-unit-{{ $medication->id }}" name="unit_type" required class="input">
+                                                                @foreach ($unitOptions as $unitOption)
+                                                                    <option value="{{ $unitOption }}" @selected($medication->unit_type === $unitOption)>{{ ucfirst($unitOption) }}</option>
+                                                                @endforeach
+                                                                @if (! in_array($medication->unit_type, $unitOptions, true))
+                                                                    <option value="{{ $medication->unit_type }}" selected>{{ ucfirst($medication->unit_type) }}</option>
+                                                                @endif
+                                                            </select>
+                                                        </div>
+
+                                                        <div>
+                                                            <label for="edit-med-total-{{ $medication->id }}" class="form-label">Stock atual</label>
+                                                            <input id="edit-med-total-{{ $medication->id }}" type="number" step="0.01" min="0" name="total_quantity" value="{{ $formatQty($medication->total_quantity) }}" required class="input tabular-nums">
+                                                        </div>
+
+                                                        <div>
+                                                            <label for="edit-med-min-{{ $medication->id }}" class="form-label">Stock mínimo</label>
+                                                            <input id="edit-med-min-{{ $medication->id }}" type="number" step="0.01" min="0" name="min_quantity" value="{{ $formatQty($medication->min_quantity) }}" required class="input tabular-nums">
+                                                        </div>
+
+                                                        <div>
+                                                            <label for="edit-med-expiry-{{ $medication->id }}" class="form-label">Validade</label>
+                                                            <input id="edit-med-expiry-{{ $medication->id }}" type="date" name="expiry_date" value="{{ $medication->expiry_date?->toDateString() }}" class="input">
+                                                        </div>
+
+                                                        <div>
+                                                            <label for="edit-med-opened-{{ $medication->id }}" class="form-label">Data de abertura</label>
+                                                            <input id="edit-med-opened-{{ $medication->id }}" type="date" name="opened_at" max="{{ now()->toDateString() }}" value="{{ $medication->opened_at?->toDateString() }}" class="input">
+                                                        </div>
+
+                                                        <div class="sm:col-span-2">
+                                                            <label for="edit-med-desc-{{ $medication->id }}" class="form-label">Descrição / notas</label>
+                                                            <input id="edit-med-desc-{{ $medication->id }}" type="text" name="description" value="{{ $medication->description }}" maxlength="255" class="input">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="flex justify-end gap-3 pt-2">
+                                                        <button type="button" data-modal-close class="btn btn-ghost">Cancelar</button>
+                                                        <button type="submit" class="btn btn-primary">Guardar alterações</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
                                 @endif
                             </article>
                         @endforeach
@@ -310,7 +418,15 @@
                                 </div>
 
                                 @if ($canManageSchedules)
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            data-modal-open="edit-schedule-modal-{{ $schedule->id }}"
+                                            class="btn btn-outline btn-sm"
+                                        >
+                                            Editar
+                                        </button>
+
                                         <form method="POST" action="{{ route('schedules.update', $schedule) }}">
                                             @csrf
                                             @method('PATCH')
@@ -327,6 +443,100 @@
                                         >
                                             Eliminar
                                         </button>
+
+                                        <!-- Edit Schedule Modal -->
+                                        <div
+                                            id="edit-schedule-modal-{{ $schedule->id }}"
+                                            data-modal
+                                            role="dialog"
+                                            aria-modal="true"
+                                            aria-labelledby="edit-schedule-modal-{{ $schedule->id }}-title"
+                                            aria-hidden="true"
+                                            class="fixed inset-0 z-50 hidden overflow-y-auto bg-ink/50 p-4 backdrop-blur-xs"
+                                        >
+                                            <div class="flex min-h-full items-center justify-center" data-modal-backdrop>
+                                                <div data-modal-dialog class="w-full max-w-lg rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl">
+                                                    <div class="flex items-start justify-between gap-4 border-b border-border-subtle pb-3">
+                                                        <h3 id="edit-schedule-modal-{{ $schedule->id }}-title" class="text-lg font-semibold text-ink">
+                                                            Editar regime — {{ $schedule->label ?: 'Regime #' . $schedule->id }}
+                                                        </h3>
+                                                        <button type="button" data-modal-close class="rounded-lg p-1 text-sm font-semibold text-ink-muted hover:text-ink" aria-label="Fechar">✕</button>
+                                                    </div>
+
+                                                    <form method="POST" action="{{ route('schedules.update', $schedule) }}" class="mt-4 space-y-4">
+                                                        @csrf
+                                                        @method('PATCH')
+
+                                                        <div>
+                                                            <label for="edit-sched-label-{{ $schedule->id }}" class="form-label">Nome do regime</label>
+                                                            <input id="edit-sched-label-{{ $schedule->id }}" type="text" name="label" value="{{ $schedule->label }}" maxlength="100" class="input">
+                                                        </div>
+
+                                                        @if ($medications->isNotEmpty())
+                                                            <div>
+                                                                <span class="form-label">Medicamentos incluídos</span>
+                                                                @php $attachedIds = $schedule->medications->pluck('id')->all(); @endphp
+                                                                <div class="grid max-h-40 gap-2 overflow-y-auto sm:grid-cols-2">
+                                                                    @foreach ($medications as $medOption)
+                                                                        <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-border-subtle p-2.5 text-xs hover:bg-canvas">
+                                                                            <input
+                                                                                type="checkbox"
+                                                                                name="medication_ids[]"
+                                                                                value="{{ $medOption->id }}"
+                                                                                @checked(in_array($medOption->id, $attachedIds, true))
+                                                                                class="h-4 w-4 rounded border-border text-brand focus:ring-brand"
+                                                                            >
+                                                                            <span class="truncate font-medium text-ink">{{ $medOption->name }}</span>
+                                                                        </label>
+                                                                    @endforeach
+                                                                </div>
+                                                            </div>
+                                                        @endif
+
+                                                        <div>
+                                                            <span class="form-label">Dias da semana</span>
+                                                            @php $schedDays = array_map('intval', $schedule->week_days ?? []); @endphp
+                                                            <div class="flex flex-wrap gap-1.5">
+                                                                @foreach ($dayLabels as $dayIndex => $dayLabel)
+                                                                    <label class="cursor-pointer">
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            name="week_days[]"
+                                                                            value="{{ $dayIndex }}"
+                                                                            class="peer sr-only"
+                                                                            @checked(in_array($dayIndex, $schedDays, true))
+                                                                        >
+                                                                        <span class="inline-flex min-h-[34px] items-center rounded-full border border-border px-3 py-1 text-xs font-semibold text-ink-muted peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white">
+                                                                            {{ $dayLabel }}
+                                                                        </span>
+                                                                    </label>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="grid gap-3 sm:grid-cols-3">
+                                                            <div>
+                                                                <label for="edit-sched-times-{{ $schedule->id }}" class="form-label">Horários</label>
+                                                                <input id="edit-sched-times-{{ $schedule->id }}" type="text" name="times_to_take" value="{{ implode(', ', $schedule->times_to_take ?? []) }}" required class="input tabular-nums">
+                                                            </div>
+                                                            <div>
+                                                                <label for="edit-sched-start-{{ $schedule->id }}" class="form-label">Início</label>
+                                                                <input id="edit-sched-start-{{ $schedule->id }}" type="date" name="start_date" value="{{ $schedule->start_date?->toDateString() }}" class="input">
+                                                            </div>
+                                                            <div>
+                                                                <label for="edit-sched-end-{{ $schedule->id }}" class="form-label">Fim</label>
+                                                                <input id="edit-sched-end-{{ $schedule->id }}" type="date" name="end_date" value="{{ $schedule->end_date?->toDateString() }}" class="input">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="flex justify-end gap-3 pt-2">
+                                                            <button type="button" data-modal-close class="btn btn-ghost">Cancelar</button>
+                                                            <button type="submit" class="btn btn-primary">Guardar regime</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
 
                                         <x-modal-confirm
                                             :id="'delete-schedule-modal-' . $schedule->id"

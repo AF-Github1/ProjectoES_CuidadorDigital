@@ -17,9 +17,14 @@ class NucleusConfigController extends Controller
         private readonly NucleusConfigService $configService,
     ) {}
 
-    public function edit(Request $request): View
+    public function edit(Request $request): View|RedirectResponse
     {
-        $nucleus = $this->requireNucleus($request);
+        /** @var Nucleus|null $nucleus */
+        $nucleus = $request->attributes->get('current_nucleus');
+        if ($nucleus === null) {
+            return redirect()->route('home')->with('info', 'Associe-se a um núcleo para gerir notificações.');
+        }
+
         $nucleus->loadMissing('config');
 
         return view('settings.notifications', [

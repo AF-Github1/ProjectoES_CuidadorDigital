@@ -74,6 +74,30 @@
                     @endif
                 </div>
             </section>
+
+            <!-- Section: Entrar num núcleo com código -->
+            <section class="card overflow-hidden md:col-span-2">
+                <div class="border-b border-border-subtle bg-canvas px-5 py-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-ink-muted">Entrar noutro núcleo</h2>
+                </div>
+                <form method="POST" action="{{ route('invites.accept-code') }}" class="flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
+                    @csrf
+                    <div class="flex-1">
+                        <label for="settings-invite-code" class="form-label">Código de convite</label>
+                        <input
+                            id="settings-invite-code"
+                            type="text"
+                            name="code"
+                            value="{{ old('code') }}"
+                            required
+                            placeholder="CD-XXXX-XXXX"
+                            class="input font-mono uppercase {{ $errors->has('code') ? 'input-error' : '' }}"
+                        >
+                        @error('code') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+                    <button type="submit" class="btn btn-primary sm:shrink-0">Entrar no núcleo</button>
+                </form>
+            </section>
         </div>
 
         <form method="POST" action="{{ route('logout') }}" data-logout-form class="pt-2">

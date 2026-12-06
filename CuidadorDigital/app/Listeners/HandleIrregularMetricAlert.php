@@ -13,6 +13,8 @@ class HandleIrregularMetricAlert implements ShouldQueue
 {
     use InteractsWithQueue;
 
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(
         private readonly AlertPipelineService $alertPipeline,
     ) {}

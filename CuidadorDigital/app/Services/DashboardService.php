@@ -16,8 +16,8 @@ class DashboardService
     public static function forgetForNucleus(int $nucleusId): void
     {
         $versionKey = "dashboard:ver:{$nucleusId}";
-        $current = (int) Cache::get($versionKey, 1);
-        Cache::forever($versionKey, $current + 1);
+        Cache::add($versionKey, 1);
+        Cache::increment($versionKey);
         Cache::forget("dashboard:nucleus:{$nucleusId}");
     }
 
@@ -48,9 +48,14 @@ class DashboardService
             ->orderBy('scheduled_for')
             ->get();
 
-        $totalDoses = $doseLogs->count();
+        $now = now();
         $confirmedDoses = $doseLogs->where('status', DoseStatus::Confirmed)->count();
         $missedDoses = $doseLogs->where('status', DoseStatus::Missed)->count();
+        // Exclude future scheduled pending doses from adherence denominator so morning views aren't penalized.
+        $dueOrResolvedDoses = $doseLogs->filter(
+            fn (DoseLog $log): bool => $log->status !== DoseStatus::Pending || $log->scheduled_for->lte($now)
+        );
+        $totalDoses = $dueOrResolvedDoses->count();
         $adherencePct = $totalDoses > 0 ? (int) round(($confirmedDoses / $totalDoses) * 100) : 0;
 
         $adherenceChart = $this->buildAdherenceChart($doseLogs, $rangeStart, $rangeEnd);
@@ -135,6 +140,7 @@ class DashboardService
             $dayLogs = $grouped->get($dateKey, collect());
             $total = $dayLogs->count();
             $confirmed = $dayLogs->where('status', DoseStatus::Confirmed)->count();
+            $missed = $dayLogs->where('status', DoseStatus::Missed)->count();
 
             $labels[] = $dayShortNames[$cursor->dayOfWeek].' '.$cursor->format('d/m');
             $values[] = $confirmed;
@@ -146,12 +152,17 @@ class DashboardService
                 $colors[] = '#0F766E';
             } elseif ($confirmed > 0) {
                 $colors[] = '#B45309';
-            } else {
+            } elseif ($missed > 0) {
                 $colors[] = '#B91C1C';
+            } else {
+                // Pending doses (not yet missed) use a neutral slate color instead of red.
+                $colors[] = '#94A3B8';
             }
 
             $cursor = $cursor->addDay();
         }
+
+        $showBarLabels = count($labels) <= 14;
 
         return [
             'type' => 'bar',
@@ -168,16 +179,20 @@ class DashboardService
                 ],
             ],
             'options' => [
+                'layout' => [
+                    'padding' => ['top' => $showBarLabels ? 22 : 8],
+                ],
                 'plugins' => [
                     'legend' => ['display' => false],
                     'barValueLabels' => [
-                        'labels' => $fractionLabels,
+                        'labels' => $showBarLabels ? $fractionLabels : [],
                         'color' => '#0F172A',
                     ],
                 ],
                 'scales' => [
                     'y' => [
                         'beginAtZero' => true,
+                        'grace' => '15%',
                         'ticks' => ['precision' => 0],
                     ],
                 ],
@@ -193,11 +208,33 @@ class DashboardService
     {
         $labels = $records->map(fn (MetricRecord $r) => $r->recorded_at->format('d/m H:i'))->values()->all();
         $values = $records->map(fn (MetricRecord $r) => (float) $r->value)->values()->all();
-        $minFormatted = rtrim(rtrim(number_format($config->min_limit, 2, '.', ''), '0'), '.');
+        $minLimit = (float) $config->min_limit;
+        $maxLimit = (float) $config->max_limit;
+        $minFormatted = rtrim(rtrim(number_format($minLimit, 2, '.', ''), '0'), '.');
+        $maxFormatted = rtrim(rtrim(number_format($maxLimit, 2, '.', ''), '0'), '.');
+
+        $allPoints = array_merge($values, [$minLimit, $maxLimit]);
+        $dataMin = min($allPoints);
+        $dataMax = max($allPoints);
+        $padding = max(1.0, round(($dataMax - $dataMin) * 0.12, 2));
+
+        $thresholdLines = [
+            [
+                'value' => $minLimit,
+                'label' => "Mín. {$minFormatted}{$config->unit}",
+                'color' => '#B91C1C',
+            ],
+            [
+                'value' => $maxLimit,
+                'label' => "Máx. {$maxFormatted}{$config->unit}",
+                'color' => '#B45309',
+            ],
+        ];
 
         return [
             'title' => $config->metric_type,
             'unit' => $config->unit,
+            'has_records' => $records->isNotEmpty(),
             'config' => [
                 'type' => 'line',
                 'data' => [
@@ -219,9 +256,16 @@ class DashboardService
                     'plugins' => [
                         'legend' => ['display' => false],
                         'thresholdLine' => [
-                            'value' => (float) $config->min_limit,
+                            'value' => $minLimit,
                             'label' => "Limite {$minFormatted}{$config->unit}",
                             'color' => '#B91C1C',
+                        ],
+                        'thresholdLines' => $thresholdLines,
+                    ],
+                    'scales' => [
+                        'y' => [
+                            'suggestedMin' => $dataMin - $padding,
+                            'suggestedMax' => $dataMax + $padding,
                         ],
                     ],
                 ],

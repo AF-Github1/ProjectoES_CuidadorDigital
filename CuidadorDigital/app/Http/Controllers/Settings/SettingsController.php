@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\Nucleus;
 use App\Services\NucleusConfigService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -26,12 +27,12 @@ class SettingsController extends Controller
         ]);
     }
 
-    public function exportJson(Request $request): Response
+    public function exportJson(Request $request): Response|RedirectResponse
     {
         /** @var Nucleus|null $nucleus */
         $nucleus = $request->attributes->get('current_nucleus');
         if ($nucleus === null) {
-            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
+            return redirect()->route('home')->with('info', 'Associe-se a um núcleo para exportar definições.');
         }
 
         $payload = $this->configService->exportSettingsJson($nucleus, $request->user());

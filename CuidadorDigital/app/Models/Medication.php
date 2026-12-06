@@ -65,7 +65,7 @@ class Medication extends Model
 
     public function computeStatus(): MedicationStatus
     {
-        if ($this->expiry_date !== null && $this->expiry_date->isPast()) {
+        if ($this->expiry_date !== null && $this->expiry_date->lt(now()->startOfDay())) {
             return MedicationStatus::Expired;
         }
 

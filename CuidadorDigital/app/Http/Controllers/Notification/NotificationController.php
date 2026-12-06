@@ -21,13 +21,20 @@ class NotificationController extends Controller
         /** @var Nucleus|null $nucleus */
         $nucleus = $request->attributes->get('current_nucleus');
         $statusFilter = $request->query('status');
+        $typeFilter = $request->query('type');
         $onlyAlerts = $request->boolean('alerts');
+
+        $validTypes = array_map(static fn (NotificationType $t): string => $t->value, NotificationType::cases());
 
         $notifications = $nucleus
             ? $nucleus->notifications()
                 ->when(
                     is_string($statusFilter) && in_array($statusFilter, ['unread', 'pending', 'resolved'], true),
                     fn ($q) => $q->forStatus($statusFilter)
+                )
+                ->when(
+                    is_string($typeFilter) && in_array($typeFilter, $validTypes, true),
+                    fn ($q) => $q->where('event_type', $typeFilter)
                 )
                 ->when($onlyAlerts, fn ($q) => $q->alerts())
                 ->orderByDesc('occurred_at')
@@ -39,6 +46,7 @@ class NotificationController extends Controller
             'nucleus' => $nucleus,
             'notifications' => $notifications,
             'statusFilter' => is_string($statusFilter) ? $statusFilter : '',
+            'typeFilter' => is_string($typeFilter) ? $typeFilter : '',
             'onlyAlerts' => $onlyAlerts,
         ]);
     }
@@ -52,6 +60,7 @@ class NotificationController extends Controller
             NotificationType::DoseDue,
             NotificationType::DoseReminder,
             NotificationType::DoseMissed,
+            NotificationType::DoseConfirmed,
         ], true);
 
         if ($isDoseNotification && $user->can('interactOwnDoseNotification', $nucleus)) {

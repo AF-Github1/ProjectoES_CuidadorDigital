@@ -182,6 +182,9 @@ components:
       properties:
         id: { type: integer }
         nucleus_id: { type: integer }
+        schedule_id: { type: integer, nullable: true }
+        dose_log_id: { type: integer, nullable: true }
+        metric_config_id: { type: integer, nullable: true }
         event_type: { type: string }
         severity: { type: string, enum: [info, warning, critical] }
         occurred_at: { type: string, format: date-time }
@@ -287,6 +290,18 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [notification_interval_minutes, notification_retries, device_timeout_minutes]
+              properties:
+                nucleus_name: { type: string, maxLength: 100 }
+                notification_interval_minutes: { type: integer, minimum: 1, maximum: 180 }
+                notification_retries: { type: integer, minimum: 1, maximum: 20 }
+                device_timeout_minutes: { type: integer, minimum: 5, maximum: 1440 }
       responses:
         '200': { description: Updated config }
         '403': { description: Forbidden }
@@ -320,19 +335,45 @@ paths:
         - name: format
           in: query
           schema: { type: string, enum: [json, csv] }
+        - name: range
+          in: query
+          schema: { type: integer, enum: [7, 14, 30] }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
       responses:
         '200': { description: Exported report }
   /v1/nuclei/{nucleus}/invites:
     post:
-      summary: Create single-use invite link & code (Full Admin+)
+      summary: Create single-use invite link & code (Full Admin+; Full permission requires Super Admin)
       security: [{ bearerAuth: [] }]
       parameters:
         - name: nucleus
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [permission]
+              properties:
+                permission: { type: string, enum: [basic, edit, full] }
+                expires_in_hours: { type: integer, minimum: 1, maximum: 168 }
       responses:
-        '201': { description: Invite created }
+        '201':
+          description: Invite created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/InviteLink' }
         '403': { description: Forbidden }
   /v1/nuclei/invites/{token}/accept:
     post:
@@ -370,9 +411,41 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [permission]
+              properties:
+                permission: { type: string, enum: [basic, edit, full] }
       responses:
-        '200': { description: Permission updated }
+        '200':
+          description: Permission updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/NucleusMember' }
         '403': { description: Forbidden }
+    delete:
+      summary: Remove member from nucleus (Full Admin+; cannot remove patient or super admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: user
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Member removed }
+        '403': { description: Forbidden }
+        '404': { description: Not found }
   /v1/nuclei/{nucleus}/super-admin/transfer:
     post:
       summary: Transfer Super Admin leadership
@@ -382,12 +455,21 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id]
+              properties:
+                user_id: { type: integer }
       responses:
         '200': { description: Transferred }
         '403': { description: Forbidden }
   /v1/nuclei/{nucleus}/channels:
     get:
-      summary: List external alert channels
+      summary: List external alert channels (Editor+)
       security: [{ bearerAuth: [] }]
       parameters:
         - name: nucleus
@@ -395,7 +477,17 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200': { description: Channel list }
+        '200':
+          description: Channel list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Channel' }
+        '403': { description: Forbidden }
     post:
       summary: Create external alert channel (Editor+)
       security: [{ bearerAuth: [] }]
@@ -404,9 +496,28 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel_type, address]
+              properties:
+                channel_type: { type: string, enum: [email, webhook, whatsapp] }
+                label: { type: string, maxLength: 80, nullable: true }
+                address: { type: string, maxLength: 255 }
       responses:
-        '201': { description: Channel created }
+        '201':
+          description: Channel created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Channel' }
         '403': { description: Forbidden }
+        '422': { description: Validation error }
   /v1/nuclei/{nucleus}/channels/{channel}:
     delete:
       summary: Delete external alert channel (Editor+)
@@ -433,7 +544,16 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200': { description: Metric configs }
+        '200':
+          description: Metric configs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/MetricConfig' }
     post:
       summary: Create biometric metric config (Editor+)
       security: [{ bearerAuth: [] }]
@@ -442,8 +562,116 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [metric_type, unit, min_limit, max_limit]
+              properties:
+                metric_type: { type: string, maxLength: 60 }
+                unit: { type: string, maxLength: 45 }
+                min_limit: { type: number }
+                max_limit: { type: number }
+                webhook_source: { type: string, format: uri, nullable: true }
       responses:
-        '201': { description: Created }
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MetricConfig' }
+  /v1/nuclei/{nucleus}/metrics/{metricConfig}:
+    patch:
+      summary: Update biometric metric config (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: metricConfig
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                metric_type: { type: string, maxLength: 60 }
+                unit: { type: string, maxLength: 45 }
+                min_limit: { type: number }
+                max_limit: { type: number }
+                webhook_source: { type: string, format: uri, nullable: true }
+                is_active: { type: boolean }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MetricConfig' }
+        '403': { description: Forbidden }
+        '404': { description: Not found }
+    delete:
+      summary: Delete biometric metric config (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: metricConfig
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '403': { description: Forbidden }
+        '404': { description: Not found }
+  /v1/nuclei/{nucleus}/metrics/records:
+    get:
+      summary: List biometric readings for a nucleus
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: metric_config_id
+          in: query
+          schema: { type: integer }
+        - name: irregular
+          in: query
+          schema: { type: boolean }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        '200':
+          description: Metric readings list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/MetricRecord' }
   /v1/patients/{patient}/locations:
     get:
       summary: Retrieve patient location history
@@ -492,8 +720,24 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [unread, pending, resolved] }
       responses:
-        '200': { description: Updated }
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Notification' }
         '403': { description: Forbidden }
         '404': { description: Not found }
   /v1/nuclei/{nucleus}/meds:
@@ -506,7 +750,16 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200': { description: Medications list }
+        '200':
+          description: Medications list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Medication' }
     post:
       summary: Create medication (Editor+)
       security: [{ bearerAuth: [] }]
@@ -515,8 +768,33 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, dosage_quantity, unit_type, total_quantity, min_quantity]
+              properties:
+                name: { type: string, maxLength: 100 }
+                dosage_quantity: { type: number }
+                unit_type: { type: string, maxLength: 45 }
+                total_quantity: { type: number }
+                min_quantity: { type: number }
+                expiry_date: { type: string, format: date, nullable: true }
+                opened_at: { type: string, format: date, nullable: true }
+                description: { type: string, maxLength: 255, nullable: true }
+                times_to_take: { type: array, items: { type: string } }
+                week_days: { type: array, items: { type: integer } }
       responses:
-        '201': { description: Created }
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Medication' }
         '403': { description: Forbidden }
   /v1/nuclei/{nucleus}/meds/{medication}:
     patch:
@@ -531,8 +809,30 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 100 }
+                dosage_quantity: { type: number }
+                unit_type: { type: string, maxLength: 45 }
+                total_quantity: { type: number }
+                min_quantity: { type: number }
+                expiry_date: { type: string, format: date, nullable: true }
+                opened_at: { type: string, format: date, nullable: true }
+                description: { type: string, maxLength: 255, nullable: true }
       responses:
-        '200': { description: Updated }
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Medication' }
         '404': { description: Not found }
     delete:
       summary: Delete medication (Editor+)
@@ -558,8 +858,20 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+        - name: active
+          in: query
+          schema: { type: boolean }
       responses:
-        '200': { description: Schedules list }
+        '200':
+          description: Schedules list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Schedule' }
     post:
       summary: Create schedule (Editor+)
       security: [{ bearerAuth: [] }]
@@ -568,10 +880,67 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [medication_ids, times_to_take, week_days, start_date]
+              properties:
+                label: { type: string, maxLength: 100, nullable: true }
+                medication_ids: { type: array, items: { type: integer } }
+                times_to_take: { type: array, items: { type: string } }
+                week_days: { type: array, items: { type: integer } }
+                start_date: { type: string, format: date }
+                end_date: { type: string, format: date, nullable: true }
       responses:
-        '201': { description: Created }
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Schedule' }
         '422': { description: Validation error }
   /v1/nuclei/{nucleus}/schedules/{schedule}:
+    patch:
+      summary: Update schedule (Editor+)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: nucleus
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: schedule
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                label: { type: string, maxLength: 100, nullable: true }
+                medication_ids: { type: array, items: { type: integer } }
+                times_to_take: { type: array, items: { type: string } }
+                week_days: { type: array, items: { type: integer } }
+                start_date: { type: string, format: date }
+                end_date: { type: string, format: date, nullable: true }
+                is_active: { type: boolean }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Schedule' }
+        '404': { description: Not found }
     delete:
       summary: Delete schedule (Editor+)
       security: [{ bearerAuth: [] }]
@@ -600,8 +969,25 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                medication_id: { type: integer }
+                dose_log_id: { type: integer }
+                consumed_dose: { type: number }
       responses:
-        '200': { description: Dose confirmed }
+        '200':
+          description: Dose confirmed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/DoseLog' }
         '403': { description: Forbidden }
   /v1/nuclei/{nucleus}/today-snapshot:
     get:
@@ -626,6 +1012,9 @@ paths:
         - name: since
           in: query
           schema: { type: string, format: date-time }
+        - name: light
+          in: query
+          schema: { type: boolean }
       responses:
         '200': { description: Live state payload }
   /process/auth/register:

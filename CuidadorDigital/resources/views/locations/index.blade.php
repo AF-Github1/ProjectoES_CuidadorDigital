@@ -13,6 +13,18 @@
             </a>
         </div>
 
+        @if (! $nucleus)
+            <x-empty-state
+                title="Sem núcleo ativo"
+                description="Associe-se a um núcleo de cuidados para consultar o histórico de localizações."
+            >
+                <x-slot:action>
+                    <a href="{{ route('home') }}" class="btn btn-primary">
+                        Inserir código de convite
+                    </a>
+                </x-slot:action>
+            </x-empty-state>
+        @else
         <form method="GET" action="{{ route('locations.index') }}" class="card grid gap-4 p-5 sm:grid-cols-3 sm:items-end">
             <div>
                 <label for="loc-from" class="form-label">Desde</label>
@@ -75,6 +87,7 @@
                     </table>
                 </div>
             </div>
+        @endif
         @endif
     </div>
 </x-layouts.app>

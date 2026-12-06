@@ -29,21 +29,26 @@ class DeviceTelemetryController extends Controller
 
         $config = null;
         if (! empty($validated['metric_config_id'])) {
-            $config = $nucleus->metricConfigs()->find($validated['metric_config_id']);
+            $config = $nucleus->metricConfigs()
+                ->where('is_active', true)
+                ->find($validated['metric_config_id']);
         } elseif (! empty($validated['metric_type'])) {
             $needle = mb_strtolower(trim((string) $validated['metric_type']));
             $config = $nucleus->metricConfigs()
+                ->where('is_active', true)
                 ->get()
                 ->first(fn ($item) => mb_strtolower($item->metric_type) === $needle);
         }
 
         if ($config === null) {
             return response()->json([
-                'message' => 'Configuração de métrica não encontrada neste núcleo.',
+                'message' => 'Configuração de métrica ativa não encontrada neste núcleo.',
             ], 404);
         }
 
-        $recordedAt = ! empty($validated['recorded_at']) ? Carbon::parse($validated['recorded_at']) : null;
+        $recordedAt = ! empty($validated['recorded_at'])
+            ? Carbon::parse($validated['recorded_at'])->setTimezone(config('app.timezone'))
+            : null;
 
         $record = $this->biometricService->recordReading(
             $nucleus,
@@ -63,7 +68,9 @@ class DeviceTelemetryController extends Controller
         $nucleus = $request->attributes->get('device_nucleus');
         $validated = $request->validated();
 
-        $recordedAt = ! empty($validated['recorded_at']) ? Carbon::parse($validated['recorded_at']) : null;
+        $recordedAt = ! empty($validated['recorded_at'])
+            ? Carbon::parse($validated['recorded_at'])->setTimezone(config('app.timezone'))
+            : null;
 
         $record = $this->locationService->recordLocation(
             $nucleus,

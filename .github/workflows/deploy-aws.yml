@@ -1,7 +1,9 @@
 name: Deploy to AWS Elastic Beanstalk
 
 on:
-  push:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -12,7 +14,9 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || vars.AWS_EB_S3_BUCKET != ''
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && vars.AWS_EB_S3_BUCKET != '')
     steps:
       - uses: actions/checkout@v4
 
@@ -40,13 +44,15 @@ jobs:
       - name: Package Elastic Beanstalk artifact
         working-directory: CuidadorDigital
         run: |
-          sed -i 's/\r$//' .platform/hooks/postdeploy/*.sh
-          chmod +x .platform/hooks/postdeploy/*.sh
+          rm -f public/hot
+          sed -i 's/\r$//' .platform/hooks/postdeploy/*.sh .platform/confighooks/postdeploy/*.sh
+          chmod +x .platform/hooks/postdeploy/*.sh .platform/confighooks/postdeploy/*.sh
           zip -r "../cuidador-digital-${GITHUB_SHA}.zip" . \
             -x "tests/*" \
             -x "node_modules/*" \
             -x ".git/*" \
             -x ".env" \
+            -x "public/hot" \
             -x "storage/logs/*"
 
       - name: Configure AWS credentials (OIDC or Access Keys)
@@ -60,20 +66,22 @@ jobs:
       - name: Upload bundle and deploy to Elastic Beanstalk
         env:
           EB_BUCKET: ${{ vars.AWS_EB_S3_BUCKET }}
+          EB_APP_NAME: ${{ vars.AWS_EB_APP_NAME || 'cuidador-digital' }}
+          EB_ENV_NAME: ${{ vars.AWS_EB_ENV_NAME || 'Cuidador-digital-v2-env' }}
           VERSION_LABEL: cuidador-digital-${{ github.sha }}
         run: |
           aws s3 cp "cuidador-digital-${GITHUB_SHA}.zip" "s3://${EB_BUCKET}/${VERSION_LABEL}.zip"
           aws elasticbeanstalk create-application-version \
-            --application-name cuidador-digital \
+            --application-name "${EB_APP_NAME}" \
             --version-label "${VERSION_LABEL}" \
             --source-bundle "S3Bucket=${EB_BUCKET},S3Key=${VERSION_LABEL}.zip"
           aws elasticbeanstalk update-environment \
-            --application-name cuidador-digital \
-            --environment-name Cuidador-digital-env \
+            --application-name "${EB_APP_NAME}" \
+            --environment-name "${EB_ENV_NAME}" \
             --version-label "${VERSION_LABEL}"
           aws elasticbeanstalk wait environment-updated \
-            --application-name cuidador-digital \
-            --environment-name Cuidador-digital-env
+            --application-name "${EB_APP_NAME}" \
+            --environment-name "${EB_ENV_NAME}"
 
       - name: Smoke test production health endpoint
         run: |

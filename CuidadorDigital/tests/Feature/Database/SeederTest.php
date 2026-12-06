@@ -67,5 +67,16 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->assertSame(4, User::count());
         $this->assertSame(1, Nucleus::count());
+
+        // Verify mixed-case login succeeds on SQLite for all seeded caregivers
+        foreach ([
+            'caregiverBasic@cuidadordigital.store',
+            'caregiverFull@cuidadordigital.store',
+            'caregiverEdit@cuidadordigital.store',
+        ] as $email) {
+            $this->post('/login', ['email' => $email, 'password' => 'password'])
+                ->assertRedirect(route('home'));
+            $this->post('/logout');
+        }
     }
 }

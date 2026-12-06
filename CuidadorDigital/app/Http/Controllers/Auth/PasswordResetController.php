@@ -32,20 +32,26 @@ class PasswordResetController extends Controller
 
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => __('auth.throttle', ['seconds' => $seconds])]);
+                ->withErrors(['email' => "Demasiadas tentativas de recuperação. Tente novamente dentro de {$seconds} segundos."]);
         }
 
         RateLimiter::hit($throttleKey, 60);
 
-        $status = Password::sendResetLink(['email' => $email]);
+        $matchedUser = User::query()
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower((string) $email)])
+            ->first();
+
+        $status = $matchedUser !== null
+            ? Password::sendResetLink(['email' => $matchedUser->email])
+            : Password::INVALID_USER;
 
         Log::info('auth.password_reset_requested', [
             'email' => $email,
             'status' => $status,
         ]);
 
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
+        if ($status === Password::RESET_LINK_SENT || $status === Password::INVALID_USER) {
+            return back()->with('status', __(Password::RESET_LINK_SENT));
         }
 
         return back()

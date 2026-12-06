@@ -14,10 +14,19 @@ class UpdateProfileRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $updates = [];
+
         if (is_string($this->input('email'))) {
-            $this->merge([
-                'email' => mb_strtolower(trim($this->input('email'))),
-            ]);
+            $updates['email'] = mb_strtolower(trim($this->input('email')));
+        }
+
+        if (is_string($this->input('phone'))) {
+            $trimmedPhone = trim($this->input('phone'));
+            $updates['phone'] = $trimmedPhone !== '' ? $trimmedPhone : null;
+        }
+
+        if ($updates !== []) {
+            $this->merge($updates);
         }
     }
 

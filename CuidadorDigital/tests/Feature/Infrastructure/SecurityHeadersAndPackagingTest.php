@@ -22,6 +22,7 @@ class SecurityHeadersAndPackagingTest extends TestCase
         $scripts = [
             base_path('.platform/hooks/postdeploy/01_laravel.sh'),
             base_path('.platform/hooks/postdeploy/02_worker_and_cron.sh'),
+            base_path('.platform/confighooks/postdeploy/01_config_cache.sh'),
         ];
 
         foreach ($scripts as $scriptPath) {
@@ -31,6 +32,7 @@ class SecurityHeadersAndPackagingTest extends TestCase
             $this->assertStringNotContainsString("\r", $contents, "CRLF detected in {$scriptPath}");
         }
 
+        $this->assertFileDoesNotExist(base_path('public/hot'));
         $this->assertFileExists(base_path('.platform/nginx/conf.d/elasticbeanstalk/laravel.conf'));
         $this->assertFileExists(base_path('.ebextensions/00_fix_hooks.config'));
     }

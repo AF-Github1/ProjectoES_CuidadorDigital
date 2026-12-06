@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -44,7 +46,11 @@ class LoginController extends Controller
                 ]);
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower((string) $credentials['email'])])
+            ->first();
+
+        if ($user === null || ! Hash::check((string) $credentials['password'], $user->password)) {
             RateLimiter::hit($throttleKey, 60);
 
             Log::warning('auth.login_failed', [
@@ -58,6 +64,8 @@ class LoginController extends Controller
                     'email' => 'Email ou palavra-passe incorretos.',
                 ]);
         }
+
+        Auth::login($user, $request->boolean('remember'));
 
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();

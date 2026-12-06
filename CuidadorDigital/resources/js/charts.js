@@ -21,36 +21,46 @@ function hexToRgba(color, alpha) {
 const thresholdLinePlugin = {
     id: 'thresholdLine',
     afterDatasetsDraw(chart, _args, pluginOptions) {
-        if (!pluginOptions || typeof pluginOptions.value !== 'number') return;
+        const list = Array.isArray(chart.options?.plugins?.thresholdLines)
+            ? chart.options.plugins.thresholdLines
+            : (pluginOptions && typeof pluginOptions.value === 'number' ? [pluginOptions] : []);
+
+        if (list.length === 0) return;
 
         const { ctx, chartArea, scales } = chart;
         const yScale = scales?.y;
         if (!yScale || !chartArea) return;
 
-        const y = yScale.getPixelForValue(pluginOptions.value);
-        if (y < chartArea.top || y > chartArea.bottom) return;
+        list.forEach((line) => {
+            if (!line || typeof line.value !== 'number') return;
 
-        const color = pluginOptions.color || '#B91C1C';
+            const y = yScale.getPixelForValue(line.value);
+            if (y < chartArea.top - 2 || y > chartArea.bottom + 2) return;
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.moveTo(chartArea.left, y);
-        ctx.lineTo(chartArea.right, y);
-        ctx.stroke();
+            const clampedY = Math.min(Math.max(y, chartArea.top), chartArea.bottom);
+            const color = line.color || '#B91C1C';
 
-        if (pluginOptions.label) {
-            ctx.setLineDash([]);
-            ctx.fillStyle = color;
-            ctx.font = '600 11px Inter, sans-serif';
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'top';
-            ctx.fillText(pluginOptions.label, chartArea.right - 4, y + 4);
-        }
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(chartArea.left, clampedY);
+            ctx.lineTo(chartArea.right, clampedY);
+            ctx.stroke();
 
-        ctx.restore();
+            if (line.label) {
+                ctx.setLineDash([]);
+                ctx.fillStyle = color;
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                const nearBottom = clampedY + 18 > chartArea.bottom;
+                ctx.textBaseline = nearBottom ? 'bottom' : 'top';
+                ctx.fillText(line.label, chartArea.right - 4, nearBottom ? clampedY - 4 : clampedY + 4);
+            }
+
+            ctx.restore();
+        });
     },
 };
 
@@ -133,14 +143,14 @@ export function initCharts() {
             ...(options.plugins.legend ?? {}),
         };
 
-        if (options.scales) {
-            Object.keys(options.scales).forEach((axisKey) => {
-                const axis = options.scales[axisKey] ?? {};
-                axis.ticks = { color: mutedColor, ...(axis.ticks ?? {}) };
-                axis.grid = { color: gridColor, ...(axis.grid ?? {}) };
-                options.scales[axisKey] = axis;
-            });
-        }
+        options.scales = options.scales ?? {};
+        const axisKeys = new Set(['x', 'y', ...Object.keys(options.scales)]);
+        axisKeys.forEach((axisKey) => {
+            const axis = options.scales[axisKey] ?? {};
+            axis.ticks = { color: mutedColor, ...(axis.ticks ?? {}) };
+            axis.grid = { color: gridColor, ...(axis.grid ?? {}) };
+            options.scales[axisKey] = axis;
+        });
 
         config.options = options;
 

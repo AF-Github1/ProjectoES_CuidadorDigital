@@ -8,6 +8,7 @@ use App\Events\DoseMissedEvent;
 use App\Events\DoseReminderEvent;
 use App\Models\DoseLog;
 use App\Models\Nucleus;
+use App\Services\DashboardService;
 use App\Services\ScheduleService;
 use Carbon\CarbonInterface;
 use Illuminate\Console\Command;
@@ -29,13 +30,19 @@ class DispatchDueDosesCommand extends Command
                     $interval = max(1, (int) ($nucleus->config?->notification_interval_minutes ?? 10));
                     $retries = max(1, (int) ($nucleus->config?->notification_retries ?? 3));
 
-                    $todayDoses = $scheduleService->materializeForDate($nucleus, $now);
+                    $scheduleService->materializeForDate($nucleus, $now);
 
-                    foreach ($todayDoses as $doseLog) {
-                        if ($doseLog->status !== DoseStatus::Pending || $doseLog->scheduled_for->gt($now)) {
-                            continue;
-                        }
+                    // Fetch pending doses due now, including late-night doses from the previous day crossing midnight.
+                    $dueDoses = DoseLog::query()
+                        ->with(['medication', 'schedule'])
+                        ->where('nucleus_id', $nucleus->id)
+                        ->where('status', DoseStatus::Pending)
+                        ->whereBetween('scheduled_for', [$now->copy()->subDay(), $now])
+                        ->orderBy('scheduled_for')
+                        ->orderBy('id')
+                        ->get();
 
+                    foreach ($dueDoses as $doseLog) {
                         $this->processDueDose($doseLog, $now, $interval, $retries);
                     }
                 }
@@ -47,12 +54,19 @@ class DispatchDueDosesCommand extends Command
     private function processDueDose(DoseLog $doseLog, CarbonInterface $now, int $interval, int $retries): void
     {
         if ($doseLog->reminder_count === 0) {
-            $doseLog->forceFill([
-                'reminder_count' => 1,
-                'last_reminded_at' => $now,
-            ])->save();
+            $updated = DoseLog::query()
+                ->whereKey($doseLog->id)
+                ->where('status', DoseStatus::Pending)
+                ->where('reminder_count', 0)
+                ->update([
+                    'reminder_count' => 1,
+                    'last_reminded_at' => $now,
+                ]);
 
-            DoseDueEvent::dispatch($doseLog);
+            if ($updated === 1) {
+                $doseLog->refresh();
+                DoseDueEvent::dispatch($doseLog);
+            }
 
             return;
         }
@@ -63,21 +77,35 @@ class DispatchDueDosesCommand extends Command
 
         if ($doseLog->reminder_count < $retries) {
             $attempt = $doseLog->reminder_count + 1;
-            $doseLog->forceFill([
-                'reminder_count' => $attempt,
-                'last_reminded_at' => $now,
-            ])->save();
+            $updated = DoseLog::query()
+                ->whereKey($doseLog->id)
+                ->where('status', DoseStatus::Pending)
+                ->where('reminder_count', $doseLog->reminder_count)
+                ->update([
+                    'reminder_count' => $attempt,
+                    'last_reminded_at' => $now,
+                ]);
 
-            DoseReminderEvent::dispatch($doseLog, $attempt);
+            if ($updated === 1) {
+                $doseLog->refresh();
+                DoseReminderEvent::dispatch($doseLog, $attempt);
+            }
 
             return;
         }
 
-        $doseLog->forceFill([
-            'status' => DoseStatus::Missed,
-            'last_reminded_at' => $now,
-        ])->save();
+        $updated = DoseLog::query()
+            ->whereKey($doseLog->id)
+            ->where('status', DoseStatus::Pending)
+            ->update([
+                'status' => DoseStatus::Missed->value,
+                'last_reminded_at' => $now,
+            ]);
 
-        DoseMissedEvent::dispatch($doseLog);
+        if ($updated === 1) {
+            $doseLog->refresh();
+            DashboardService::forgetForNucleus($doseLog->nucleus_id);
+            DoseMissedEvent::dispatch($doseLog);
+        }
     }
 }

@@ -7,6 +7,7 @@ use App\Events\LowStockDetectedEvent;
 use App\Events\OutOfStockDetectedEvent;
 use App\Models\Medication;
 use App\Models\Nucleus;
+use App\Models\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -135,7 +136,18 @@ class MedicationService
     {
         $nucleusId = $medication->nucleus_id;
         $medicationId = $medication->id;
-        $medication->delete();
+
+        DB::transaction(function () use ($medication): void {
+            $scheduleIds = $medication->schedules()->pluck('schedules.id')->all();
+            $medication->delete();
+
+            if ($scheduleIds !== []) {
+                Schedule::query()
+                    ->whereIn('id', $scheduleIds)
+                    ->whereDoesntHave('medications')
+                    ->delete();
+            }
+        });
 
         $this->invalidateCache($nucleusId);
 

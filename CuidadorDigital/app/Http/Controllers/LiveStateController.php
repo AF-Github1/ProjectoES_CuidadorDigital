@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\NotificationStatus;
 use App\Models\Nucleus;
 use App\Services\NucleusHomeService;
+use App\Support\DateRangeResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 class LiveStateController extends Controller
@@ -20,10 +20,7 @@ class LiveStateController extends Controller
     {
         Gate::authorize('view', $nucleus);
 
-        $sinceRaw = $request->query('since');
-        $since = is_string($sinceRaw) && $sinceRaw !== ''
-            ? Carbon::parse($sinceRaw)
-            : null;
+        $since = DateRangeResolver::parseDate($request->query('since'));
 
         $newNotifications = $nucleus->notifications()
             ->when($since !== null, fn ($query) => $query->where('occurred_at', '>', $since))
@@ -44,34 +41,39 @@ class LiveStateController extends Controller
             ->where('status', NotificationStatus::Unread->value)
             ->count();
 
-        $vm = $this->homeService->buildViewModel($nucleus, $request->user());
-        $heroDose = $vm['heroDose'];
-
-        return response()->json([
+        $payload = [
             'server_time' => now()->toIso8601String(),
             'unread_count' => $unreadCount,
             'new_notifications' => $newNotifications,
-            'hero' => [
+        ];
+
+        if (! $request->boolean('light')) {
+            $vm = $this->homeService->buildViewModel($nucleus, $request->user());
+            $heroDose = $vm['heroDose'];
+
+            $payload['hero'] = [
                 'state' => $vm['heroState'],
                 'time' => $heroDose?->scheduled_for?->format('H:i'),
                 'medication_name' => $heroDose?->medication?->name,
                 'dose_text' => $vm['heroDoseText'],
                 'elapsed_label' => $vm['overdueMinutes'] > 0 ? "Há {$vm['overdueMinutes']} min" : null,
                 'dose_log_id' => $heroDose?->id,
-            ],
-            'doses_today' => $vm['doseRows']->map(fn (array $row): array => [
+            ];
+            $payload['doses_today'] = $vm['doseRows']->map(fn (array $row): array => [
                 'id' => $row['model']->id,
                 'time' => $row['time'],
                 'medication_name' => $row['medication_name'],
                 'status' => $row['model']->status->value,
                 'status_label' => $row['badge_label'],
-            ])->values(),
-            'patient_status' => [
+            ])->values();
+            $payload['patient_status'] = [
                 'primary_metric' => $vm['patientStatus']['metric'],
                 'location' => $vm['patientStatus']['location'],
                 'device_status' => $nucleus->device_status->value,
                 'device_label' => $vm['patientStatus']['device_label'],
-            ],
-        ]);
+            ];
+        }
+
+        return response()->json($payload);
     }
 }

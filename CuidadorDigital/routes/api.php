@@ -50,6 +50,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::patch('/members/{user}', [NucleusMemberController::class, 'update'])
                 ->whereNumber('user')
                 ->name('nuclei.members.update');
+            Route::delete('/members/{user}', [NucleusMemberController::class, 'destroy'])
+                ->whereNumber('user')
+                ->name('nuclei.members.destroy');
             Route::post('/super-admin/transfer', [NucleusMemberController::class, 'transferSuperAdmin'])
                 ->name('nuclei.super-admin.transfer');
 
@@ -61,6 +64,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
             Route::get('/metrics', [MetricConfigController::class, 'index'])->name('nuclei.metrics.index');
             Route::post('/metrics', [MetricConfigController::class, 'store'])->name('nuclei.metrics.store');
+            Route::patch('/metrics/{metricConfig}', [MetricConfigController::class, 'update'])
+                ->whereNumber('metricConfig')
+                ->name('nuclei.metrics.update');
+            Route::delete('/metrics/{metricConfig}', [MetricConfigController::class, 'destroy'])
+                ->whereNumber('metricConfig')
+                ->name('nuclei.metrics.destroy');
+            Route::get('/metrics/records', [MetricConfigController::class, 'records'])->name('nuclei.metrics.records');
 
             Route::get('/notifications', [NotificationController::class, 'index'])->name('nuclei.notifications.index');
             Route::patch('/notifications/{notification}', [NotificationController::class, 'update'])
@@ -78,6 +88,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
             Route::get('/schedules', [ScheduleController::class, 'index'])->name('nuclei.schedules.index');
             Route::post('/schedules', [ScheduleController::class, 'store'])->name('nuclei.schedules.store');
+            Route::patch('/schedules/{schedule}', [ScheduleController::class, 'update'])
+                ->whereNumber('schedule')
+                ->name('nuclei.schedules.update');
             Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])
                 ->whereNumber('schedule')
                 ->name('nuclei.schedules.destroy');

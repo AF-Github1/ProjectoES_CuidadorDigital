@@ -41,14 +41,19 @@ class ApiNucleiMembersInvitesTest extends TestCase
             ->assertOk()
             ->assertJsonPath('membership.permission', 'edit');
 
-        // Full admin cannot edit another Full admin or delete nucleus
+        // Full admin cannot promote to Full, edit another Full admin, or delete nucleus
         Sanctum::actingAs($fullAdmin);
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/members")->assertOk()->assertJsonCount(3, 'data');
+        $this->patchJson("/api/v1/nuclei/{$nucleus->id}/members/{$invitee->id}", ['permission' => 'full'])
+            ->assertForbidden();
+
+        // Super Admin promotes invitee to Full -> fullAdmin still cannot edit invitee
+        Sanctum::actingAs($superAdmin);
         $this->patchJson("/api/v1/nuclei/{$nucleus->id}/members/{$invitee->id}", ['permission' => 'full'])
             ->assertOk()
             ->assertJsonPath('data.permission', 'full');
 
-        // Now invitee is Full -> fullAdmin can no longer edit invitee
+        Sanctum::actingAs($fullAdmin);
         $this->patchJson("/api/v1/nuclei/{$nucleus->id}/members/{$invitee->id}", ['permission' => 'basic'])
             ->assertForbidden();
         $this->deleteJson("/api/v1/nuclei/{$nucleus->id}")->assertForbidden();

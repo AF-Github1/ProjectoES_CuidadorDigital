@@ -18,12 +18,12 @@ class NucleusMemberController extends Controller
         private readonly NucleusMemberService $memberService,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         /** @var Nucleus|null $nucleus */
         $nucleus = $request->attributes->get('current_nucleus');
         if ($nucleus === null) {
-            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
+            return redirect()->route('home')->with('info', 'Associe-se a um núcleo para ver os membros.');
         }
 
         $members = $nucleus->members()

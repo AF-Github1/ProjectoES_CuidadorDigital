@@ -3,9 +3,22 @@
 ])
 
 @php
+    use App\Enums\NotificationStatus;
+    use App\Models\Nucleus;
+
     $user = auth()->user();
     $firstName = $user ? \Illuminate\Support\Str::before($user->name, ' ') : '';
-    $shellNucleusId = session('active_nucleus_id');
+    $resolvedNucleus = request()->attributes->get('current_nucleus');
+    if (! $resolvedNucleus instanceof Nucleus && $user) {
+        $sessionId = session('active_nucleus_id');
+        if ($sessionId) {
+            $resolvedNucleus = $user->nuclei()->where('nuclei.id', $sessionId)->first();
+        }
+    }
+    $shellNucleusId = $resolvedNucleus?->id;
+    $shellUnreadCount = $resolvedNucleus
+        ? $resolvedNucleus->notifications()->where('status', NotificationStatus::Unread->value)->count()
+        : 0;
     $shellLiveStateUrl = $shellNucleusId ? route('nuclei.live-state', ['nucleus' => $shellNucleusId], false) : null;
     $pusherKey = config('broadcasting.default') === 'pusher' ? config('broadcasting.connections.pusher.key') : null;
     $pusherCluster = config('broadcasting.default') === 'pusher' ? config('broadcasting.connections.pusher.options.cluster') : null;
@@ -19,8 +32,9 @@
         [
             'label' => 'Dashboard',
             'route' => 'dashboard.index',
-            'active' => request()->routeIs('dashboard.*'),
+            'active' => request()->routeIs('dashboard.*', 'notifications.*', 'locations.*', 'metrics.*'),
             'icon' => 'chart',
+            'badge' => true,
         ],
         [
             'label' => 'Inventário',
@@ -106,7 +120,14 @@
                                 </svg>
                                 @break
                         @endswitch
-                        <span>{{ $item['label'] }}</span>
+                        <span class="flex-1">{{ $item['label'] }}</span>
+                        @if (! empty($item['badge']))
+                            <span
+                                data-unread-badge
+                                class="{{ $shellUnreadCount > 0 ? '' : 'hidden' }} inline-flex min-w-[20px] items-center justify-center rounded-full bg-danger px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums"
+                                aria-label="Notificações por ler"
+                            >{{ $shellUnreadCount }}</span>
+                        @endif
                     </a>
                 @endforeach
             </nav>
@@ -197,7 +218,15 @@
                             </svg>
                             @break
                     @endswitch
-                    <span>{{ $item['label'] }}</span>
+                    <span class="relative inline-flex items-center gap-1">
+                        <span>{{ $item['label'] }}</span>
+                        @if (! empty($item['badge']))
+                            <span
+                                data-unread-badge
+                                class="{{ $shellUnreadCount > 0 ? '' : 'hidden' }} inline-flex min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[9px] font-bold text-white tabular-nums"
+                            >{{ $shellUnreadCount }}</span>
+                        @endif
+                    </span>
                 </a>
             @endforeach
         </div>

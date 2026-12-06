@@ -29,7 +29,7 @@
             </div>
 
             <div class="no-print flex items-center gap-2">
-                <a href="{{ route('dashboard.index') }}" class="btn btn-ghost btn-sm">Voltar</a>
+                <a href="{{ route('dashboard.index', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}" class="btn btn-ghost btn-sm">Voltar</a>
                 <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">
                     Imprimir / Guardar PDF
                 </button>
@@ -64,7 +64,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border-subtle">
-                    @foreach ($medications as $med)
+                    @forelse ($medications as $med)
                         <tr>
                             <td class="py-2 font-semibold text-ink">{{ $med->name }}</td>
                             <td class="py-2 tabular-nums">{{ $med->total_quantity }} {{ $med->unit_type }}</td>
@@ -72,7 +72,11 @@
                             <td class="py-2">{{ $med->status->label() }}</td>
                             <td class="py-2 tabular-nums">{{ $med->expiry_date?->format('d/m/Y') ?? '—' }}</td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-4 text-center text-ink-muted">Sem medicamentos registados neste núcleo.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </section>
@@ -89,14 +93,48 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border-subtle">
-                    @foreach ($dose_logs as $log)
+                    @forelse ($dose_logs as $log)
                         <tr>
                             <td class="py-2 tabular-nums">{{ $log->scheduled_for->format('d/m/Y H:i') }}</td>
                             <td class="py-2 font-medium">{{ $log->medication?->name }}</td>
                             <td class="py-2">{{ $log->status->label() }}</td>
                             <td class="py-2 tabular-nums">{{ $log->consumed_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="4" class="py-4 text-center text-ink-muted">Sem tomas registadas no período selecionado.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2 class="text-base font-bold text-ink">Leituras biométricas no período</h2>
+            <table class="mt-2 w-full border-collapse text-left text-xs">
+                <thead>
+                    <tr class="border-b border-border-subtle text-ink-muted">
+                        <th class="py-2">Data e hora</th>
+                        <th class="py-2">Métrica</th>
+                        <th class="py-2">Valor</th>
+                        <th class="py-2">Estado</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                    @forelse ($metric_records as $record)
+                        <tr>
+                            <td class="py-2 tabular-nums">{{ $record->recorded_at->format('d/m/Y H:i') }}</td>
+                            <td class="py-2 font-medium">{{ $record->metricConfig?->metric_type ?? '—' }}</td>
+                            <td class="py-2 tabular-nums">{{ rtrim(rtrim(number_format((float) $record->value, 2, '.', ''), '0'), '.') }} {{ $record->unit }}</td>
+                            <td class="py-2 font-semibold {{ $record->is_irregular ? 'text-danger' : 'text-brand' }}">
+                                {{ $record->is_irregular ? 'Alerta' : 'Normal' }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="py-4 text-center text-ink-muted">Sem leituras biométricas registadas no período selecionado.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </section>

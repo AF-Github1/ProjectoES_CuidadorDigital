@@ -18,9 +18,14 @@ class ChannelController extends Controller
         private readonly ChannelService $channelService,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
-        $nucleus = $this->requireNucleus($request);
+        /** @var Nucleus|null $nucleus */
+        $nucleus = $request->attributes->get('current_nucleus');
+        if ($nucleus === null) {
+            return redirect()->route('home')->with('info', 'Associe-se a um núcleo para gerir canais externos.');
+        }
+
         Gate::authorize('manageChannels', $nucleus);
 
         return view('settings.channels', [

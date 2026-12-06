@@ -12,7 +12,7 @@
         </div>
 
         <!-- Create Metric Config Form -->
-        <form method="POST" action="{{ route('metrics.store') }}" class="card space-y-5 p-6" novalidate>
+        <form method="POST" action="{{ route('metrics.store') }}" data-submit-once class="card space-y-5 p-6" novalidate>
             @csrf
             <h2 class="text-base font-bold text-ink">Criar nova métrica</h2>
 
@@ -103,19 +103,106 @@
                     @foreach ($configs as $config)
                         <div class="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                                <p class="font-semibold text-ink">{{ $config->metric_type }}</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="font-semibold text-ink">{{ $config->metric_type }}</p>
+                                    @if (! $config->is_active)
+                                        <span class="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-semibold text-ink-muted">Inativa</span>
+                                    @endif
+                                </div>
                                 <p class="text-xs text-ink-muted tabular-nums">
                                     Intervalo normal: {{ $config->min_limit }} – {{ $config->max_limit }} {{ $config->unit }}
                                 </p>
                             </div>
 
-                            <form method="POST" action="{{ route('metrics.destroy', $config) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm border-danger/30 bg-surface text-danger hover:bg-danger-bg">
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    data-modal-open="edit-metric-{{ $config->id }}"
+                                    class="btn btn-outline btn-sm"
+                                >
+                                    Editar
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-modal-open="delete-metric-{{ $config->id }}"
+                                    class="btn btn-sm border-danger/30 bg-surface text-danger hover:bg-danger-bg"
+                                >
                                     Remover
                                 </button>
-                            </form>
+                            </div>
+
+                            <!-- Edit Metric Modal -->
+                            <div
+                                id="edit-metric-{{ $config->id }}"
+                                data-modal
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="edit-metric-{{ $config->id }}-title"
+                                aria-hidden="true"
+                                class="fixed inset-0 z-50 hidden overflow-y-auto bg-ink/50 p-4 backdrop-blur-xs"
+                            >
+                                <div class="flex min-h-full items-center justify-center" data-modal-backdrop>
+                                    <div data-modal-dialog class="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl">
+                                        <div class="flex items-start justify-between gap-4 border-b border-border-subtle pb-3">
+                                            <h3 id="edit-metric-{{ $config->id }}-title" class="text-lg font-semibold text-ink">
+                                                Editar métrica — {{ $config->metric_type }}
+                                            </h3>
+                                            <button type="button" data-modal-close class="rounded-lg p-1 text-sm font-semibold text-ink-muted hover:text-ink" aria-label="Fechar">✕</button>
+                                        </div>
+
+                                        <form method="POST" action="{{ route('metrics.update', $config) }}" class="mt-4 space-y-4">
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <div>
+                                                <label for="edit-metric-type-{{ $config->id }}" class="form-label">Tipo de biométrica</label>
+                                                <input id="edit-metric-type-{{ $config->id }}" type="text" name="metric_type" value="{{ $config->metric_type }}" required class="input">
+                                            </div>
+
+                                            <div class="grid grid-cols-3 gap-3">
+                                                <div>
+                                                    <label for="edit-metric-unit-{{ $config->id }}" class="form-label">Unidade</label>
+                                                    <input id="edit-metric-unit-{{ $config->id }}" type="text" name="unit" value="{{ $config->unit }}" required class="input">
+                                                </div>
+                                                <div>
+                                                    <label for="edit-metric-min-{{ $config->id }}" class="form-label">Mínimo</label>
+                                                    <input id="edit-metric-min-{{ $config->id }}" type="number" step="0.01" name="min_limit" value="{{ $config->min_limit }}" required class="input tabular-nums">
+                                                </div>
+                                                <div>
+                                                    <label for="edit-metric-max-{{ $config->id }}" class="form-label">Máximo</label>
+                                                    <input id="edit-metric-max-{{ $config->id }}" type="number" step="0.01" name="max_limit" value="{{ $config->max_limit }}" required class="input tabular-nums">
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label for="edit-metric-webhook-{{ $config->id }}" class="form-label">Webhook (opcional)</label>
+                                                <input id="edit-metric-webhook-{{ $config->id }}" type="url" name="webhook_source" value="{{ $config->webhook_source }}" class="input">
+                                            </div>
+
+                                            <label class="inline-flex items-center gap-2 text-sm font-medium text-ink">
+                                                <input type="hidden" name="is_active" value="0">
+                                                <input type="checkbox" name="is_active" value="1" @checked($config->is_active) class="h-4 w-4 rounded border-border text-brand focus:ring-brand">
+                                                <span>Métrica ativa</span>
+                                            </label>
+
+                                            <div class="flex justify-end gap-3 pt-2">
+                                                <button type="button" data-modal-close class="btn btn-ghost">Cancelar</button>
+                                                <button type="submit" class="btn btn-primary">Guardar alterações</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <x-modal-confirm
+                                :id="'delete-metric-' . $config->id"
+                                title="Remover métrica"
+                                :message="'Tem a certeza que pretende remover ' . $config->metric_type . ' e todo o histórico de leituras associado?'"
+                                :action="route('metrics.destroy', $config)"
+                                method="DELETE"
+                                confirm-label="Remover"
+                            />
                         </div>
                     @endforeach
                 </div>

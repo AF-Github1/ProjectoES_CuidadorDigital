@@ -4,14 +4,13 @@ namespace App\Services;
 
 use App\Enums\DeviceStatus;
 use App\Events\IrregularMetricDetectedEvent;
+use App\Exceptions\DomainException;
 use App\Models\MetricConfig;
 use App\Models\MetricRecord;
 use App\Models\Nucleus;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use InvalidArgumentException;
 
 class BiometricService
 {
@@ -24,7 +23,7 @@ class BiometricService
         $maxLimit = (float) $data['max_limit'];
 
         if ($minLimit >= $maxLimit) {
-            throw new InvalidArgumentException('O limite mínimo deve ser inferior ao limite máximo.');
+            throw new DomainException('O limite mínimo deve ser inferior ao limite máximo.', 422);
         }
 
         $config = MetricConfig::create([
@@ -59,13 +58,13 @@ class BiometricService
         $maxLimit = array_key_exists('max_limit', $data) ? (float) $data['max_limit'] : $config->max_limit;
 
         if ($minLimit >= $maxLimit) {
-            throw new InvalidArgumentException('O limite mínimo deve ser inferior ao limite máximo.');
+            throw new DomainException('O limite mínimo deve ser inferior ao limite máximo.', 422);
         }
 
         $config->fill($data);
         $config->save();
 
-        Cache::forget("dashboard:nucleus:{$config->nucleus_id}");
+        DashboardService::forgetForNucleus($config->nucleus_id);
 
         return $config->fresh();
     }
@@ -75,7 +74,7 @@ class BiometricService
         $nucleusId = $config->nucleus_id;
         $config->delete();
 
-        Cache::forget("dashboard:nucleus:{$nucleusId}");
+        DashboardService::forgetForNucleus($nucleusId);
     }
 
     public function recordReading(

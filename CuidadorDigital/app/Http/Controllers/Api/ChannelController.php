@@ -21,7 +21,7 @@ class ChannelController extends Controller
 
     public function index(Nucleus $nucleus): AnonymousResourceCollection
     {
-        Gate::authorize('view', $nucleus);
+        Gate::authorize('manageChannels', $nucleus);
 
         return ChannelResource::collection($nucleus->channels()->orderByDesc('id')->get());
     }

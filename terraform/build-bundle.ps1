@@ -76,6 +76,7 @@ try {
         ".env.local",
         ".env.testing",
         "database.sqlite",
+        "hot",
         "*.log"
     )
 
@@ -83,6 +84,12 @@ try {
     & robocopy @robocopyArgs | Out-Null
     if ($LASTEXITCODE -ge 8) {
         throw "robocopy failed with exit code $LASTEXITCODE"
+    }
+    $global:LASTEXITCODE = 0
+
+    $stagedHotFile = Join-Path $stageDir "public\hot"
+    if (Test-Path $stagedHotFile) {
+        Remove-Item -Path $stagedHotFile -Force
     }
 
     foreach ($relDir in @(
@@ -108,6 +115,7 @@ try {
         if ($LASTEXITCODE -ge 8) {
             throw "Failed to copy cached vendor/ (exit code $LASTEXITCODE)"
         }
+        $global:LASTEXITCODE = 0
     } else {
         Write-Host "[3/5] Installing production Composer dependencies (--no-dev)..." -ForegroundColor Cyan
         & composer install --no-dev --no-autoloader --no-scripts --prefer-dist --no-interaction --no-progress --working-dir $stageDir
@@ -131,16 +139,19 @@ try {
         if ($LASTEXITCODE -lt 8) {
             Set-Content -Path $vendorCacheHashFile -Value $lockHash -NoNewline -Encoding Ascii
         }
+        $global:LASTEXITCODE = 0
     }
 
     Write-Host "[4/5] Normalizing Unix LF endings on Elastic Beanstalk hook scripts..." -ForegroundColor Cyan
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $hooksRoot = Join-Path $stageDir ".platform\hooks"
-    if (Test-Path $hooksRoot) {
-        Get-ChildItem -Path $hooksRoot -Recurse -File -Filter "*.sh" | ForEach-Object {
-            $raw = [System.IO.File]::ReadAllText($_.FullName)
-            $normalized = $raw.Replace("`r`n", "`n").Replace("`r", "`n")
-            [System.IO.File]::WriteAllText($_.FullName, $normalized, $utf8NoBom)
+    foreach ($hookDirName in @(".platform\hooks", ".platform\confighooks")) {
+        $hooksRoot = Join-Path $stageDir $hookDirName
+        if (Test-Path $hooksRoot) {
+            Get-ChildItem -Path $hooksRoot -Recurse -File -Filter "*.sh" | ForEach-Object {
+                $raw = [System.IO.File]::ReadAllText($_.FullName)
+                $normalized = $raw.Replace("`r`n", "`n").Replace("`r", "`n")
+                [System.IO.File]::WriteAllText($_.FullName, $normalized, $utf8NoBom)
+            }
         }
     }
 
@@ -168,7 +179,7 @@ try {
             foreach ($file in $files) {
                 $relPath = $file.FullName.Substring($prefixLen).Replace('\', '/')
                 $entry = $zip.CreateEntry($relPath, [System.IO.Compression.CompressionLevel]::Optimal)
-                $isHook = $relPath.StartsWith(".platform/hooks/") -and $relPath.EndsWith(".sh")
+                $isHook = ($relPath.StartsWith(".platform/hooks/") -or $relPath.StartsWith(".platform/confighooks/")) -and $relPath.EndsWith(".sh")
                 if ($isHook) {
                     $entry.ExternalAttributes = 0x81ED0000 # 0100755 << 16 (Unix rwxr-xr-x)
                 } else {

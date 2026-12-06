@@ -33,6 +33,15 @@ class DatabaseSeeder extends Seeder
     {
         $password = Hash::make('password');
 
+        // Restore canonical camelCase demo caregiver emails if previously lowercased.
+        foreach ([
+            'caregiverbasic@cuidadordigital.store' => 'caregiverBasic@cuidadordigital.store',
+            'caregiverfull@cuidadordigital.store' => 'caregiverFull@cuidadordigital.store',
+            'caregiveredit@cuidadordigital.store' => 'caregiverEdit@cuidadordigital.store',
+        ] as $lowerEmail => $camelEmail) {
+            User::where('email', $lowerEmail)->update(['email' => $camelEmail]);
+        }
+
         $patient = User::firstOrCreate(
             ['email' => 'admin@cuidadordigital.store'],
             [
@@ -212,15 +221,46 @@ class DatabaseSeeder extends Seeder
         $sampleConfirmedLog = null;
         $sampleMissedLog = null;
 
-        for ($daysAgo = 7; $daysAgo >= 1; $daysAgo--) {
-            $day = now()->subDays($daysAgo);
+        if ($nucleus->doseLogs()->count() === 0) {
+            for ($daysAgo = 7; $daysAgo >= 1; $daysAgo--) {
+                $day = now()->subDays($daysAgo);
 
+                foreach ($regimens as $regimen) {
+                    [$hour, $minute] = array_map('intval', explode(':', $regimen['time']));
+                    $scheduledFor = $day->copy()->setTime($hour, $minute, 0);
+                    $isMissed = isset($missedSlots["{$daysAgo}:{$regimen['time']}"]);
+
+                    $log = DoseLog::firstOrCreate(
+                        [
+                            'schedule_id' => $regimen['schedule']->id,
+                            'medication_id' => $regimen['medication']->id,
+                            'scheduled_for' => $scheduledFor,
+                        ],
+                        [
+                            'nucleus_id' => $nucleus->id,
+                            'status' => $isMissed ? DoseStatus::Missed : DoseStatus::Confirmed,
+                            'consumed_dose' => $isMissed ? null : 1.00,
+                            'consumed_at' => $isMissed ? null : $scheduledFor->copy()->addMinutes(4),
+                            'confirmed_by' => $isMissed ? null : $patient->id,
+                            'reminder_count' => $isMissed ? 3 : 0,
+                            'last_reminded_at' => $isMissed ? $scheduledFor->copy()->addMinutes(30) : null,
+                        ],
+                    );
+
+                    if ($isMissed) {
+                        $sampleMissedLog = $log;
+                    } else {
+                        $sampleConfirmedLog = $log;
+                    }
+                }
+            }
+
+            // Today's 3 pending doses
             foreach ($regimens as $regimen) {
                 [$hour, $minute] = array_map('intval', explode(':', $regimen['time']));
-                $scheduledFor = $day->copy()->setTime($hour, $minute, 0);
-                $isMissed = isset($missedSlots["{$daysAgo}:{$regimen['time']}"]);
+                $scheduledFor = now()->copy()->setTime($hour, $minute, 0);
 
-                $log = DoseLog::firstOrCreate(
+                DoseLog::firstOrCreate(
                     [
                         'schedule_id' => $regimen['schedule']->id,
                         'medication_id' => $regimen['medication']->id,
@@ -228,39 +268,10 @@ class DatabaseSeeder extends Seeder
                     ],
                     [
                         'nucleus_id' => $nucleus->id,
-                        'status' => $isMissed ? DoseStatus::Missed : DoseStatus::Confirmed,
-                        'consumed_dose' => $isMissed ? null : 1.00,
-                        'consumed_at' => $isMissed ? null : $scheduledFor->copy()->addMinutes(4),
-                        'confirmed_by' => $isMissed ? null : $patient->id,
-                        'reminder_count' => $isMissed ? 3 : 0,
-                        'last_reminded_at' => $isMissed ? $scheduledFor->copy()->addMinutes(30) : null,
+                        'status' => DoseStatus::Pending,
                     ],
                 );
-
-                if ($isMissed) {
-                    $sampleMissedLog = $log;
-                } else {
-                    $sampleConfirmedLog = $log;
-                }
             }
-        }
-
-        // Today's 3 pending doses
-        foreach ($regimens as $regimen) {
-            [$hour, $minute] = array_map('intval', explode(':', $regimen['time']));
-            $scheduledFor = now()->copy()->setTime($hour, $minute, 0);
-
-            DoseLog::firstOrCreate(
-                [
-                    'schedule_id' => $regimen['schedule']->id,
-                    'medication_id' => $regimen['medication']->id,
-                    'scheduled_for' => $scheduledFor,
-                ],
-                [
-                    'nucleus_id' => $nucleus->id,
-                    'status' => DoseStatus::Pending,
-                ],
-            );
         }
 
         $oxygenConfig = MetricConfig::firstOrCreate(

@@ -215,6 +215,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         });
+
+        const initialTab = new URLSearchParams(window.location.search).get('tab');
+        if (initialTab && triggers.some((btn) => btn.getAttribute('data-tab-trigger') === initialTab)) {
+            activate(initialTab, false);
+        }
     });
 
     // Auto-submit select/input controls
@@ -224,15 +229,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Prevent double-submission on action forms
+    // Prevent double-submission on action forms (respecting preventDefault & bfcache restore)
     document.querySelectorAll('form[data-submit-once]').forEach((form) => {
-        form.addEventListener('submit', () => {
+        form.addEventListener('submit', (event) => {
+            if (event.defaultPrevented) {
+                return;
+            }
             if (form.dataset.submitting === 'true') {
+                event.preventDefault();
                 return;
             }
             form.dataset.submitting = 'true';
             form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
                 btn.disabled = true;
+            });
+        });
+    });
+
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('form[data-submit-once]').forEach((form) => {
+            delete form.dataset.submitting;
+            form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+                btn.disabled = false;
             });
         });
     });
@@ -283,20 +301,53 @@ document.addEventListener('DOMContentLoaded', () => {
         syncRoleCards();
     }
 
-    // One-click clipboard copy for invite links and codes
+    // One-click clipboard copy for invite links and codes (with plain-HTTP fallback)
+    const fallbackCopyText = (text) => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand('copy');
+        textarea.remove();
+        return copied;
+    };
+
     document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+        btn.dataset.originalLabel = btn.textContent?.trim() || 'Copiar';
+        let resetTimer = null;
+
         btn.addEventListener('click', async () => {
             const value = btn.getAttribute('data-copy-text');
-            if (!value || !navigator.clipboard) return;
-            const originalLabel = btn.textContent;
+            if (!value) return;
+
+            let copied = false;
             try {
-                await navigator.clipboard.writeText(value);
-                btn.textContent = 'Copiado!';
-                window.setTimeout(() => {
-                    btn.textContent = originalLabel;
-                }, 2000);
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(value);
+                    copied = true;
+                } else {
+                    copied = fallbackCopyText(value);
+                }
             } catch {
-                // Ignore clipboard errors gracefully.
+                try {
+                    copied = fallbackCopyText(value);
+                } catch {
+                    copied = false;
+                }
+            }
+
+            if (copied) {
+                btn.textContent = 'Copiado!';
+                if (resetTimer) {
+                    window.clearTimeout(resetTimer);
+                }
+                resetTimer = window.setTimeout(() => {
+                    btn.textContent = btn.dataset.originalLabel;
+                    resetTimer = null;
+                }, 2000);
             }
         });
     });

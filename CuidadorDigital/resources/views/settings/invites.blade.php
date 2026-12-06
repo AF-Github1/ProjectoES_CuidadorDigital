@@ -28,16 +28,20 @@
 
             <div>
                 <label for="invite-permission" class="form-label">Permissão atribuída</label>
-                <select id="invite-permission" name="permission" class="input">
-                    <option value="basic">Acesso básico</option>
-                    <option value="edit">Edição</option>
-                    <option value="full">Administração completa</option>
+                <select id="invite-permission" name="permission" class="input {{ $errors->has('permission') ? 'input-error' : '' }}">
+                    <option value="basic" @selected(old('permission', 'basic') === 'basic')>Acesso básico</option>
+                    <option value="edit" @selected(old('permission') === 'edit')>Edição</option>
+                    @if (auth()->user()->isSuperAdminOf($nucleus))
+                        <option value="full" @selected(old('permission') === 'full')>Administração completa</option>
+                    @endif
                 </select>
+                @error('permission') <p class="form-error">{{ $message }}</p> @enderror
             </div>
 
             <div>
                 <label for="invite-hours" class="form-label">Validade (horas)</label>
-                <input id="invite-hours" type="number" name="expires_in_hours" min="1" max="168" value="48" class="input tabular-nums">
+                <input id="invite-hours" type="number" name="expires_in_hours" min="1" max="168" value="{{ old('expires_in_hours', 48) }}" class="input tabular-nums {{ $errors->has('expires_in_hours') ? 'input-error' : '' }}">
+                @error('expires_in_hours') <p class="form-error">{{ $message }}</p> @enderror
             </div>
 
             <button type="submit" class="btn btn-primary">Gerar convite</button>

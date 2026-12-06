@@ -17,12 +17,14 @@ return [
     ],
     'boolean' => 'O campo :attribute deve ser verdadeiro ou falso.',
     'confirmed' => 'A confirmação do campo :attribute não coincide.',
+    'current_password' => 'A palavra-passe atual está incorreta.',
     'date' => 'O campo :attribute deve ser uma data válida.',
     'date_format' => 'O campo :attribute não corresponde ao formato :format.',
     'digits' => 'O campo :attribute deve ter exatamente :digits dígitos.',
     'digits_between' => 'O campo :attribute deve ter entre :min e :max dígitos.',
     'distinct' => 'O campo :attribute tem um valor duplicado.',
     'email' => 'O campo :attribute deve ser um endereço de e-mail válido.',
+    'enum' => 'O valor selecionado para :attribute é inválido.',
     'exists' => 'O valor selecionado para :attribute é inválido.',
     'gt' => [
         'array' => 'O campo :attribute deve ter mais de :value itens.',
@@ -95,6 +97,7 @@ return [
         'phone' => 'telefone',
         'password' => 'palavra-passe',
         'password_confirmation' => 'confirmação da palavra-passe',
+        'current_password' => 'palavra-passe atual',
         'role' => 'perfil',
         'birth_date' => 'data de nascimento',
         'conditions' => 'condições de saúde',
@@ -127,6 +130,9 @@ return [
         'notification_retries' => 'número de tentativas de notificação',
         'device_timeout_minutes' => 'tempo limite do dispositivo',
         'code' => 'código',
+        'expires_in_hours' => 'validade do convite',
+        'label' => 'etiqueta',
+        'nucleus_id' => 'núcleo',
     ],
 
 ];

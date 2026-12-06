@@ -6,12 +6,13 @@ use App\Enums\ChannelType;
 use App\Enums\NotificationSeverity;
 use App\Enums\NotificationStatus;
 use App\Enums\NotificationType;
+use App\Exceptions\DomainException;
 use App\Jobs\SendExternalChannelAlertJob;
 use App\Models\Channel;
 use App\Models\Nucleus;
 use App\Models\NucleusNotification;
 use Illuminate\Support\Facades\Log;
-use InvalidArgumentException;
+use Illuminate\Support\Str;
 use Throwable;
 
 class ChannelService
@@ -59,6 +60,20 @@ class ChannelService
 
     public function testChannel(Channel $channel): bool
     {
+        if (! $channel->is_active) {
+            $channel->forceFill(['last_error' => 'Canal inativo: ative o canal antes de testar.'])->save();
+
+            return false;
+        }
+
+        if (in_array($channel->channel_type, [ChannelType::Webhook, ChannelType::Whatsapp], true)
+            && ! self::isSafeExternalUrl($channel->address)
+        ) {
+            $channel->forceFill(['last_error' => 'Endereço externo bloqueado por segurança.'])->save();
+
+            return false;
+        }
+
         $nucleus = $channel->nucleus;
         $probe = new NucleusNotification([
             'nucleus_id' => $nucleus->id,
@@ -74,20 +89,69 @@ class ChannelService
 
             return true;
         } catch (Throwable $e) {
-            $channel->forceFill(['last_error' => $e->getMessage()])->save();
+            Log::warning('channel.test_failed', [
+                'channel_id' => $channel->id,
+                'nucleus_id' => $channel->nucleus_id,
+                'error' => $e->getMessage(),
+            ]);
+
+            $channel->forceFill([
+                'last_error' => Str::limit('Falha ao contactar o canal configurado. Verifique o endereço e tente novamente.', 255),
+            ])->save();
 
             return false;
         }
     }
 
+    public static function isSafeExternalUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+        if (! is_array($parts)) {
+            return false;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower(trim((string) ($parts['host'] ?? ''), '[]'));
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return false;
+        }
+
+        if (
+            $host === 'localhost'
+            || str_ends_with($host, '.localhost')
+            || str_ends_with($host, '.local')
+            || str_ends_with($host, '.internal')
+        ) {
+            return false;
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        }
+
+        $resolved = @gethostbynamel($host);
+        if (is_array($resolved)) {
+            foreach ($resolved as $ip) {
+                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     private function validateAddressForType(ChannelType $type, string $address): void
     {
         if ($type === ChannelType::Email && filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
-            throw new InvalidArgumentException('O endereço do canal de e-mail é inválido.');
+            throw new DomainException('O endereço do canal de e-mail é inválido.', 422);
         }
 
-        if ($type === ChannelType::Webhook && filter_var($address, FILTER_VALIDATE_URL) === false) {
-            throw new InvalidArgumentException('O URL do webhook é inválido.');
+        if (in_array($type, [ChannelType::Webhook, ChannelType::Whatsapp], true)) {
+            if (filter_var($address, FILTER_VALIDATE_URL) === false || ! self::isSafeExternalUrl($address)) {
+                throw new DomainException('O URL do canal deve apontar para um endereço público válido.', 422);
+            }
         }
     }
 }

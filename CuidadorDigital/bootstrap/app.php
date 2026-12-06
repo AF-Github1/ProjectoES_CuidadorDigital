@@ -4,6 +4,7 @@ use App\Exceptions\DomainException;
 use App\Http\Middleware\AttachLogContext;
 use App\Http\Middleware\AuthenticateDeviceOrSanctum;
 use App\Http\Middleware\EnsureNucleusMember;
+use App\Http\Middleware\RedirectToHttpsWhenConfigured;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Trust proxy headers forwarded by AWS ALB TLS termination.
         $middleware->trustProxies(at: '*');
 
+        $middleware->append(RedirectToHttpsWhenConfigured::class);
         $middleware->append(AttachLogContext::class);
         $middleware->append(SecurityHeaders::class);
 

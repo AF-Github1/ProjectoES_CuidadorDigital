@@ -21,6 +21,10 @@ class NucleusMemberService
     ): NucleusMember {
         Gate::forUser($actor)->authorize('manageMember', [$nucleus, $target]);
 
+        if ($newPermission === NucleusPermission::Full && ! $actor->isSuperAdminOf($nucleus)) {
+            throw new NucleusPermissionException('Apenas o Super Administrador pode atribuir permissões de Administrador.');
+        }
+
         $previous = $target->permission;
 
         $target->forceFill([

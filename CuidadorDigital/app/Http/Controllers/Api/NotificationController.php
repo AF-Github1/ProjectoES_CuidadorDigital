@@ -49,6 +49,7 @@ class NotificationController extends Controller
             NotificationType::DoseDue,
             NotificationType::DoseReminder,
             NotificationType::DoseMissed,
+            NotificationType::DoseConfirmed,
         ], true);
 
         if ($isDoseNotification && $user->can('interactOwnDoseNotification', $nucleus)) {

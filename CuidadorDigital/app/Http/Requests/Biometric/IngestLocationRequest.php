@@ -20,7 +20,7 @@ class IngestLocationRequest extends FormRequest
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'location_name' => ['required', 'string', 'max:100'],
-            'recorded_at' => ['nullable', 'date'],
+            'recorded_at' => ['nullable', 'date', 'after:1970-01-02', 'before:2038-01-18'],
         ];
     }
 }

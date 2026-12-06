@@ -20,14 +20,55 @@
         @if ($medications->isEmpty())
             <x-empty-state
                 title="Ainda não existem medicamentos no inventário"
-                description="Para criar um regime, adicione primeiro pelo menos um medicamento ao inventário deste núcleo."
+                description="Adicione abaixo o primeiro medicamento (com horário opcional) ou abra o formulário completo de inventário."
             >
                 <x-slot:action>
-                    <a href="{{ route('inventory.create') }}" class="btn btn-primary">
-                        + Adicionar primeiro medicamento
+                    <a href="{{ route('inventory.create') }}" class="btn btn-outline">
+                        Abrir formulário completo
                     </a>
                 </x-slot:action>
             </x-empty-state>
+
+            <!-- Inline Quick-Add Medication + Schedule (UC5 Zero-Meds Extension) -->
+            <form method="POST" action="{{ route('inventory.store') }}" class="card space-y-4 p-6" novalidate>
+                @csrf
+                <h2 class="text-base font-bold text-ink">Adicionar primeiro medicamento rapidamente</h2>
+
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="sm:col-span-2">
+                        <label for="quick-med-name" class="form-label">Nome do medicamento</label>
+                        <input id="quick-med-name" type="text" name="name" value="{{ old('name') }}" required placeholder="Ex: Ben-u-ron 1000 mg" class="input">
+                        @error('name') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="quick-med-dosage" class="form-label">Dose</label>
+                        <input id="quick-med-dosage" type="number" step="0.01" min="0.01" name="dosage_quantity" value="{{ old('dosage_quantity', '1') }}" required class="input tabular-nums">
+                    </div>
+                    <div>
+                        <label for="quick-med-unit" class="form-label">Unidade</label>
+                        <input id="quick-med-unit" type="text" name="unit_type" value="{{ old('unit_type', 'comprimidos') }}" required class="input">
+                    </div>
+                    <div>
+                        <label for="quick-med-total" class="form-label">Stock atual</label>
+                        <input id="quick-med-total" type="number" step="0.01" min="0" name="total_quantity" value="{{ old('total_quantity', '20') }}" required class="input tabular-nums">
+                    </div>
+                    <div>
+                        <label for="quick-med-min" class="form-label">Stock mínimo</label>
+                        <input id="quick-med-min" type="number" step="0.01" min="0" name="min_quantity" value="{{ old('min_quantity', '5') }}" required class="input tabular-nums">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="quick-med-times" class="form-label">Horários diários (ex: 08:30, 20:30)</label>
+                        <input id="quick-med-times" type="text" name="times_to_take" value="{{ old('times_to_take', '08:30') }}" class="input tabular-nums">
+                        @foreach ([0, 1, 2, 3, 4, 5, 6] as $d)
+                            <input type="hidden" name="week_days[]" value="{{ $d }}">
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="btn btn-primary">+ Adicionar medicamento e regime</button>
+                </div>
+            </form>
         @else
             <form method="POST" action="{{ route('schedules.store') }}" class="card space-y-6 p-6" novalidate>
                 @csrf
@@ -65,6 +106,7 @@
                         @endforeach
                     </div>
                     @error('medication_ids') <p class="form-error">{{ $message }}</p> @enderror
+                    @error('medication_ids.*') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
@@ -86,6 +128,7 @@
                         @endforeach
                     </div>
                     @error('week_days') <p class="form-error">{{ $message }}</p> @enderror
+                    @error('week_days.*') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-3">
@@ -97,7 +140,7 @@
                             name="times_to_take"
                             value="{{ is_array(old('times_to_take')) ? implode(', ', old('times_to_take')) : old('times_to_take', '08:30') }}"
                             required
-                            class="input tabular-nums {{ $errors->has('times_to_take') || $errors->has('times_to_take.0') ? 'input-error' : '' }}"
+                            class="input tabular-nums {{ $errors->has('times_to_take') || $errors->has('times_to_take.*') ? 'input-error' : '' }}"
                         >
                         @error('times_to_take') <p class="form-error">{{ $message }}</p> @enderror
                         @error('times_to_take.*') <p class="form-error">{{ $message }}</p> @enderror

@@ -1,6 +1,9 @@
 @php
     use App\Enums\NotificationStatus;
     use App\Enums\NotificationType;
+
+    $activeNotifTab = request()->query('tab') === 'alertas' ? 'alertas' : 'recentes';
+    $isCustomRange = $isCustomRange ?? false;
 @endphp
 
 <x-layouts.app title="Dashboard">
@@ -29,9 +32,12 @@
                             data-auto-submit
                             class="rounded-xl border border-border-subtle bg-surface px-3 py-2 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
                         >
-                            <option value="7" @selected($range === 7)>Últimos 7 dias</option>
-                            <option value="14" @selected($range === 14)>Últimos 14 dias</option>
-                            <option value="30" @selected($range === 30)>Últimos 30 dias</option>
+                            @if ($isCustomRange)
+                                <option value="" selected disabled>Período personalizado ({{ $range }} dias)</option>
+                            @endif
+                            <option value="7" @selected(! $isCustomRange && $range === 7)>Últimos 7 dias</option>
+                            <option value="14" @selected(! $isCustomRange && $range === 14)>Últimos 14 dias</option>
+                            <option value="30" @selected(! $isCustomRange && $range === 30)>Últimos 30 dias</option>
                         </select>
                     </form>
 
@@ -70,8 +76,14 @@
         @if (! $nucleus || ! $data)
             <x-empty-state
                 title="Sem núcleo ativo"
-                description="Aceite um convite ou crie um núcleo para visualizar indicadores de adesão e métricas biométricas."
-            />
+                description="Aceite um convite com código ou link para visualizar indicadores de adesão e métricas biométricas."
+            >
+                <x-slot:action>
+                    <a href="{{ route('home') }}" class="btn btn-primary">
+                        Inserir código de convite
+                    </a>
+                </x-slot:action>
+            </x-empty-state>
         @else
             @php
                 $kpis = $data['kpis'];
@@ -128,12 +140,21 @@
                     />
 
                     @foreach ($data['metric_charts'] as $index => $chartItem)
-                        <x-chart
-                            :id="'metric-line-chart-' . $index"
-                            :title="$chartItem['title']"
-                            :config="$chartItem['config']"
-                            height="h-60"
-                        />
+                        @if ($chartItem['has_records'] ?? true)
+                            <x-chart
+                                :id="'metric-line-chart-' . $index"
+                                :title="$chartItem['title']"
+                                :config="$chartItem['config']"
+                                height="h-60"
+                            />
+                        @else
+                            <div class="card p-5">
+                                <h3 class="text-base font-semibold text-ink">{{ $chartItem['title'] }}</h3>
+                                <p class="mt-3 py-8 text-center text-sm text-ink-muted">
+                                    Sem leituras registadas no período selecionado.
+                                </p>
+                            </div>
+                        @endif
                     @endforeach
 
                     <div class="card flex items-center justify-between p-4">
@@ -157,8 +178,8 @@
                                     type="button"
                                     role="tab"
                                     data-tab-trigger="recentes"
-                                    aria-selected="true"
-                                    class="rounded-full border border-brand bg-brand-soft px-3 py-1 text-xs font-semibold text-brand"
+                                    aria-selected="{{ $activeNotifTab === 'recentes' ? 'true' : 'false' }}"
+                                    class="rounded-full border px-3 py-1 text-xs font-semibold {{ $activeNotifTab === 'recentes' ? 'border-brand bg-brand-soft text-brand' : 'border-border-subtle bg-surface text-ink-muted' }}"
                                 >
                                     Recentes
                                 </button>
@@ -166,8 +187,8 @@
                                     type="button"
                                     role="tab"
                                     data-tab-trigger="alertas"
-                                    aria-selected="false"
-                                    class="rounded-full border border-border-subtle bg-surface px-3 py-1 text-xs font-semibold text-ink-muted"
+                                    aria-selected="{{ $activeNotifTab === 'alertas' ? 'true' : 'false' }}"
+                                    class="rounded-full border px-3 py-1 text-xs font-semibold {{ $activeNotifTab === 'alertas' ? 'border-brand bg-brand-soft text-brand' : 'border-border-subtle bg-surface text-ink-muted' }}"
                                 >
                                     Alertas
                                 </button>
@@ -175,7 +196,7 @@
                         </div>
 
                         @foreach (['recentes' => $data['recent_notifications'], 'alertas' => $data['alert_notifications']] as $tabKey => $items)
-                            <div data-tab-panel="{{ $tabKey }}" class="{{ $tabKey === 'recentes' ? '' : 'hidden' }} mt-4 space-y-2.5">
+                            <div data-tab-panel="{{ $tabKey }}" class="{{ $tabKey === $activeNotifTab ? '' : 'hidden' }} mt-4 space-y-2.5">
                                 @if ($items->isEmpty())
                                     <p class="py-6 text-center text-sm text-ink-muted">Sem notificações para mostrar.</p>
                                 @else
@@ -190,6 +211,7 @@
                                                 NotificationType::DoseDue,
                                                 NotificationType::DoseReminder,
                                                 NotificationType::DoseMissed,
+                                                NotificationType::DoseConfirmed,
                                             ], true);
                                             $canResolveItem = $item->status !== NotificationStatus::Resolved
                                                 && ($canResolveAny || ($isDoseNotif && $canResolveOwnDose));

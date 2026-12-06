@@ -23,10 +23,15 @@ class InviteController extends Controller
     {
         Gate::authorize('createInvite', $nucleus);
 
+        $permission = NucleusPermission::from($request->validated('permission'));
+        if ($permission === NucleusPermission::Full && ! $request->user()->isSuperAdminOf($nucleus)) {
+            abort(403, 'Apenas o Super Administrador pode gerar convites de Administrador.');
+        }
+
         $invite = $this->inviteService->create(
             $nucleus,
             $request->user(),
-            NucleusPermission::from($request->validated('permission')),
+            $permission,
             (int) ($request->validated('expires_in_hours') ?? 48),
         );
 

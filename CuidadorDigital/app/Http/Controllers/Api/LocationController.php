@@ -7,9 +7,9 @@ use App\Http\Resources\LocationRecordResource;
 use App\Models\Nucleus;
 use App\Models\User;
 use App\Services\LocationService;
+use App\Support\DateRangeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 class LocationController extends Controller
@@ -28,12 +28,8 @@ class LocationController extends Controller
 
         Gate::authorize('view', $nucleus);
 
-        $from = is_string($request->query('from')) && $request->query('from') !== ''
-            ? Carbon::parse($request->query('from'))->startOfDay()
-            : null;
-        $to = is_string($request->query('to')) && $request->query('to') !== ''
-            ? Carbon::parse($request->query('to'))->endOfDay()
-            : null;
+        $from = DateRangeResolver::parseDate($request->query('from'))?->startOfDay();
+        $to = DateRangeResolver::parseDate($request->query('to'))?->endOfDay();
 
         $records = $this->locationService->historyForPatient($patient, $nucleus, $from, $to);
 

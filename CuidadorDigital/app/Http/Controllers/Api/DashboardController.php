@@ -6,27 +6,28 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\NotificationResource;
 use App\Models\Nucleus;
 use App\Services\DashboardService;
+use App\Services\ScheduleService;
+use App\Support\DateRangeResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 class DashboardController extends Controller
 {
     public function __construct(
         private readonly DashboardService $dashboardService,
+        private readonly ScheduleService $scheduleService,
     ) {}
 
     public function show(Request $request, Nucleus $nucleus): JsonResponse
     {
         Gate::authorize('view', $nucleus);
 
-        $from = is_string($request->query('from')) && $request->query('from') !== ''
-            ? Carbon::parse($request->query('from'))->startOfDay()
-            : now()->subDays(6)->startOfDay();
-        $to = is_string($request->query('to')) && $request->query('to') !== ''
-            ? Carbon::parse($request->query('to'))->endOfDay()
-            : now()->endOfDay();
+        [$from, $to] = DateRangeResolver::resolve($request);
+
+        if ($to->gte(now()->startOfDay())) {
+            $this->scheduleService->materializeForDate($nucleus, now());
+        }
 
         $data = $this->dashboardService->forNucleus($nucleus, $from, $to);
 

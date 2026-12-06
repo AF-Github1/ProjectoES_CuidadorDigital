@@ -33,6 +33,12 @@ function purgeOfflineCache() {
     } catch {
         // Ignore storage access restrictions.
     }
+
+    if ('caches' in window) {
+        window.caches.keys()
+            .then((keys) => Promise.all(keys.map((key) => window.caches.delete(key))))
+            .catch(() => {});
+    }
 }
 
 function updateOfflineBanner() {
@@ -67,6 +73,8 @@ async function replayOfflineQueue() {
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const remaining = [];
+    let authExpired = false;
+    let syncedAny = false;
 
     for (const item of queue) {
         try {
@@ -78,10 +86,17 @@ async function replayOfflineQueue() {
                     Accept: 'application/json',
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({}),
+                body: JSON.stringify({
+                    confirmed_at: item.confirmed_at || undefined,
+                }),
             });
 
-            if (!response.ok && response.status >= 500) {
+            if (response.ok) {
+                syncedAny = true;
+            } else if (response.status === 401 || response.status === 419) {
+                authExpired = true;
+                remaining.push(item);
+            } else if (response.status >= 500) {
                 remaining.push(item);
             }
         } catch {
@@ -90,13 +105,47 @@ async function replayOfflineQueue() {
     }
 
     writeJson(QUEUE_KEY, remaining);
-    if (remaining.length === 0) {
+
+    if (authExpired) {
+        const banner = document.getElementById('offline-reminder-banner');
+        if (banner) {
+            banner.textContent = 'Sessão expirada durante o modo offline — recarregue ou inicie sessão para sincronizar as tomas pendentes.';
+            banner.classList.remove('hidden');
+        }
+        return;
+    }
+
+    if (syncedAny && remaining.length === 0) {
         window.location.reload();
     }
 }
 
+function renderOfflineSnapshot(root) {
+    if (navigator.onLine || !root) return;
+
+    const nucleusId = root.getAttribute('data-nucleus-id');
+    if (!nucleusId) return;
+
+    const snapshot = readJson(`${SNAPSHOT_PREFIX}${nucleusId}`, null);
+    if (!snapshot || !Array.isArray(snapshot.doses)) return;
+
+    const queue = readJson(QUEUE_KEY, []);
+    const queuedIds = new Set(Array.isArray(queue) ? queue.map((q) => String(q.dose_id)) : []);
+
+    snapshot.doses.forEach((dose) => {
+        const row = root.querySelector(`[data-dose-row-id="${dose.id}"]`);
+        const badge = row?.querySelector('[data-dose-badge]');
+        if (!badge) return;
+
+        if (queuedIds.has(String(dose.id))) {
+            badge.textContent = 'Pendente de sincronização';
+            badge.className = 'shrink-0 rounded-full px-3 py-1 text-xs font-semibold bg-warning-bg text-warning';
+        }
+    });
+}
+
 function checkLocalDoseReminders(root) {
-    if (navigator.onLine) return;
+    if (navigator.onLine && !window.__cdLiveDisconnected) return;
 
     const nucleusId = root.getAttribute('data-nucleus-id');
     if (!nucleusId) return;
@@ -142,16 +191,24 @@ export function initOfflineCache() {
     });
 
     updateOfflineBanner();
-    window.addEventListener('offline', updateOfflineBanner);
+    const homeRoot = document.querySelector('[data-snapshot-url]');
+
+    window.addEventListener('offline', () => {
+        updateOfflineBanner();
+        if (homeRoot) {
+            renderOfflineSnapshot(homeRoot);
+            checkLocalDoseReminders(homeRoot);
+        }
+    });
     window.addEventListener('online', () => {
         updateOfflineBanner();
         replayOfflineQueue();
     });
 
-    const homeRoot = document.querySelector('[data-snapshot-url]');
     if (homeRoot) {
         syncTodaySnapshot(homeRoot);
         replayOfflineQueue();
+        renderOfflineSnapshot(homeRoot);
 
         window.setInterval(() => checkLocalDoseReminders(homeRoot), 30000);
         checkLocalDoseReminders(homeRoot);
@@ -180,6 +237,9 @@ export function initOfflineCache() {
             if (btn) {
                 btn.disabled = true;
                 btn.textContent = 'Pendente de sincronização';
+            }
+            if (homeRoot) {
+                renderOfflineSnapshot(homeRoot);
             }
         });
     });

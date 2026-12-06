@@ -92,7 +92,10 @@ class ScheduleService
         });
 
         if ($updated->is_active) {
+            $this->pruneObsoletePendingDoses($updated, now());
             $this->materializeForDate($nucleus, now());
+        } else {
+            $this->pruneAllPendingFutureDoses($updated, now());
         }
 
         $this->invalidateCache($nucleus->id);
@@ -132,6 +135,8 @@ class ScheduleService
             })
             ->get();
 
+        $createdAny = false;
+
         foreach ($schedules as $schedule) {
             if (! $schedule->appliesOnDate($date)) {
                 continue;
@@ -141,7 +146,7 @@ class ScheduleService
                 foreach ($schedule->times_to_take ?? [] as $time) {
                     $scheduledFor = $date->copy()->setTimeFromTimeString((string) $time)->setSecond(0);
 
-                    DoseLog::firstOrCreate(
+                    $doseLog = DoseLog::createOrFirst(
                         [
                             'schedule_id' => $schedule->id,
                             'medication_id' => $medication->id,
@@ -152,8 +157,16 @@ class ScheduleService
                             'status' => DoseStatus::Pending,
                         ],
                     );
+
+                    if ($doseLog->wasRecentlyCreated) {
+                        $createdAny = true;
+                    }
                 }
             }
+        }
+
+        if ($createdAny) {
+            DashboardService::forgetForNucleus($nucleus->id);
         }
 
         return DoseLog::query()
@@ -221,6 +234,44 @@ class ScheduleService
         sort($normalized);
 
         return $normalized;
+    }
+
+    private function pruneAllPendingFutureDoses(Schedule $schedule, CarbonInterface $date): void
+    {
+        DoseLog::query()
+            ->where('schedule_id', $schedule->id)
+            ->where('status', DoseStatus::Pending)
+            ->where('scheduled_for', '>=', $date->copy()->startOfDay())
+            ->delete();
+    }
+
+    private function pruneObsoletePendingDoses(Schedule $schedule, CarbonInterface $date): void
+    {
+        $appliesToday = $schedule->appliesOnDate($date);
+        $validMedIds = $schedule->medications->pluck('id')->all();
+        $validTimestamps = [];
+
+        if ($appliesToday) {
+            foreach ($schedule->times_to_take ?? [] as $time) {
+                $validTimestamps[] = $date->copy()->setTimeFromTimeString((string) $time)->setSecond(0)->format('Y-m-d H:i:s');
+            }
+        }
+
+        $pendingLogs = DoseLog::query()
+            ->where('schedule_id', $schedule->id)
+            ->where('status', DoseStatus::Pending)
+            ->whereBetween('scheduled_for', [$date->copy()->startOfDay(), $date->copy()->endOfDay()])
+            ->get();
+
+        foreach ($pendingLogs as $log) {
+            $stillValid = $appliesToday
+                && in_array($log->medication_id, $validMedIds, true)
+                && in_array($log->scheduled_for->format('Y-m-d H:i:s'), $validTimestamps, true);
+
+            if (! $stillValid) {
+                $log->delete();
+            }
+        }
     }
 
     private function invalidateCache(int $nucleusId): void

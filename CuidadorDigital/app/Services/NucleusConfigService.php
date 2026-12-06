@@ -80,11 +80,13 @@ class NucleusConfigService
                 'max_limit' => $m->max_limit,
                 'is_active' => $m->is_active,
             ])->values()->all(),
-            'channels' => $nucleus->channels->where('is_active', true)->map(fn ($c): array => [
-                'channel_type' => $c->channel_type->value,
-                'label' => $c->label,
-                'address' => $c->address,
-            ])->values()->all(),
+            'channels' => $user->can('manageChannels', $nucleus)
+                ? $nucleus->channels->where('is_active', true)->map(fn ($c): array => [
+                    'channel_type' => $c->channel_type->value,
+                    'label' => $c->label,
+                    'address' => $c->address,
+                ])->values()->all()
+                : [],
         ];
     }
 }

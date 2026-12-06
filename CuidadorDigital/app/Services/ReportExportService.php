@@ -34,7 +34,7 @@ class ReportExportService
             fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, ['Relatório Cuidador Digital']);
-            fputcsv($handle, ['Núcleo', $nucleus->name]);
+            fputcsv($handle, ['Núcleo', $this->sanitizeCsvCell($nucleus->name)]);
             fputcsv($handle, ['Período', $from->format('d/m/Y').' a '.$to->format('d/m/Y')]);
             fputcsv($handle, ['Adesão (%)', $data['kpis']['adherence_pct'].'%']);
             fputcsv($handle, ['Tomas confirmadas', $data['kpis']['confirmed_doses']]);
@@ -46,7 +46,7 @@ class ReportExportService
             foreach ($data['dose_logs'] as $log) {
                 fputcsv($handle, [
                     $log->scheduled_for->format('d/m/Y H:i'),
-                    $log->medication?->name ?? '',
+                    $this->sanitizeCsvCell($log->medication?->name ?? ''),
                     $log->status->label(),
                     $log->consumed_dose ?? '',
                     $log->consumed_at?->format('d/m/Y H:i') ?? '',
@@ -58,10 +58,10 @@ class ReportExportService
             fputcsv($handle, ['Medicamento', 'Stock Atual', 'Stock Mínimo', 'Unidade', 'Estado', 'Validade']);
             foreach ($data['medications'] as $med) {
                 fputcsv($handle, [
-                    $med->name,
+                    $this->sanitizeCsvCell($med->name),
                     $med->total_quantity,
                     $med->min_quantity,
-                    $med->unit_type,
+                    $this->sanitizeCsvCell($med->unit_type),
                     $med->status->label(),
                     $med->expiry_date?->format('d/m/Y') ?? '',
                 ]);
@@ -73,9 +73,9 @@ class ReportExportService
             foreach ($data['metric_records'] as $record) {
                 fputcsv($handle, [
                     $record->recorded_at->format('d/m/Y H:i'),
-                    $record->metricConfig?->metric_type ?? '',
+                    $this->sanitizeCsvCell($record->metricConfig?->metric_type ?? ''),
                     $record->value,
-                    $record->unit,
+                    $this->sanitizeCsvCell($record->unit),
                     $record->is_irregular ? 'Sim' : 'Não',
                 ]);
             }
@@ -114,5 +114,14 @@ class ReportExportService
                 ->orderByDesc('recorded_at')
                 ->get(),
         ];
+    }
+
+    private function sanitizeCsvCell(string $value): string
+    {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }

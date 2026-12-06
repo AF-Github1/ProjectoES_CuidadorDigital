@@ -9,7 +9,6 @@ use App\Models\Nucleus;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class LocationService
@@ -49,9 +48,28 @@ class LocationService
             return $record->load('location');
         });
 
-        Cache::forget("dashboard:nucleus:{$nucleus->id}");
+        DashboardService::forgetForNucleus($nucleus->id);
 
         return $record;
+    }
+
+    /**
+     * @return Collection<int, LocationRecord>
+     */
+    public function historyForNucleus(
+        Nucleus $nucleus,
+        ?CarbonInterface $from = null,
+        ?CarbonInterface $to = null,
+        int $limit = 100,
+    ): Collection {
+        return LocationRecord::query()
+            ->with('location')
+            ->where('nucleus_id', $nucleus->id)
+            ->when($from !== null, fn ($query) => $query->where('recorded_at', '>=', $from))
+            ->when($to !== null, fn ($query) => $query->where('recorded_at', '<=', $to))
+            ->orderByDesc('recorded_at')
+            ->limit($limit)
+            ->get();
     }
 
     /**
