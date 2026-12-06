@@ -30,6 +30,10 @@ resource "aws_s3_object" "app_bundle" {
   key    = "releases/${var.project_name}-${filemd5(var.bundle_path)}.zip"
   source = var.bundle_path
   etag   = filemd5(var.bundle_path)
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # ---------------------------------------------------------------------------
@@ -53,6 +57,10 @@ resource "aws_elastic_beanstalk_application_version" "main" {
   key         = aws_s3_object.app_bundle.key
 
   depends_on = [aws_s3_object.app_bundle]
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_elastic_beanstalk_environment" "main" {
