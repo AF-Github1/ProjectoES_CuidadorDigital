@@ -25,6 +25,7 @@ class ConsumptionService
 {
     public function __construct(
         private readonly ScheduleService $scheduleService,
+        private readonly MedicationPackageService $packageService,
     ) {}
 
     public function confirmDose(
@@ -63,9 +64,13 @@ class ConsumptionService
 
             $dose = $consumedDose ?? (float) ($pivotDose ?? $medication->dosage_quantity);
 
-            $medication->total_quantity = max(0.0, round($medication->total_quantity - $dose, 2));
-            $medication->status = $medication->computeStatus();
-            $medication->save();
+            if ($this->packageService->consumeFromPackages($medication, $dose, $effectiveConsumedAt)) {
+                $medication->refresh();
+            } else {
+                $medication->total_quantity = max(0.0, round($medication->total_quantity - $dose, 2));
+                $medication->status = $medication->computeStatus();
+                $medication->save();
+            }
 
             $lockedLog->forceFill([
                 'status' => DoseStatus::Confirmed,

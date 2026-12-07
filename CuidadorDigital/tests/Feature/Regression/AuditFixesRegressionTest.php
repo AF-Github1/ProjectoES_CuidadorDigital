@@ -67,7 +67,7 @@ class AuditFixesRegressionTest extends TestCase
         $this->actingAs($caregiver)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Inserir código de convite')
+            ->assertSee('Escolher núcleo')
             ->assertDontSee('ou crie um núcleo');
     }
 
@@ -338,7 +338,11 @@ class AuditFixesRegressionTest extends TestCase
             'permission' => NucleusPermission::Basic,
         ]);
 
-        $export = $this->actingAs($basicCaregiver)->get(route('settings.export'))->assertOk()->getContent();
+        $export = $this->actingAs($basicCaregiver)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
+            ->get(route('settings.export'))
+            ->assertOk()
+            ->getContent();
         $this->assertStringNotContainsString('secret-path', (string) $export);
 
         Sanctum::actingAs($basicCaregiver);
@@ -479,11 +483,12 @@ class AuditFixesRegressionTest extends TestCase
         $this->assertSame('1955-06-10', $patient->fresh()->birth_date?->toDateString());
         $this->assertSame('Hipertensão controlada', $patient->fresh()->conditions);
 
-        // UC5 zero-medications inline quick-add form on /regimes/novo
+        // UC5 zero-medications inline quick-add modal on /regimes/novo
         $this->actingAs($patient)
             ->get(route('schedules.create'))
             ->assertOk()
-            ->assertSee('Adicionar primeiro medicamento rapidamente');
+            ->assertSee('+ Novo medicamento')
+            ->assertSee('Adicionar medicamento ao inventário');
 
         // Inventory renders full edit modals for medications & schedules
         $med = Medication::factory()->create(['nucleus_id' => $nucleus->id, 'name' => 'Antigo Nome']);

@@ -1,5 +1,5 @@
 <x-layouts.app title="Membros e permissões">
-    <div class="space-y-6">
+    <div id="members-live-region" data-partial-region="members" class="space-y-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-ink">Membros e permissões</h1>
@@ -44,7 +44,7 @@
                                     Super admin 🔒
                                 </span>
                             @elseif ($canManage)
-                                <form method="POST" action="{{ route('nuclei.members.update', [$nucleus, $member]) }}">
+                                <form method="POST" action="{{ route('nuclei.members.update', [$nucleus, $member]) }}" data-ajax-form>
                                     @csrf
                                     @method('PATCH')
                                     <select
@@ -96,6 +96,7 @@
                                         :action="route('nuclei.members.destroy', [$nucleus, $member])"
                                         method="DELETE"
                                         confirm-label="Remover"
+                                        ajax-partial="members"
                                     />
                                 @endif
                             @else

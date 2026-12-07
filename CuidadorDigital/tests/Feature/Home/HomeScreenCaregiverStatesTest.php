@@ -83,6 +83,7 @@ class HomeScreenCaregiverStatesTest extends TestCase
         ]);
 
         $this->actingAs($caregiver)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->get(route('home'))
             ->assertOk()
             ->assertSee('Ligar a Teresa')

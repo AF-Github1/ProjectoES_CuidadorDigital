@@ -25,6 +25,11 @@ class RegisterRequest extends FormRequest
             $updates['phone'] = trim($this->input('phone'));
         }
 
+        if (is_string($this->input('invite_token'))) {
+            $trimmedInvite = trim($this->input('invite_token'));
+            $updates['invite_token'] = $trimmedInvite === '' ? null : $trimmedInvite;
+        }
+
         if ($updates !== []) {
             $this->merge($updates);
         }

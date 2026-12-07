@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Services\ActiveNucleusResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -77,6 +78,12 @@ class LoginController extends Controller
         $pendingInviteToken = $request->session()->pull('pending_invite_token');
         if (is_string($pendingInviteToken) && $pendingInviteToken !== '' && Route::has('invites.show')) {
             return redirect()->route('invites.show', ['token' => $pendingInviteToken]);
+        }
+
+        if ($user->isCaregiver()) {
+            $request->session()->forget(ActiveNucleusResolver::SESSION_KEY);
+
+            return redirect()->route('nuclei.index');
         }
 
         return redirect()->intended(route('home'));

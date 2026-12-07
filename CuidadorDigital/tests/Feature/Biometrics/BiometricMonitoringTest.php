@@ -27,9 +27,10 @@ class BiometricMonitoringTest extends TestCase
             'user_id' => $editor->id,
         ]);
 
-        $this->actingAs($editor)->get(route('metrics.create'))->assertOk();
+        $this->actingAs($editor)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('metrics.create'))->assertOk();
 
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->post(route('metrics.store'), [
                 'metric_type' => 'Glicemia',
                 'unit' => 'mg/dL',
@@ -44,6 +45,7 @@ class BiometricMonitoringTest extends TestCase
         $this->assertSame(140.0, $config->max_limit);
 
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->patch(route('metrics.update', $config), [
                 'min_limit' => 75,
                 'max_limit' => 150,
@@ -64,8 +66,8 @@ class BiometricMonitoringTest extends TestCase
             'permission' => NucleusPermission::Basic,
         ]);
 
-        $this->actingAs($basic)->get(route('metrics.create'))->assertForbidden();
-        $this->actingAs($basic)->post(route('metrics.store'), [
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('metrics.create'))->assertForbidden();
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleus->id])->post(route('metrics.store'), [
             'metric_type' => 'Oxigénio',
             'unit' => '%',
             'min_limit' => 94,

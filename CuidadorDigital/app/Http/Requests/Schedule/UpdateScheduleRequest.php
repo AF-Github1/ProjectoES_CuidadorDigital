@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests\Schedule;
 
-use App\Models\Medication;
-use App\Models\Nucleus;
+use App\Http\Requests\Concerns\NormalizesScheduleInputs;
 use App\Models\Schedule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -11,6 +10,8 @@ use Illuminate\Validation\Validator;
 
 class UpdateScheduleRequest extends FormRequest
 {
+    use NormalizesScheduleInputs;
+
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -18,23 +19,7 @@ class UpdateScheduleRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $rawTimes = $this->input('times_to_take');
-
-        if (is_string($rawTimes)) {
-            $this->merge([
-                'times_to_take' => array_values(array_filter(
-                    array_map('trim', explode(',', $rawTimes)),
-                    static fn (string $v): bool => $v !== ''
-                )),
-            ]);
-        } elseif (is_array($rawTimes)) {
-            $this->merge([
-                'times_to_take' => array_values(array_filter(
-                    array_map(static fn ($v): string => trim((string) $v), $rawTimes),
-                    static fn (string $v): bool => $v !== ''
-                )),
-            ]);
-        }
+        $this->normalizeTimesToTake();
     }
 
     /**
@@ -64,28 +49,7 @@ class UpdateScheduleRequest extends FormRequest
     public function after(): array
     {
         return [
-            function (Validator $validator): void {
-                /** @var Nucleus|null $nucleus */
-                $nucleus = $this->attributes->get('current_nucleus');
-                $medicationIds = $this->input('medication_ids');
-
-                if ($nucleus === null || ! is_array($medicationIds) || $medicationIds === []) {
-                    return;
-                }
-
-                $ids = array_values(array_unique(array_map('intval', $medicationIds)));
-                $validCount = Medication::query()
-                    ->where('nucleus_id', $nucleus->id)
-                    ->whereIn('id', $ids)
-                    ->count();
-
-                if ($validCount !== count($ids)) {
-                    $validator->errors()->add(
-                        'medication_ids',
-                        'Um ou mais medicamentos selecionados não pertencem a este núcleo.'
-                    );
-                }
-            },
+            fn (Validator $validator) => $this->validateMedicationsBelongToNucleus($validator),
             function (Validator $validator): void {
                 if ($validator->errors()->hasAny(['start_date', 'end_date'])) {
                     return;

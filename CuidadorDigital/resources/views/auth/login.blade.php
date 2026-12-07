@@ -1,7 +1,7 @@
-<x-layouts.guest title="Iniciar sessão" :back-href="route('landing')">
-    <div class="card p-6 sm:p-7">
-        <div class="mb-6">
-            <h1 class="text-2xl font-bold tracking-tight text-ink">Iniciar sessão</h1>
+<x-layouts.guest title="Iniciar sessão" :back-href="route('landing')" :split="true">
+    <div class="space-y-6">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Iniciar sessão</h1>
             <p class="mt-1 text-sm text-ink-muted">Bem-vindo de volta</p>
         </div>
 
@@ -80,7 +80,7 @@
             </button>
         </form>
 
-        <p class="mt-6 text-center text-sm text-ink-muted">
+        <p class="text-center text-sm text-ink-muted">
             Ainda não tem conta?
             <a href="{{ route('register') }}" class="font-semibold text-brand hover:underline">Criar conta</a>
         </p>

@@ -65,6 +65,16 @@ class RegisterController extends Controller
         $sessionInviteToken = $request->session()->pull('pending_invite_token');
         $inviteToken = $validated['invite_token'] ?? $sessionInviteToken;
 
+        if (is_string($inviteToken) && $inviteToken !== '') {
+            try {
+                $this->inviteService->findValidByTokenOrCode($inviteToken);
+            } catch (InvalidInviteTokenException $e) {
+                return back()
+                    ->withInput($request->except('password', 'password_confirmation'))
+                    ->withErrors(['invite_token' => $e->getMessage()]);
+            }
+        }
+
         $user = $this->registrationService->register($validated);
 
         Auth::login($user);

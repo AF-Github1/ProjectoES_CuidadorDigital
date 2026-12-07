@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\NotificationStatus;
 use App\Models\Nucleus;
 use App\Services\ActiveNucleusResolver;
 use App\Services\NucleusHomeService;
@@ -21,7 +22,16 @@ class HomeController extends Controller
     {
         $user = $request->user();
         $activeNucleus = $this->nucleusResolver->resolve($user, $request);
-        $nuclei = $user->nuclei()->orderBy('nuclei.name')->get();
+        $nuclei = $user->nuclei()
+            ->with([
+                'patient',
+                'members' => fn ($q) => $q->where('user_id', $user->id),
+            ])
+            ->withCount([
+                'notifications as unread_notifications_count' => fn ($q) => $q->where('status', NotificationStatus::Unread->value),
+            ])
+            ->orderBy('nuclei.name')
+            ->get();
 
         $viewModel = $activeNucleus
             ? $this->homeService->buildViewModel($activeNucleus, $user)

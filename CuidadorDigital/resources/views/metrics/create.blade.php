@@ -1,5 +1,5 @@
 <x-layouts.app title="Métricas monitorizadas">
-    <div class="space-y-6">
+    <div id="metrics-live-region" data-partial-region="metrics" class="space-y-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-ink">Métricas biométricas</h1>
@@ -12,8 +12,9 @@
         </div>
 
         <!-- Create Metric Config Form -->
-        <form method="POST" action="{{ route('metrics.store') }}" data-submit-once class="card space-y-5 p-6" novalidate>
+        <form method="POST" action="{{ route('metrics.store') }}" data-submit-once data-ajax-partial="metrics" class="card space-y-5 p-6" novalidate>
             @csrf
+            <div data-form-error class="hidden rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2 text-xs font-medium text-danger"></div>
             <h2 class="text-base font-bold text-ink">Criar nova métrica</h2>
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -151,9 +152,10 @@
                                             <button type="button" data-modal-close class="rounded-lg p-1 text-sm font-semibold text-ink-muted hover:text-ink" aria-label="Fechar">✕</button>
                                         </div>
 
-                                        <form method="POST" action="{{ route('metrics.update', $config) }}" class="mt-4 space-y-4">
+                                        <form method="POST" action="{{ route('metrics.update', $config) }}" data-ajax-partial="metrics" class="mt-4 space-y-4">
                                             @csrf
                                             @method('PATCH')
+                                            <div data-form-error class="hidden rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2 text-xs font-medium text-danger"></div>
 
                                             <div>
                                                 <label for="edit-metric-type-{{ $config->id }}" class="form-label">Tipo de biométrica</label>
@@ -202,6 +204,7 @@
                                 :action="route('metrics.destroy', $config)"
                                 method="DELETE"
                                 confirm-label="Remover"
+                                ajax-partial="metrics"
                             />
                         </div>
                     @endforeach

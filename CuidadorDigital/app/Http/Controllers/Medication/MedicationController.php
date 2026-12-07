@@ -8,6 +8,7 @@ use App\Http\Requests\Medication\UpdateMedicationRequest;
 use App\Models\Medication;
 use App\Models\Nucleus;
 use App\Services\MedicationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,7 +26,12 @@ class MedicationController extends Controller
         $nucleus = $request->attributes->get('current_nucleus');
 
         $medications = $nucleus
-            ? $nucleus->medications()->orderBy('name')->get()
+            ? $nucleus->medications()
+                ->with(['packages' => fn ($q) => $q
+                    ->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'sealed' THEN 1 WHEN 'empty' THEN 2 WHEN 'expired' THEN 3 ELSE 4 END")
+                    ->orderByDesc('id')])
+                ->orderBy('name')
+                ->get()
             : collect();
 
         $schedules = $nucleus
@@ -55,19 +61,35 @@ class MedicationController extends Controller
         ]);
     }
 
-    public function store(StoreMedicationRequest $request): RedirectResponse
+    public function store(StoreMedicationRequest $request): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
         Gate::authorize('manageMedications', $nucleus);
 
         $medication = $this->medicationService->create($nucleus, $request->validated());
+        $message = "Medicamento {$medication->name} adicionado ao inventário.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'medication' => [
+                    'id' => $medication->id,
+                    'name' => $medication->name,
+                    'dosage_quantity' => $medication->dosage_quantity,
+                    'unit_type' => $medication->unit_type,
+                    'total_quantity' => $medication->total_quantity,
+                    'min_quantity' => $medication->min_quantity,
+                    'status' => $medication->status->value,
+                ],
+            ], 201);
+        }
 
         return redirect()
             ->route('inventory.index')
-            ->with('status', "Medicamento {$medication->name} adicionado ao inventário.");
+            ->with('status', $message);
     }
 
-    public function update(UpdateMedicationRequest $request, Medication $medication): RedirectResponse
+    public function update(UpdateMedicationRequest $request, Medication $medication): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
 
@@ -77,14 +99,30 @@ class MedicationController extends Controller
 
         Gate::authorize('manageMedications', $nucleus);
 
-        $this->medicationService->update($medication, $request->validated());
+        $updated = $this->medicationService->update($medication, $request->validated());
+        $message = "Medicamento {$updated->name} atualizado com sucesso.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'medication' => [
+                    'id' => $updated->id,
+                    'name' => $updated->name,
+                    'dosage_quantity' => $updated->dosage_quantity,
+                    'unit_type' => $updated->unit_type,
+                    'total_quantity' => $updated->total_quantity,
+                    'min_quantity' => $updated->min_quantity,
+                    'status' => $updated->status->value,
+                ],
+            ]);
+        }
 
         return redirect()
             ->route('inventory.index')
-            ->with('status', "Medicamento {$medication->name} atualizado com sucesso.");
+            ->with('status', $message);
     }
 
-    public function destroy(Request $request, Medication $medication): RedirectResponse
+    public function destroy(Request $request, Medication $medication): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
 
@@ -94,23 +132,20 @@ class MedicationController extends Controller
 
         Gate::authorize('manageMedications', $nucleus);
 
+        $id = $medication->id;
         $name = $medication->name;
         $this->medicationService->delete($medication);
+        $message = "Medicamento {$name} removido do inventário.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'deleted_id' => $id,
+            ]);
+        }
 
         return redirect()
             ->route('inventory.index')
-            ->with('status', "Medicamento {$name} removido do inventário.");
-    }
-
-    private function requireNucleus(Request $request): Nucleus
-    {
-        /** @var Nucleus|null $nucleus */
-        $nucleus = $request->attributes->get('current_nucleus');
-
-        if ($nucleus === null) {
-            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
-        }
-
-        return $nucleus;
+            ->with('status', $message);
     }
 }

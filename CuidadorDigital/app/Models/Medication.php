@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MedicationPackageStatus;
 use App\Enums\MedicationStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Medication extends Model
 {
     use HasFactory;
+
+    /**
+     * Unit types whose opened shelf-life alert threshold is 3 months (instead of 1 year for pills/solids).
+     *
+     * @var list<string>
+     */
+    public const SHORT_SHELF_LIFE_UNITS = [
+        'ml',
+        'gotas',
+        'xarope',
+        'colírio',
+        'colirio',
+        'creme',
+        'pomada',
+        'gel',
+        'suspensão',
+        'suspensao',
+        'líquido',
+        'liquido',
+        'spray',
+        'ampolas',
+    ];
 
     /**
      * @var list<string>
@@ -51,6 +74,11 @@ class Medication extends Model
         return $this->belongsTo(Nucleus::class);
     }
 
+    public function packages(): HasMany
+    {
+        return $this->hasMany(MedicationPackage::class);
+    }
+
     public function schedules(): BelongsToMany
     {
         return $this->belongsToMany(Schedule::class, 'medication_schedules')
@@ -61,6 +89,56 @@ class Medication extends Model
     public function doseLogs(): HasMany
     {
         return $this->hasMany(DoseLog::class);
+    }
+
+    public function isShortShelfLifeAfterOpening(): bool
+    {
+        $unit = mb_strtolower(trim((string) $this->unit_type));
+        foreach (self::SHORT_SHELF_LIFE_UNITS as $keyword) {
+            if ($unit === $keyword || str_contains($unit, $keyword)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function openedAlertMonths(): int
+    {
+        return $this->isShortShelfLifeAfterOpening() ? 3 : 12;
+    }
+
+    public function openedAlertPeriodLabel(): string
+    {
+        return $this->openedAlertMonths() === 3 ? '3 meses' : '1 ano';
+    }
+
+    public function defaultPackageType(): string
+    {
+        $unit = mb_strtolower(trim((string) $this->unit_type));
+
+        return match (true) {
+            in_array($unit, ['ml', 'xarope', 'suspensão', 'suspensao', 'líquido', 'liquido'], true) => 'frasco',
+            in_array($unit, ['gotas', 'colírio', 'colirio'], true) => 'conta-gotas',
+            in_array($unit, ['creme', 'pomada', 'gel'], true) => 'bisnaga',
+            $unit === 'spray' => 'spray',
+            $unit === 'ampolas' => 'ampolas',
+            default => 'caixa',
+        };
+    }
+
+    public function activeOpenPackage(): ?MedicationPackage
+    {
+        if ($this->relationLoaded('packages')) {
+            return $this->packages->first(
+                fn (MedicationPackage $pkg): bool => $pkg->status === MedicationPackageStatus::Open
+            );
+        }
+
+        return $this->packages()
+            ->where('status', MedicationPackageStatus::Open->value)
+            ->orderByDesc('id')
+            ->first();
     }
 
     public function computeStatus(): MedicationStatus
@@ -82,7 +160,9 @@ class Medication extends Model
 
     public function isOpenTooLong(): bool
     {
-        return $this->opened_at !== null && $this->opened_at->lte(now()->subYear());
+        $months = $this->openedAlertMonths();
+
+        return $this->opened_at !== null && $this->opened_at->lte(now()->startOfDay()->subMonths($months));
     }
 
     public function stockPercentage(): int

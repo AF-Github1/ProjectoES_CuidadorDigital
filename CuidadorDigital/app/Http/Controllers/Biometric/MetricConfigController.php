@@ -8,6 +8,7 @@ use App\Http\Requests\Biometric\UpdateMetricConfigRequest;
 use App\Models\MetricConfig;
 use App\Models\Nucleus;
 use App\Services\BiometricService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -35,19 +36,27 @@ class MetricConfigController extends Controller
         ]);
     }
 
-    public function store(StoreMetricConfigRequest $request): RedirectResponse
+    public function store(StoreMetricConfigRequest $request): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
         Gate::authorize('manageMetrics', $nucleus);
 
         $config = $this->biometricService->createConfig($nucleus, $request->validated());
+        $message = "Métrica {$config->metric_type} configurada com sucesso.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'metric_config_id' => $config->id,
+            ], 201);
+        }
 
         return redirect()
             ->route('metrics.create')
-            ->with('status', "Métrica {$config->metric_type} configurada com sucesso.");
+            ->with('status', $message);
     }
 
-    public function update(UpdateMetricConfigRequest $request, MetricConfig $metricConfig): RedirectResponse
+    public function update(UpdateMetricConfigRequest $request, MetricConfig $metricConfig): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
 
@@ -59,12 +68,19 @@ class MetricConfigController extends Controller
 
         $this->biometricService->updateConfig($metricConfig, $request->validated());
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Configuração da métrica atualizada.',
+                'metric_config_id' => $metricConfig->id,
+            ]);
+        }
+
         return redirect()
             ->route('metrics.create')
             ->with('status', 'Configuração da métrica atualizada.');
     }
 
-    public function destroy(Request $request, MetricConfig $metricConfig): RedirectResponse
+    public function destroy(Request $request, MetricConfig $metricConfig): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
 
@@ -74,22 +90,18 @@ class MetricConfigController extends Controller
 
         Gate::authorize('manageMetrics', $nucleus);
 
+        $id = $metricConfig->id;
         $this->biometricService->deleteConfig($metricConfig);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Métrica removida com sucesso.',
+                'deleted_id' => $id,
+            ]);
+        }
 
         return redirect()
             ->route('metrics.create')
             ->with('status', 'Métrica removida com sucesso.');
-    }
-
-    private function requireNucleus(Request $request): Nucleus
-    {
-        /** @var Nucleus|null $nucleus */
-        $nucleus = $request->attributes->get('current_nucleus');
-
-        if ($nucleus === null) {
-            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
-        }
-
-        return $nucleus;
     }
 }

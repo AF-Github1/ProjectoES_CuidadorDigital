@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ChannelType;
 use App\Enums\DeviceStatus;
 use App\Enums\DoseStatus;
+use App\Enums\MedicationPackageStatus;
 use App\Enums\MedicationStatus;
 use App\Enums\NotificationSeverity;
 use App\Enums\NotificationStatus;
@@ -16,6 +17,7 @@ use App\Models\DoseLog;
 use App\Models\Location;
 use App\Models\LocationRecord;
 use App\Models\Medication;
+use App\Models\MedicationPackage;
 use App\Models\MetricConfig;
 use App\Models\MetricRecord;
 use App\Models\Nucleus;
@@ -169,6 +171,56 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Tomar após o lanche.',
             ],
         );
+
+        // Seed physical package instances for each demo medication (idempotent)
+        if ($benuron->packages()->count() === 0) {
+            MedicationPackage::create([
+                'medication_id' => $benuron->id,
+                'label' => 'Caixa #1',
+                'package_type' => 'caixa',
+                'initial_quantity' => 20.00,
+                'remaining_quantity' => 4.00,
+                'status' => MedicationPackageStatus::Open,
+                'expiry_date' => '2027-03-31',
+                'opened_at' => now()->subDays(14)->toDateString(),
+            ]);
+            MedicationPackage::create([
+                'medication_id' => $benuron->id,
+                'label' => 'Caixa #2',
+                'package_type' => 'caixa',
+                'initial_quantity' => 20.00,
+                'remaining_quantity' => 20.00,
+                'status' => MedicationPackageStatus::Sealed,
+                'expiry_date' => '2027-06-30',
+                'opened_at' => null,
+            ]);
+        }
+
+        if ($omeprazol->packages()->count() === 0) {
+            MedicationPackage::create([
+                'medication_id' => $omeprazol->id,
+                'label' => 'Caixa #1',
+                'package_type' => 'caixa',
+                'initial_quantity' => 28.00,
+                'remaining_quantity' => 18.00,
+                'status' => MedicationPackageStatus::Open,
+                'expiry_date' => '2027-09-30',
+                'opened_at' => now()->subDays(14)->toDateString(),
+            ]);
+        }
+
+        if ($brufen->packages()->count() === 0) {
+            MedicationPackage::create([
+                'medication_id' => $brufen->id,
+                'label' => 'Caixa #1',
+                'package_type' => 'caixa',
+                'initial_quantity' => 20.00,
+                'remaining_quantity' => 5.00,
+                'status' => MedicationPackageStatus::Open,
+                'expiry_date' => '2027-01-31',
+                'opened_at' => now()->subDays(14)->toDateString(),
+            ]);
+        }
 
         $allDays = [0, 1, 2, 3, 4, 5, 6];
         $startDate = now()->subDays(7)->toDateString();

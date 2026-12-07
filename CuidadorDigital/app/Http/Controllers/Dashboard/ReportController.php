@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\Nucleus;
 use App\Services\ReportExportService;
 use App\Support\DateRangeResolver;
 use Illuminate\Http\RedirectResponse;
@@ -39,11 +38,5 @@ class ReportController extends Controller
         [$from, $to] = DateRangeResolver::resolve($request);
 
         return view('dashboard.report', $this->reportExportService->buildVisualReportData($nucleus, $from, $to));
-    }
-
-    private function currentNucleus(Request $request): ?Nucleus
-    {
-        /** @var Nucleus|null $nucleus */
-        return $request->attributes->get('current_nucleus');
     }
 }

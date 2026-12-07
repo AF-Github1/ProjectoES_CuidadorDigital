@@ -8,6 +8,7 @@ use App\Http\Requests\Schedule\UpdateScheduleRequest;
 use App\Models\Nucleus;
 use App\Models\Schedule;
 use App\Services\ScheduleService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -35,19 +36,26 @@ class ScheduleController extends Controller
         ]);
     }
 
-    public function store(StoreScheduleRequest $request): RedirectResponse
+    public function store(StoreScheduleRequest $request): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
         Gate::authorize('manageSchedules', $nucleus);
 
-        $this->scheduleService->create($nucleus, $request->validated());
+        $schedule = $this->scheduleService->create($nucleus, $request->validated());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Regime de medicação criado com sucesso.',
+                'schedule_id' => $schedule->id,
+            ], 201);
+        }
 
         return redirect()
             ->route('inventory.index', ['tab' => 'regimes'])
             ->with('status', 'Regime de medicação criado com sucesso.');
     }
 
-    public function update(UpdateScheduleRequest $request, Schedule $schedule): RedirectResponse
+    public function update(UpdateScheduleRequest $request, Schedule $schedule): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
 
@@ -57,14 +65,22 @@ class ScheduleController extends Controller
 
         Gate::authorize('manageSchedules', $nucleus);
 
-        $this->scheduleService->update($schedule, $request->validated());
+        $updated = $this->scheduleService->update($schedule, $request->validated());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Regime atualizado com sucesso.',
+                'schedule_id' => $updated->id,
+                'is_active' => $updated->is_active,
+            ]);
+        }
 
         return redirect()
             ->route('inventory.index', ['tab' => 'regimes'])
             ->with('status', 'Regime atualizado com sucesso.');
     }
 
-    public function destroy(Request $request, Schedule $schedule): RedirectResponse
+    public function destroy(Request $request, Schedule $schedule): RedirectResponse|JsonResponse
     {
         $nucleus = $this->requireNucleus($request);
 
@@ -74,22 +90,18 @@ class ScheduleController extends Controller
 
         Gate::authorize('manageSchedules', $nucleus);
 
+        $id = $schedule->id;
         $this->scheduleService->delete($schedule);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Regime removido com sucesso.',
+                'deleted_id' => $id,
+            ]);
+        }
 
         return redirect()
             ->route('inventory.index', ['tab' => 'regimes'])
             ->with('status', 'Regime removido com sucesso.');
-    }
-
-    private function requireNucleus(Request $request): Nucleus
-    {
-        /** @var Nucleus|null $nucleus */
-        $nucleus = $request->attributes->get('current_nucleus');
-
-        if ($nucleus === null) {
-            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
-        }
-
-        return $nucleus;
     }
 }

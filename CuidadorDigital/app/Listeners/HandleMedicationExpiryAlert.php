@@ -27,19 +27,27 @@ class HandleMedicationExpiryAlert implements ShouldQueue
             return;
         }
 
+        $package = $event->package?->fresh();
         $isExpired = $event->reason === 'expired';
         $type = $isExpired ? NotificationType::MedicationExpired : NotificationType::MedicationOpenTooLong;
 
-        $escapedName = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $medication->name);
-        $expectedMessage = $isExpired
-            ? "O medicamento {$escapedName} ultrapassou a data de validade."
-            : "A embalagem de {$escapedName} está aberta há mais de 1 ano.";
+        $periodLabel = $package !== null
+            ? ($package->openAlertMonths() === 3 ? '3 meses' : '1 ano')
+            : $medication->openedAlertPeriodLabel();
+
+        $pkgSuffix = $package !== null ? " ({$package->displayLabel()})" : '';
+
+        $message = $isExpired
+            ? "O medicamento {$medication->name}{$pkgSuffix} ultrapassou a data de validade."
+            : "A embalagem de {$medication->name}{$pkgSuffix} está aberta há mais de {$periodLabel}.";
+
+        $escapedMessage = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $message);
 
         $alreadyAlerted = NucleusNotification::query()
             ->where('nucleus_id', $medication->nucleus_id)
             ->where('event_type', $type->value)
             ->unresolved()
-            ->where('message', 'like', $expectedMessage)
+            ->where('message', 'like', $escapedMessage)
             ->exists();
 
         if ($alreadyAlerted) {
@@ -49,17 +57,13 @@ class HandleMedicationExpiryAlert implements ShouldQueue
         $alreadyAlertedToday = NucleusNotification::query()
             ->where('nucleus_id', $medication->nucleus_id)
             ->where('event_type', $type->value)
-            ->where('message', 'like', $expectedMessage)
+            ->where('message', 'like', $escapedMessage)
             ->whereDate('occurred_at', now()->toDateString())
             ->exists();
 
         if ($alreadyAlertedToday) {
             return;
         }
-
-        $message = $isExpired
-            ? "O medicamento {$medication->name} ultrapassou a data de validade."
-            : "A embalagem de {$medication->name} está aberta há mais de 1 ano.";
 
         $this->alertPipeline->recordAndDispatch(
             nucleus: $medication->nucleus,

@@ -24,10 +24,11 @@ class MedicationInventoryTest extends TestCase
             'user_id' => $editor->id,
         ]);
 
-        $this->actingAs($editor)->get(route('inventory.index'))->assertOk();
-        $this->actingAs($editor)->get(route('inventory.create'))->assertOk();
+        $this->actingAs($editor)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('inventory.index'))->assertOk();
+        $this->actingAs($editor)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('inventory.create'))->assertOk();
 
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->post(route('inventory.store'), [
                 'name' => 'Ben-u-ron 1000 mg',
                 'dosage_quantity' => 1,
@@ -48,18 +49,21 @@ class MedicationInventoryTest extends TestCase
 
         // Update stock to low_stock
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->patch(route('inventory.update', $medication), ['total_quantity' => 4])
             ->assertRedirect(route('inventory.index'));
         $this->assertSame(MedicationStatus::LowStock, $medication->fresh()->status);
 
         // Update stock to out_of_stock
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->patch(route('inventory.update', $medication), ['total_quantity' => 0])
             ->assertRedirect(route('inventory.index'));
         $this->assertSame(MedicationStatus::OutOfStock, $medication->fresh()->status);
 
         // Update expiry to past -> expired
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->patch(route('inventory.update', $medication), [
                 'total_quantity' => 15,
                 'expiry_date' => now()->subDay()->toDateString(),
@@ -69,6 +73,7 @@ class MedicationInventoryTest extends TestCase
 
         // Delete medication
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->delete(route('inventory.destroy', $medication))
             ->assertRedirect(route('inventory.index'));
         $this->assertDatabaseMissing('medications', ['id' => $medication->id]);
@@ -87,17 +92,17 @@ class MedicationInventoryTest extends TestCase
         $medA = Medication::factory()->create(['nucleus_id' => $nucleusA->id]);
 
         // Basic can view inventory, cannot create/update/delete
-        $this->actingAs($basic)->get(route('inventory.index'))->assertOk();
-        $this->actingAs($basic)->get(route('inventory.create'))->assertForbidden();
-        $this->actingAs($basic)->post(route('inventory.store'), [
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleusA->id])->get(route('inventory.index'))->assertOk();
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleusA->id])->get(route('inventory.create'))->assertForbidden();
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleusA->id])->post(route('inventory.store'), [
             'name' => 'Teste',
             'dosage_quantity' => 1,
             'unit_type' => 'comprimidos',
             'total_quantity' => 10,
             'min_quantity' => 2,
         ])->assertForbidden();
-        $this->actingAs($basic)->patch(route('inventory.update', $medA), ['total_quantity' => 2])->assertForbidden();
-        $this->actingAs($basic)->delete(route('inventory.destroy', $medA))->assertForbidden();
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleusA->id])->patch(route('inventory.update', $medA), ['total_quantity' => 2])->assertForbidden();
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleusA->id])->delete(route('inventory.destroy', $medA))->assertForbidden();
 
         // Editor of Nucleus B cannot update or delete Medication from Nucleus A
         $editorB = User::factory()->caregiver()->create();
@@ -108,9 +113,11 @@ class MedicationInventoryTest extends TestCase
         ]);
 
         $this->actingAs($editorB)
+            ->withSession(['active_nucleus_id' => $nucleusB->id])
             ->patch(route('inventory.update', $medA), ['total_quantity' => 1])
             ->assertForbidden();
         $this->actingAs($editorB)
+            ->withSession(['active_nucleus_id' => $nucleusB->id])
             ->delete(route('inventory.destroy', $medA))
             ->assertForbidden();
     }

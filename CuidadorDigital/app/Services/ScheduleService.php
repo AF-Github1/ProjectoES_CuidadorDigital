@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\Log;
 
 class ScheduleService
 {
+    public function __construct(
+        private readonly MedicationPackageService $packageService,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -143,6 +147,9 @@ class ScheduleService
             }
 
             foreach ($schedule->medications as $medication) {
+                // System-side opening: once an associated active regime has started, open the most recent sealed package if none is open.
+                $this->packageService->ensureOpenPackage($medication, $date);
+
                 foreach ($schedule->times_to_take ?? [] as $time) {
                     $scheduledFor = $date->copy()->setTimeFromTimeString((string) $time)->setSecond(0);
 

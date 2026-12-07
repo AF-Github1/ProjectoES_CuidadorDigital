@@ -7,6 +7,7 @@
     'confirmLabel' => 'Confirmar',
     'cancelLabel' => 'Cancelar',
     'confirmVariant' => 'danger',
+    'ajaxPartial' => null,
 ])
 
 @php
@@ -45,7 +46,7 @@
             <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
                 <button type="button" data-modal-close class="btn btn-ghost">{{ $cancelLabel }}</button>
 
-                <form method="POST" action="{{ $action }}" data-submit-once>
+                <form method="POST" action="{{ $action }}" data-submit-once @if ($ajaxPartial) data-ajax-partial="{{ $ajaxPartial }}" @endif>
                     @csrf
                     @if (strtoupper($method) !== 'POST')
                         @method($method)

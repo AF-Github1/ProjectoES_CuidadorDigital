@@ -23,8 +23,16 @@ class ActiveNucleusResolver
             if ($nucleus !== null) {
                 return $nucleus;
             }
+
+            $request->session()->forget(self::SESSION_KEY);
         }
 
+        // Caregivers must always choose a nucleus explicitly from their nuclei list.
+        if ($user->isCaregiver()) {
+            return null;
+        }
+
+        // Patients belong to a single nucleus and enter it automatically.
         $fallback = $user->nuclei()
             ->orderBy('nuclei.id')
             ->first();
@@ -45,5 +53,10 @@ class ActiveNucleusResolver
         }
 
         $request->session()->put(self::SESSION_KEY, $nucleus->id);
+    }
+
+    public function clear(Request $request): void
+    {
+        $request->session()->forget(self::SESSION_KEY);
     }
 }

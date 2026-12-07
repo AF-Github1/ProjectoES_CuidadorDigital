@@ -27,9 +27,10 @@ class ScheduleManagementTest extends TestCase
         $med1 = Medication::factory()->create(['nucleus_id' => $nucleus->id, 'name' => 'Ben-u-ron']);
         $med2 = Medication::factory()->create(['nucleus_id' => $nucleus->id, 'name' => 'Omeprazol']);
 
-        $this->actingAs($editor)->get(route('schedules.create'))->assertOk();
+        $this->actingAs($editor)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('schedules.create'))->assertOk();
 
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->post(route('schedules.store'), [
                 'label' => 'Pequeno-almoço',
                 'medication_ids' => [$med1->id, $med2->id],
@@ -59,6 +60,7 @@ class ScheduleManagementTest extends TestCase
 
         // Past start_date -> 422 via JSON
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleusA->id])
             ->postJson(route('schedules.store'), [
                 'medication_ids' => [$medA->id],
                 'times_to_take' => ['08:30'],
@@ -70,6 +72,7 @@ class ScheduleManagementTest extends TestCase
 
         // Cross-nucleus medication ID -> 422
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleusA->id])
             ->postJson(route('schedules.store'), [
                 'medication_ids' => [$medB->id],
                 'times_to_take' => ['08:30'],
@@ -92,13 +95,13 @@ class ScheduleManagementTest extends TestCase
         $med = Medication::factory()->create(['nucleus_id' => $nucleus->id]);
         $schedule = Schedule::factory()->create(['nucleus_id' => $nucleus->id]);
 
-        $this->actingAs($basic)->get(route('schedules.create'))->assertForbidden();
-        $this->actingAs($basic)->post(route('schedules.store'), [
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('schedules.create'))->assertForbidden();
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleus->id])->post(route('schedules.store'), [
             'medication_ids' => [$med->id],
             'times_to_take' => ['09:00'],
             'week_days' => [1],
             'start_date' => now()->toDateString(),
         ])->assertForbidden();
-        $this->actingAs($basic)->delete(route('schedules.destroy', $schedule))->assertForbidden();
+        $this->actingAs($basic)->withSession(['active_nucleus_id' => $nucleus->id])->delete(route('schedules.destroy', $schedule))->assertForbidden();
     }
 }

@@ -24,6 +24,7 @@ class MigrationsTest extends TestCase
             'invite_links',
             'channels',
             'medications',
+            'medication_packages',
             'schedules',
             'medication_schedules',
             'dose_logs',
@@ -327,11 +328,13 @@ class MigrationsTest extends TestCase
 
     public function test_migrations_rollback_and_reapply_without_errors(): void
     {
-        $this->assertSame(0, Artisan::call('migrate:rollback', ['--step' => 12]));
+        $this->assertSame(0, Artisan::call('migrate:rollback', ['--step' => 13]));
+        $this->assertFalse(Schema::hasTable('medication_packages'));
         $this->assertFalse(Schema::hasTable('notifications'));
         $this->assertFalse(Schema::hasTable('users'));
 
         $this->assertSame(0, Artisan::call('migrate'));
+        $this->assertTrue(Schema::hasTable('medication_packages'));
         $this->assertTrue(Schema::hasTable('notifications'));
         $this->assertTrue(Schema::hasTable('users'));
     }

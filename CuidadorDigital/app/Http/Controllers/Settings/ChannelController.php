@@ -80,15 +80,4 @@ class ChannelController extends Controller
             ->route('settings.channels.index')
             ->with('status', 'Canal externo removido.');
     }
-
-    private function requireNucleus(Request $request): Nucleus
-    {
-        /** @var Nucleus|null $nucleus */
-        $nucleus = $request->attributes->get('current_nucleus');
-        if ($nucleus === null) {
-            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
-        }
-
-        return $nucleus;
-    }
 }

@@ -24,12 +24,13 @@ class SettingsAndChannelsTest extends TestCase
             'user_id' => $fullAdmin->id,
         ]);
 
-        $this->actingAs($fullAdmin)->get(route('settings.index'))->assertOk();
-        $this->actingAs($fullAdmin)->get(route('settings.notifications.edit'))->assertOk();
-        $this->actingAs($fullAdmin)->get(route('settings.members.index'))->assertOk();
-        $this->actingAs($fullAdmin)->get(route('settings.invites.index'))->assertOk();
+        $this->actingAs($fullAdmin)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('settings.index'))->assertOk();
+        $this->actingAs($fullAdmin)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('settings.notifications.edit'))->assertOk();
+        $this->actingAs($fullAdmin)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('settings.members.index'))->assertOk();
+        $this->actingAs($fullAdmin)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('settings.invites.index'))->assertOk();
 
         $this->actingAs($fullAdmin)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->patch(route('settings.notifications.update'), [
                 'nucleus_name' => 'Núcleo Atualizado',
                 'notification_interval_minutes' => 15,
@@ -55,6 +56,7 @@ class SettingsAndChannelsTest extends TestCase
         ]);
 
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->patch(route('settings.notifications.update'), [
                 'notification_interval_minutes' => 20,
                 'notification_retries' => 2,
@@ -62,9 +64,10 @@ class SettingsAndChannelsTest extends TestCase
             ])
             ->assertForbidden();
 
-        $this->actingAs($editor)->get(route('settings.channels.index'))->assertOk();
+        $this->actingAs($editor)->withSession(['active_nucleus_id' => $nucleus->id])->get(route('settings.channels.index'))->assertOk();
 
         $this->actingAs($editor)
+            ->withSession(['active_nucleus_id' => $nucleus->id])
             ->post(route('settings.channels.store'), [
                 'channel_type' => ChannelType::Email->value,
                 'label' => 'Família',

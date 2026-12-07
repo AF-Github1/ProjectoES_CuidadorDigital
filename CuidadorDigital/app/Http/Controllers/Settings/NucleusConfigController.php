@@ -45,15 +45,4 @@ class NucleusConfigController extends Controller
             ->route('settings.notifications.edit')
             ->with('status', 'Configurações de notificações atualizadas com sucesso.');
     }
-
-    private function requireNucleus(Request $request): Nucleus
-    {
-        /** @var Nucleus|null $nucleus */
-        $nucleus = $request->attributes->get('current_nucleus');
-        if ($nucleus === null) {
-            abort(403, 'Não existe nenhum núcleo ativo selecionado.');
-        }
-
-        return $nucleus;
-    }
 }

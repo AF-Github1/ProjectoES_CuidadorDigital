@@ -5,18 +5,65 @@
 
 <x-layouts.app title="Início">
     @if (! $activeNucleus)
-        <!-- Onboarding for Caregiver without Nucleus -->
-        <div class="mx-auto max-w-lg space-y-6 py-6">
+        <!-- Caregiver Nuclei List Hub & Invite Code Onboarding -->
+        <div class="space-y-6 py-2">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-ink">
                     Olá, {{ \Illuminate\Support\Str::before($user->name, ' ') }}
                 </h1>
                 <p class="mt-1 text-sm text-ink-muted">
-                    Ainda não está associado(a) a nenhum núcleo de cuidados.
+                    @if ($nuclei->isNotEmpty())
+                        Selecione o núcleo que pretende acompanhar ou associe-se a outro com código de convite.
+                    @else
+                        Ainda não está associado(a) a nenhum núcleo de cuidados.
+                    @endif
                 </p>
             </div>
 
-            <div class="card space-y-4 p-6">
+            @if ($nuclei->isNotEmpty())
+                <section class="grid gap-4 md:grid-cols-2">
+                    @foreach ($nuclei as $nucleus)
+                        @php
+                            $membership = $nucleus->members->first();
+                            $unread = (int) ($nucleus->unread_notifications_count ?? 0);
+                        @endphp
+                        <article class="card flex flex-col justify-between gap-4 p-5">
+                            <div class="space-y-2">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h2 class="truncate text-lg font-bold text-ink">{{ $nucleus->name }}</h2>
+                                        @if ($nucleus->patient)
+                                            <p class="mt-0.5 text-xs text-ink-muted">
+                                                Utente: <span class="font-semibold text-ink">{{ $nucleus->patient->name }}</span>
+                                            </p>
+                                        @endif
+                                    </div>
+                                    @if ($unread > 0)
+                                        <span class="shrink-0 rounded-full bg-danger px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
+                                            {{ $unread }} {{ $unread === 1 ? 'alerta' : 'alertas' }}
+                                        </span>
+                                    @endif
+                                </div>
+                                @if ($membership)
+                                    <span class="inline-flex rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">
+                                        {{ $membership->permissionLabel() }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <form method="POST" action="{{ route('nucleus.switch') }}">
+                                @csrf
+                                <input type="hidden" name="nucleus_id" value="{{ $nucleus->id }}">
+                                <button type="submit" class="btn btn-primary w-full">
+                                    Entrar no núcleo &rarr;
+                                </button>
+                            </form>
+                        </article>
+                    @endforeach
+                </section>
+            @endif
+
+            <div class="card max-w-xl space-y-4 p-6">
                 <h2 class="text-base font-bold text-ink">Entrar num núcleo com código de convite</h2>
                 <p class="text-sm text-ink-muted">
                     Peça ao utente ou ao administrador do núcleo um código (ex: <span class="font-mono font-semibold text-ink">CD-XXXX-XXXX</span>) ou clique no link de convite recebido.
@@ -70,6 +117,8 @@
         @endphp
 
         <div
+            id="home-live-region"
+            data-partial-region="home"
             data-live-home
             data-nucleus-id="{{ $activeNucleus->id }}"
             data-snapshot-url="{{ route('nuclei.today-snapshot', $activeNucleus) }}"

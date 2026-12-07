@@ -14,6 +14,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LiveStateController;
 use App\Http\Controllers\Medication\DoseConfirmationController;
 use App\Http\Controllers\Medication\MedicationController;
+use App\Http\Controllers\Medication\MedicationPackageController;
 use App\Http\Controllers\Medication\ScheduleController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Nucleus\InviteController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Nucleus\NucleusMemberController;
 use App\Http\Controllers\Settings\ChannelController;
 use App\Http\Controllers\Settings\NucleusConfigController;
 use App\Http\Controllers\Settings\SettingsController;
+use App\Http\Controllers\Settings\SuperAdminAccountController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +57,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
     Route::get('/inicio', [HomeController::class, 'index'])->name('home');
+    Route::get('/nucleos', [ActiveNucleusController::class, 'index'])->name('nuclei.index');
     Route::post('/nucleo/selecionar', [ActiveNucleusController::class, 'store'])->name('nucleus.switch');
 
     Route::post('/convites/codigo', [InviteController::class, 'acceptByCode'])->name('invites.accept-code');
@@ -70,11 +73,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard/relatorio', [ReportController::class, 'visual'])->name('dashboard.export.visual');
 
         Route::get('/notificacoes', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::patch('/notificacoes/lote', [NotificationController::class, 'bulkUpdate'])->name('notifications.bulk-update');
         Route::patch('/notificacoes/{notification}', [NotificationController::class, 'update'])
             ->whereNumber('notification')
             ->name('notifications.update');
 
         Route::get('/definicoes', [SettingsController::class, 'index'])->name('settings.index');
+        Route::get('/definicoes/conta-utente', [SuperAdminAccountController::class, 'edit'])->name('settings.patient-account.edit');
+        Route::patch('/definicoes/conta-utente', [SuperAdminAccountController::class, 'update'])->name('settings.patient-account.update');
         Route::get('/definicoes/notificacoes', [NucleusConfigController::class, 'edit'])->name('settings.notifications.edit');
         Route::patch('/definicoes/notificacoes', [NucleusConfigController::class, 'update'])->name('settings.notifications.update');
         Route::get('/definicoes/membros', [NucleusMemberController::class, 'index'])->name('settings.members.index');
@@ -98,6 +104,18 @@ Route::middleware('auth')->group(function () {
         Route::delete('/inventario/{medication}', [MedicationController::class, 'destroy'])
             ->whereNumber('medication')
             ->name('inventory.destroy');
+
+        Route::post('/inventario/{medication}/embalagens', [MedicationPackageController::class, 'store'])
+            ->whereNumber('medication')
+            ->name('inventory.packages.store');
+        Route::patch('/inventario/{medication}/embalagens/{package}', [MedicationPackageController::class, 'update'])
+            ->whereNumber('medication')
+            ->whereNumber('package')
+            ->name('inventory.packages.update');
+        Route::delete('/inventario/{medication}/embalagens/{package}', [MedicationPackageController::class, 'destroy'])
+            ->whereNumber('medication')
+            ->whereNumber('package')
+            ->name('inventory.packages.destroy');
 
         Route::get('/regimes/novo', [ScheduleController::class, 'create'])->name('schedules.create');
         Route::post('/regimes', [ScheduleController::class, 'store'])->name('schedules.store');

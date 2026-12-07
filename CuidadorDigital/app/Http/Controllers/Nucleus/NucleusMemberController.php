@@ -8,6 +8,7 @@ use App\Http\Requests\Nucleus\UpdateMemberPermissionRequest;
 use App\Models\Nucleus;
 use App\Models\NucleusMember;
 use App\Services\NucleusMemberService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -39,18 +40,35 @@ class NucleusMemberController extends Controller
         ]);
     }
 
-    public function update(UpdateMemberPermissionRequest $request, Nucleus $nucleus, NucleusMember $member): RedirectResponse
+    public function update(UpdateMemberPermissionRequest $request, Nucleus $nucleus, NucleusMember $member): RedirectResponse|JsonResponse
     {
         $permission = NucleusPermission::from($request->validated('permission'));
 
-        $this->memberService->updatePermission($nucleus, $member, $permission, $request->user());
+        $updated = $this->memberService->updatePermission($nucleus, $member, $permission, $request->user());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Permissão do membro atualizada com sucesso.',
+                'member_id' => $updated->id,
+                'permission' => $updated->permission->value,
+                'permission_label' => $updated->permissionLabel(),
+            ]);
+        }
 
         return back()->with('status', 'Permissão do membro atualizada com sucesso.');
     }
 
-    public function destroy(Request $request, Nucleus $nucleus, NucleusMember $member): RedirectResponse
+    public function destroy(Request $request, Nucleus $nucleus, NucleusMember $member): RedirectResponse|JsonResponse
     {
+        $id = $member->id;
         $this->memberService->removeMember($nucleus, $member, $request->user());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Membro removido do núcleo.',
+                'deleted_id' => $id,
+            ]);
+        }
 
         return back()->with('status', 'Membro removido do núcleo.');
     }
