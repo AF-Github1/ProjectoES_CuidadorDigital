@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'device_simulator' => [
+        'enabled' => filter_var(env('DEVICE_SIMULATOR_ENABLED', true), FILTER_VALIDATE_BOOL),
+        'anomaly_chance_pct' => (int) env('DEVICE_SIMULATOR_ANOMALY_PCT', 0),
+    ],
+
 ];
