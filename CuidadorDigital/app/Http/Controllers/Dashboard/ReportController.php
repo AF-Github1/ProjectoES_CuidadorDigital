@@ -23,7 +23,7 @@ class ReportController extends Controller
             return redirect()->route('home')->with('info', 'Associe-se a um núcleo para exportar relatórios.');
         }
 
-        [$from, $to] = DateRangeResolver::resolve($request);
+        [$from, $to] = DateRangeResolver::resolve($request, 7, $nucleus);
 
         return $this->reportExportService->exportCsv($nucleus, $from, $to);
     }
@@ -35,8 +35,11 @@ class ReportController extends Controller
             return redirect()->route('home')->with('info', 'Associe-se a um núcleo para consultar relatórios.');
         }
 
-        [$from, $to] = DateRangeResolver::resolve($request);
+        [$from, $to, , , $isAllTime] = DateRangeResolver::resolve($request, 7, $nucleus);
 
-        return view('dashboard.report', $this->reportExportService->buildVisualReportData($nucleus, $from, $to));
+        return view('dashboard.report', [
+            ...$this->reportExportService->buildVisualReportData($nucleus, $from, $to),
+            'isAllTime' => $isAllTime,
+        ]);
     }
 }

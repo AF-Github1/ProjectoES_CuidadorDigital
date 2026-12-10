@@ -125,41 +125,52 @@ class DashboardService
     private function buildAdherenceChart($doseLogs, CarbonInterface $from, CarbonInterface $to): array
     {
         $dayShortNames = [0 => 'Dom', 1 => 'Seg', 2 => 'Ter', 3 => 'Qua', 4 => 'Qui', 5 => 'Sex', 6 => 'Sáb'];
-        $grouped = $doseLogs->groupBy(fn (DoseLog $log) => $log->scheduled_for->toDateString());
+        $totalDays = (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1;
+        $groupByMonth = $totalDays > 90;
 
         $labels = [];
         $values = [];
         $colors = [];
         $fractionLabels = [];
 
-        $cursor = $from->copy()->startOfDay();
-        $end = $to->copy()->startOfDay();
+        if ($groupByMonth) {
+            $grouped = $doseLogs->groupBy(fn (DoseLog $log) => $log->scheduled_for->format('Y-m'));
+            $cursor = $from->copy()->startOfMonth();
+            $end = $to->copy()->startOfMonth();
 
-        while ($cursor->lte($end)) {
-            $dateKey = $cursor->toDateString();
-            $dayLogs = $grouped->get($dateKey, collect());
-            $total = $dayLogs->count();
-            $confirmed = $dayLogs->where('status', DoseStatus::Confirmed)->count();
-            $missed = $dayLogs->where('status', DoseStatus::Missed)->count();
+            while ($cursor->lte($end)) {
+                $monthKey = $cursor->format('Y-m');
+                $bucketLogs = $grouped->get($monthKey, collect());
+                $total = $bucketLogs->count();
+                $confirmed = $bucketLogs->where('status', DoseStatus::Confirmed)->count();
+                $missed = $bucketLogs->where('status', DoseStatus::Missed)->count();
 
-            $labels[] = $dayShortNames[$cursor->dayOfWeek].' '.$cursor->format('d/m');
-            $values[] = $confirmed;
-            $fractionLabels[] = $total > 0 ? "{$confirmed}/{$total}" : '0/0';
+                $labels[] = $cursor->format('m/Y');
+                $values[] = $confirmed;
+                $fractionLabels[] = $total > 0 ? "{$confirmed}/{$total}" : '0/0';
+                $colors[] = $this->resolveAdherenceBarColor($total, $confirmed, $missed);
 
-            if ($total === 0) {
-                $colors[] = '#E2E8F0';
-            } elseif ($confirmed === $total) {
-                $colors[] = '#0F766E';
-            } elseif ($confirmed > 0) {
-                $colors[] = '#B45309';
-            } elseif ($missed > 0) {
-                $colors[] = '#B91C1C';
-            } else {
-                #Pending doses (not yet missed) use a neutral slate color instead of red.
-                $colors[] = '#94A3B8';
+                $cursor = $cursor->addMonthNoOverflow();
             }
+        } else {
+            $grouped = $doseLogs->groupBy(fn (DoseLog $log) => $log->scheduled_for->toDateString());
+            $cursor = $from->copy()->startOfDay();
+            $end = $to->copy()->startOfDay();
 
-            $cursor = $cursor->addDay();
+            while ($cursor->lte($end)) {
+                $dateKey = $cursor->toDateString();
+                $dayLogs = $grouped->get($dateKey, collect());
+                $total = $dayLogs->count();
+                $confirmed = $dayLogs->where('status', DoseStatus::Confirmed)->count();
+                $missed = $dayLogs->where('status', DoseStatus::Missed)->count();
+
+                $labels[] = $dayShortNames[$cursor->dayOfWeek].' '.$cursor->format('d/m');
+                $values[] = $confirmed;
+                $fractionLabels[] = $total > 0 ? "{$confirmed}/{$total}" : '0/0';
+                $colors[] = $this->resolveAdherenceBarColor($total, $confirmed, $missed);
+
+                $cursor = $cursor->addDay();
+            }
         }
 
         $showBarLabels = count($labels) <= 14;
@@ -198,6 +209,27 @@ class DashboardService
                 ],
             ],
         ];
+    }
+
+    private function resolveAdherenceBarColor(int $total, int $confirmed, int $missed): string
+    {
+        if ($total === 0) {
+            return '#E2E8F0';
+        }
+
+        if ($confirmed === $total) {
+            return '#0F766E';
+        }
+
+        if ($confirmed > 0) {
+            return '#B45309';
+        }
+
+        if ($missed > 0) {
+            return '#B91C1C';
+        }
+
+        return '#94A3B8';
     }
 
     /**

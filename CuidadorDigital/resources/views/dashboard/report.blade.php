@@ -23,13 +23,13 @@
                 <div>
                     <h1 class="text-xl font-bold text-ink">Relatório de Acompanhamento — {{ $nucleus->name }}</h1>
                     <p class="text-xs text-ink-muted">
-                        Período: {{ $from->format('d/m/Y') }} a {{ $to->format('d/m/Y') }} · Gerado em {{ now()->format('d/m/Y H:i') }}
+                        Período: {{ $from->format('d/m/Y') }} a {{ $to->format('d/m/Y') }}@if (! empty($isAllTime)) (Todo o histórico)@endif · Gerado em {{ now()->format('d/m/Y H:i') }}
                     </p>
                 </div>
             </div>
 
             <div class="no-print flex items-center gap-2">
-                <a href="{{ route('dashboard.index', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}" class="btn btn-ghost btn-sm">Voltar</a>
+                <a href="{{ ! empty($isAllTime) ? route('dashboard.index', ['range' => 'all']) : route('dashboard.index', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}" class="btn btn-ghost btn-sm">Voltar</a>
                 <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">
                     Imprimir / Guardar PDF
                 </button>

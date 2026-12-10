@@ -23,7 +23,7 @@ class DashboardController extends Controller
     {
         Gate::authorize('view', $nucleus);
 
-        [$from, $to] = DateRangeResolver::resolve($request);
+        [$from, $to] = DateRangeResolver::resolve($request, 7, $nucleus);
 
         if ($to->gte(now()->startOfDay())) {
             $this->scheduleService->materializeForDate($nucleus, now());

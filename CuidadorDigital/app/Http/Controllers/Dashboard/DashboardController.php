@@ -21,7 +21,7 @@ class DashboardController extends Controller
     {
         /** @var Nucleus|null $nucleus */
         $nucleus = $request->attributes->get('current_nucleus');
-        [$from, $to, $range, $isCustomRange] = DateRangeResolver::resolve($request);
+        [$from, $to, $range, $isCustomRange, $isAllTime] = DateRangeResolver::resolve($request, 7, $nucleus);
 
         if ($nucleus !== null && $to->gte(now()->startOfDay())) {
             $this->scheduleService->materializeForDate($nucleus, now());
@@ -36,6 +36,7 @@ class DashboardController extends Controller
             'data' => $data,
             'range' => $range,
             'isCustomRange' => $isCustomRange,
+            'isAllTime' => $isAllTime,
             'from' => $from,
             'to' => $to,
         ]);

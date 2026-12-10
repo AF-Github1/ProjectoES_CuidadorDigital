@@ -3,6 +3,10 @@
     use App\Enums\NotificationType;
 
     $isCustomRange = $isCustomRange ?? false;
+    $isAllTime = $isAllTime ?? false;
+    $exportParams = $isAllTime
+        ? ['range' => 'all']
+        : ['from' => $from->toDateString(), 'to' => $to->toDateString()];
     $unresolvedAlertsCount = $data
         ? $data['alert_notifications']->where('status', '!=', NotificationStatus::Resolved)->count()
         : 0;
@@ -43,11 +47,58 @@
                             @if ($isCustomRange)
                                 <option value="" selected disabled>Período personalizado ({{ $range }} dias)</option>
                             @endif
-                            <option value="7" @selected(! $isCustomRange && $range === 7)>Últimos 7 dias</option>
-                            <option value="14" @selected(! $isCustomRange && $range === 14)>Últimos 14 dias</option>
-                            <option value="30" @selected(! $isCustomRange && $range === 30)>Últimos 30 dias</option>
+                            <option value="7" @selected(! $isCustomRange && ! $isAllTime && $range === 7)>Últimos 7 dias</option>
+                            <option value="14" @selected(! $isCustomRange && ! $isAllTime && $range === 14)>Últimos 14 dias</option>
+                            <option value="30" @selected(! $isCustomRange && ! $isAllTime && $range === 30)>Últimos 30 dias</option>
+                            <option value="all" @selected($isAllTime)>Todo o histórico</option>
                         </select>
                     </form>
+
+                    <!-- Custom Date Range Picker -->
+                    <div class="relative" data-dropdown>
+                        <button
+                            type="button"
+                            data-dropdown-toggle
+                            aria-expanded="false"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Datas
+                        </button>
+                        <div
+                            data-dropdown-panel
+                            class="hidden absolute right-0 z-20 mt-2 w-64 rounded-2xl border border-border-subtle bg-surface p-3 shadow-lg"
+                        >
+                            <form method="GET" action="{{ route('dashboard.index') }}" class="space-y-2.5">
+                                <p class="text-xs font-bold text-ink">Intervalo personalizado</p>
+                                <div>
+                                    <label for="dashboard-from" class="block text-[11px] font-semibold text-ink-muted">De</label>
+                                    <input
+                                        id="dashboard-from"
+                                        type="date"
+                                        name="from"
+                                        value="{{ $from->toDateString() }}"
+                                        required
+                                        class="mt-1 w-full rounded-xl border border-border-subtle bg-canvas px-2.5 py-1.5 text-xs text-ink focus:border-brand focus:outline-none"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="dashboard-to" class="block text-[11px] font-semibold text-ink-muted">Até</label>
+                                    <input
+                                        id="dashboard-to"
+                                        type="date"
+                                        name="to"
+                                        value="{{ $to->toDateString() }}"
+                                        required
+                                        class="mt-1 w-full rounded-xl border border-border-subtle bg-canvas px-2.5 py-1.5 text-xs text-ink focus:border-brand focus:outline-none"
+                                    >
+                                </div>
+                                <p class="text-[11px] text-ink-muted">Até 366 dias por intervalo (use «Todo o histórico» para tudo).</p>
+                                <button type="submit" class="btn btn-primary btn-sm w-full">
+                                    Aplicar datas
+                                </button>
+                            </form>
+                        </div>
+                    </div>
 
                     <!-- Export Dropdown -->
                     <div class="relative" data-dropdown>
@@ -61,20 +112,35 @@
                         </button>
                         <div
                             data-dropdown-panel
-                            class="hidden absolute right-0 z-20 mt-2 w-52 rounded-2xl border border-border-subtle bg-surface p-1.5 shadow-lg"
+                            class="hidden absolute right-0 z-20 mt-2 w-60 rounded-2xl border border-border-subtle bg-surface p-1.5 shadow-lg"
                         >
                             <a
-                                href="{{ route('dashboard.export.csv', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}"
+                                href="{{ route('dashboard.export.csv', $exportParams) }}"
                                 class="block rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-brand-soft hover:text-brand"
                             >
                                 Exportar CSV
                             </a>
                             <a
-                                href="{{ route('dashboard.export.visual', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}"
+                                href="{{ route('dashboard.export.visual', $exportParams) }}"
                                 class="block rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-brand-soft hover:text-brand"
                             >
                                 Relatório visual / PDF
                             </a>
+                            @if (! $isAllTime)
+                                <div class="my-1 border-t border-border-subtle"></div>
+                                <a
+                                    href="{{ route('dashboard.export.csv', ['range' => 'all']) }}"
+                                    class="block rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-brand-soft hover:text-brand"
+                                >
+                                    CSV (todo o histórico)
+                                </a>
+                                <a
+                                    href="{{ route('dashboard.export.visual', ['range' => 'all']) }}"
+                                    class="block rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-brand-soft hover:text-brand"
+                                >
+                                    Relatório / PDF (todo o histórico)
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>

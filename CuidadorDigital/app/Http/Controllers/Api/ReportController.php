@@ -24,7 +24,7 @@ class ReportController extends Controller
     {
         Gate::authorize('view', $nucleus);
 
-        [$from, $to] = DateRangeResolver::resolve($request);
+        [$from, $to] = DateRangeResolver::resolve($request, 7, $nucleus);
 
         if ($request->query('format') === 'csv') {
             return $this->reportExportService->exportCsv($nucleus, $from, $to);
