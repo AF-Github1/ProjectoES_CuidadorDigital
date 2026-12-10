@@ -108,18 +108,18 @@ class DashboardAnalyticsAndCacheTest extends TestCase
             'status' => DoseStatus::Pending,
         ]);
 
-        // Warm cache -> 0% adherence (0 of 1)
+        #Warm cache -> 0% adherence (0 of 1)
         $this->actingAs($patient)
             ->get(route('dashboard.index'))
             ->assertOk()
             ->assertSee('0%');
 
-        // Confirm dose -> invalidates versioned dashboard cache
+        #Confirm dose -> invalidates versioned dashboard cache
         $this->actingAs($patient)
             ->post(route('doses.confirm', $dose))
             ->assertRedirect();
 
-        // Dashboard immediately reflects 100% adherence (1 of 1)
+        #Dashboard immediately reflects 100% adherence (1 of 1)
         $this->actingAs($patient)
             ->get(route('dashboard.index'))
             ->assertOk()
@@ -141,7 +141,7 @@ class DashboardAnalyticsAndCacheTest extends TestCase
         $med = Medication::factory()->create(['nucleus_id' => $nucleus->id]);
         $schedule = Schedule::factory()->create(['nucleus_id' => $nucleus->id, 'is_active' => false]);
 
-        // Confirmed 10 days ago (outside 7d range, inside 14d range)
+        #Confirmed 10 days ago (outside 7d range, inside 14d range)
         DoseLog::factory()->confirmed($patient)->create([
             'nucleus_id' => $nucleus->id,
             'schedule_id' => $schedule->id,
@@ -149,7 +149,7 @@ class DashboardAnalyticsAndCacheTest extends TestCase
             'scheduled_for' => now()->subDays(10)->setTime(9, 0),
         ]);
 
-        // Missed yesterday (inside 7d range)
+        #Missed yesterday (inside 7d range)
         DoseLog::factory()->missed()->create([
             'nucleus_id' => $nucleus->id,
             'schedule_id' => $schedule->id,

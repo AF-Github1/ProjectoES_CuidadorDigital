@@ -74,7 +74,7 @@ class InviteFlowTest extends TestCase
         $this->assertSame(NucleusPermission::Edit, $caregiver1->permissionIn($nucleus));
         $this->assertTrue($invite->fresh()->isUsed());
 
-        // Second caregiver attempting to reuse the same invite must fail cleanly
+        #Second caregiver attempting to reuse the same invite must fail cleanly
         $this->actingAs($caregiver2)
             ->from('/inicio')
             ->post(route('invites.accept', ['token' => $invite->token]))

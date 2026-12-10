@@ -32,7 +32,7 @@ class DispatchDueDosesCommand extends Command
 
                     $scheduleService->materializeForDate($nucleus, $now);
 
-                    // Fetch pending doses due now, including late-night doses from the previous day crossing midnight.
+                    #Fetch pending doses due now, including late-night doses from the previous day crossing midnight.
                     $dueDoses = DoseLog::query()
                         ->with(['medication', 'schedule'])
                         ->where('nucleus_id', $nucleus->id)

@@ -100,7 +100,7 @@ class AuditFixesRegressionTest extends TestCase
             'max_limit' => 100,
         ]);
 
-        // Warm versioned dashboard cache
+        #Warm versioned dashboard cache
         $this->actingAs($patient)
             ->get(route('dashboard.index'))
             ->assertOk()
@@ -130,7 +130,7 @@ class AuditFixesRegressionTest extends TestCase
         $this->actingAs($patient)->get('/localizacoes?from=invalid&to=invalid')->assertOk();
         $this->actingAs($patient)->get("/nucleos/{$nucleus->id}/estado-vivo?since=invalid&light=1")->assertOk();
 
-        // Clamped span should not exceed 366 days
+        #Clamped span should not exceed 366 days
         $this->actingAs($patient)
             ->get('/dashboard?from=1900-01-01&to=2099-12-31')
             ->assertOk()
@@ -146,7 +146,7 @@ class AuditFixesRegressionTest extends TestCase
             $med = Medication::factory()->create(['nucleus_id' => $nucleus->id]);
             $schedule = Schedule::factory()->create(['nucleus_id' => $nucleus->id, 'is_active' => false]);
 
-            // Future pending dose later today
+            #Future pending dose later today
             DoseLog::factory()->create([
                 'nucleus_id' => $nucleus->id,
                 'schedule_id' => $schedule->id,
@@ -293,13 +293,13 @@ class AuditFixesRegressionTest extends TestCase
             'max_limit' => 100,
         ]);
 
-        // Valid max_limit-only update succeeds
+        #Valid max_limit-only update succeeds
         $this->actingAs($patient)
             ->patch(route('metrics.update', $metric), ['max_limit' => 110])
             ->assertRedirect(route('metrics.create'));
         $this->assertSame(110.0, (float) $metric->fresh()->max_limit);
 
-        // Invalid min_limit-only update returns validation error, not 500
+        #Invalid min_limit-only update returns validation error, not 500
         $this->actingAs($patient)
             ->from(route('metrics.create'))
             ->patch(route('metrics.update', $metric), ['min_limit' => 150])
@@ -393,7 +393,7 @@ class AuditFixesRegressionTest extends TestCase
             ->assertDontSee('validation.current_password')
             ->assertSee('A palavra-passe atual está incorreta.');
 
-        // Demote patient to Basic to confirm they can still resolve their own DoseConfirmed alert
+        #Demote patient to Basic to confirm they can still resolve their own DoseConfirmed alert
         $patient->membershipFor($nucleus)?->forceFill(['permission' => NucleusPermission::Basic])->save();
 
         $notif = NucleusNotification::create([
@@ -429,7 +429,7 @@ class AuditFixesRegressionTest extends TestCase
         $failureNotif = NucleusNotification::where('event_type', NotificationType::ChannelFailure->value)->latest('id')->firstOrFail();
         $this->assertLessThanOrEqual(255, mb_strlen($failureNotif->message));
 
-        // Offline JSON confirmation with client timestamp
+        #Offline JSON confirmation with client timestamp
         $med = Medication::factory()->create(['nucleus_id' => $nucleus->id, 'total_quantity' => 10]);
         $schedule = Schedule::factory()->create(['nucleus_id' => $nucleus->id, 'is_active' => false]);
         $dose = DoseLog::factory()->create([
@@ -446,7 +446,7 @@ class AuditFixesRegressionTest extends TestCase
             ->assertOk()
             ->assertJsonPath('status', DoseStatus::Confirmed->value);
 
-        // confirmScheduleConsumption prioritizes Missed over Confirmed
+        #confirmScheduleConsumption prioritizes Missed over Confirmed
         $missedDose = DoseLog::factory()->missed()->create([
             'nucleus_id' => $nucleus->id,
             'schedule_id' => $schedule->id,
@@ -463,7 +463,7 @@ class AuditFixesRegressionTest extends TestCase
     {
         [$patient, $nucleus] = $this->createPatientNucleus();
 
-        // Profile renders & persists birth_date and conditions
+        #Profile renders & persists birth_date and conditions
         $this->actingAs($patient)
             ->get(route('settings.profile.edit'))
             ->assertOk()
@@ -483,14 +483,14 @@ class AuditFixesRegressionTest extends TestCase
         $this->assertSame('1955-06-10', $patient->fresh()->birth_date?->toDateString());
         $this->assertSame('Hipertensão controlada', $patient->fresh()->conditions);
 
-        // UC5 zero-medications inline quick-add modal on /regimes/novo
+        #UC5 zero-medications inline quick-add modal on /regimes/novo
         $this->actingAs($patient)
             ->get(route('schedules.create'))
             ->assertOk()
             ->assertSee('+ Novo medicamento')
             ->assertSee('Adicionar medicamento ao inventário');
 
-        // Inventory renders full edit modals for medications & schedules
+        #Inventory renders full edit modals for medications & schedules
         $med = Medication::factory()->create(['nucleus_id' => $nucleus->id, 'name' => 'Antigo Nome']);
         $schedule = app(ScheduleService::class)->create($nucleus, [
             'label' => 'Manhã',
@@ -519,14 +519,14 @@ class AuditFixesRegressionTest extends TestCase
 
         $this->assertSame('Novo Nome 500mg', $med->fresh()->name);
 
-        // Metrics page renders edit modal
+        #Metrics page renders edit modal
         $metric = MetricConfig::factory()->create(['nucleus_id' => $nucleus->id, 'metric_type' => 'Glicemia']);
         $this->actingAs($patient)
             ->get(route('metrics.create'))
             ->assertOk()
             ->assertSee("edit-metric-{$metric->id}");
 
-        // Notification type filter
+        #Notification type filter
         NucleusNotification::create([
             'nucleus_id' => $nucleus->id,
             'event_type' => NotificationType::LowStock,
@@ -594,7 +594,7 @@ class AuditFixesRegressionTest extends TestCase
 
         Sanctum::actingAs($patient);
 
-        // Schedules active filter + PATCH update
+        #Schedules active filter + PATCH update
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/schedules?active=1")
             ->assertOk()
             ->assertJsonCount(1, 'data');
@@ -603,7 +603,7 @@ class AuditFixesRegressionTest extends TestCase
             'label' => 'Ativo Atualizado',
         ])->assertOk()->assertJsonPath('data.label', 'Ativo Atualizado');
 
-        // Metrics records + PATCH + DELETE
+        #Metrics records + PATCH + DELETE
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/metrics/records?irregular=1")
             ->assertOk()
             ->assertJsonCount(1, 'data');
@@ -615,19 +615,19 @@ class AuditFixesRegressionTest extends TestCase
         $this->deleteJson("/api/v1/nuclei/{$nucleus->id}/metrics/{$metric->id}")
             ->assertNoContent();
 
-        // DELETE member endpoint
+        #DELETE member endpoint
         $this->deleteJson("/api/v1/nuclei/{$nucleus->id}/members/{$caregiver->id}")
             ->assertNoContent();
         $this->assertNull($caregiver->fresh()->membershipFor($nucleus));
 
-        // Block 14 evolution doc exists
+        #Block 14 evolution doc exists
         $docPath = base_path('docs/ARCHITECTURE_EVOLUTION.md');
         $this->assertFileExists($docPath);
         $docContent = (string) file_get_contents($docPath);
         $this->assertStringContainsString('UC1', $docContent);
         $this->assertStringContainsString('caregiverBasic@cuidadordigital.store', $docContent);
 
-        // Ensure pausedSchedule variable is referenced cleanly
+        #Ensure pausedSchedule variable is referenced cleanly
         $this->assertFalse($pausedSchedule->is_active);
     }
 

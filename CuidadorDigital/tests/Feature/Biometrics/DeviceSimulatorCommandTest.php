@@ -82,7 +82,7 @@ class DeviceSimulatorCommandTest extends TestCase
         $this->assertDatabaseCount('location_records', 1);
         Event::assertNotDispatched(IrregularMetricDetectedEvent::class);
 
-        // Forced anomaly mode generates irregular readings and dispatches alerts
+        #Forced anomaly mode generates irregular readings and dispatches alerts
         $this->artisan('device:simulate', [
             'nucleusId' => $nucleus->id,
             '--metric' => 'Oxigénio',

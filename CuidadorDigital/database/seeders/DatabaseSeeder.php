@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
     {
         $password = Hash::make('password');
 
-        // Restore canonical camelCase demo caregiver emails if previously lowercased.
+        #Restore canonical camelCase demo caregiver emails if previously lowercased.
         foreach ([
             'caregiverbasic@cuidadordigital.store' => 'caregiverBasic@cuidadordigital.store',
             'caregiverfull@cuidadordigital.store' => 'caregiverFull@cuidadordigital.store',
@@ -172,7 +172,7 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        // Seed physical package instances for each demo medication (idempotent)
+        #Seed physical package instances for each demo medication (idempotent)
         if ($benuron->packages()->count() === 0) {
             MedicationPackage::create([
                 'medication_id' => $benuron->id,
@@ -307,7 +307,7 @@ class DatabaseSeeder extends Seeder
                 }
             }
 
-            // Today's 3 pending doses
+            #Today's 3 pending doses
             foreach ($regimens as $regimen) {
                 [$hour, $minute] = array_map('intval', explode(':', $regimen['time']));
                 $scheduledFor = now()->copy()->setTime($hour, $minute, 0);

@@ -147,7 +147,7 @@ class ScheduleService
             }
 
             foreach ($schedule->medications as $medication) {
-                // System-side opening: once an associated active regime has started, open the most recent sealed package if none is open.
+                #System-side opening: once an associated active regime has started, open the most recent sealed package if none is open.
                 $this->packageService->ensureOpenPackage($medication, $date);
 
                 foreach ($schedule->times_to_take ?? [] as $time) {

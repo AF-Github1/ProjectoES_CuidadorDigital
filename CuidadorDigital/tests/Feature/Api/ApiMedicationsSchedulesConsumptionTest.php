@@ -30,7 +30,7 @@ class ApiMedicationsSchedulesConsumptionTest extends TestCase
 
         Sanctum::actingAs($editor);
 
-        // Create medication via Process API
+        #Create medication via Process API
         $medRes = $this->postJson("/api/process/nuclei/{$nucleusA->id}/meds", [
             'name' => 'Brufen 400 mg',
             'dosage_quantity' => 1,
@@ -43,7 +43,7 @@ class ApiMedicationsSchedulesConsumptionTest extends TestCase
 
         $this->getJson("/api/v1/nuclei/{$nucleusA->id}/meds")->assertOk()->assertJsonCount(1, 'data');
 
-        // Past start_date rejected with 422
+        #Past start_date rejected with 422
         $this->postJson("/api/v1/nuclei/{$nucleusA->id}/schedules", [
             'medication_ids' => [$medId],
             'times_to_take' => ['08:30'],
@@ -51,7 +51,7 @@ class ApiMedicationsSchedulesConsumptionTest extends TestCase
             'start_date' => now()->subDay()->toDateString(),
         ])->assertUnprocessable();
 
-        // Valid schedule via Process API
+        #Valid schedule via Process API
         $schedRes = $this->postJson("/api/process/nuclei/{$nucleusA->id}/schedules", [
             'label' => 'Manhã',
             'medication_ids' => [$medId],
@@ -62,7 +62,7 @@ class ApiMedicationsSchedulesConsumptionTest extends TestCase
 
         $scheduleId = $schedRes->json('data.id');
 
-        // Confirm consumption via Experience API -> stock 6 -> 5 (low_stock)
+        #Confirm consumption via Experience API -> stock 6 -> 5 (low_stock)
         $this->postJson("/api/v1/nuclei/{$nucleusA->id}/schedules/{$scheduleId}/consumption", [])
             ->assertOk()
             ->assertJsonPath('data.status', 'confirmed');
@@ -70,7 +70,7 @@ class ApiMedicationsSchedulesConsumptionTest extends TestCase
         $this->assertSame(MedicationStatus::LowStock, Medication::find($medId)->status);
         Event::assertDispatched(LowStockDetectedEvent::class);
 
-        // Cross-nucleus medication ID on Nucleus A returns 404; accessing Nucleus B returns 403
+        #Cross-nucleus medication ID on Nucleus A returns 404; accessing Nucleus B returns 403
         $this->patchJson("/api/v1/nuclei/{$nucleusA->id}/meds/{$medB->id}", ['total_quantity' => 1])
             ->assertNotFound();
         $this->getJson("/api/v1/nuclei/{$nucleusB->id}/meds")

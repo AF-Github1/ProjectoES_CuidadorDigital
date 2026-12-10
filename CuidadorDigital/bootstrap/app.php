@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Trust proxy headers forwarded by AWS ALB TLS termination.
+        #Trust proxy headers forwarded by AWS ALB TLS termination.
         $middleware->trustProxies(at: '*');
 
         $middleware->append(RedirectToHttpsWhenConfigured::class);
@@ -33,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'device.or.sanctum' => AuthenticateDeviceOrSanctum::class,
         ]);
 
-        // Ensure authentication runs before resolving nucleus membership.
+        #Ensure authentication runs before resolving nucleus membership.
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureNucleusMember::class);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

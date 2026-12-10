@@ -51,7 +51,7 @@ class DashboardService
         $now = now();
         $confirmedDoses = $doseLogs->where('status', DoseStatus::Confirmed)->count();
         $missedDoses = $doseLogs->where('status', DoseStatus::Missed)->count();
-        // Exclude future scheduled pending doses from adherence denominator so morning views aren't penalized.
+        #Exclude future scheduled pending doses from adherence denominator so morning views aren't penalized.
         $dueOrResolvedDoses = $doseLogs->filter(
             fn (DoseLog $log): bool => $log->status !== DoseStatus::Pending || $log->scheduled_for->lte($now)
         );
@@ -155,7 +155,7 @@ class DashboardService
             } elseif ($missed > 0) {
                 $colors[] = '#B91C1C';
             } else {
-                // Pending doses (not yet missed) use a neutral slate color instead of red.
+                #Pending doses (not yet missed) use a neutral slate color instead of red.
                 $colors[] = '#94A3B8';
             }
 

@@ -48,7 +48,7 @@ class SuperAdminGovernanceTest extends TestCase
         $this->assertTrue($newMember->is_super_admin);
         $this->assertSame(NucleusPermission::Full, $newMember->permission);
 
-        // Old super admin can no longer delete the nucleus
+        #Old super admin can no longer delete the nucleus
         $this->actingAs($oldSuper)
             ->delete(route('nuclei.destroy', $nucleus))
             ->assertForbidden();

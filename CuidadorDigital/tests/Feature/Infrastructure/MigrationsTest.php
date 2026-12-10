@@ -78,7 +78,7 @@ class MigrationsTest extends TestCase
             'updated_at' => $now,
         ]);
 
-        // Duplicate email must fail
+        #Duplicate email must fail
         $this->assertQueryException(function () use ($now): void {
             DB::table('users')->insert([
                 'name' => 'Duplicado',
@@ -109,7 +109,7 @@ class MigrationsTest extends TestCase
             'updated_at' => $now,
         ]);
 
-        // Duplicate [nucleus_id, user_id] must fail
+        #Duplicate [nucleus_id, user_id] must fail
         $this->assertQueryException(function () use ($nucleusId, $userId, $now): void {
             DB::table('nucleus_members')->insert([
                 'nucleus_id' => $nucleusId,
@@ -135,7 +135,7 @@ class MigrationsTest extends TestCase
             'updated_at' => $now,
         ]);
 
-        // Duplicate invite token must fail
+        #Duplicate invite token must fail
         $this->assertQueryException(function () use ($nucleusId, $userId, $token, $now): void {
             DB::table('invite_links')->insert([
                 'nucleus_id' => $nucleusId,
@@ -149,7 +149,7 @@ class MigrationsTest extends TestCase
             ]);
         });
 
-        // Duplicate invite code must fail
+        #Duplicate invite code must fail
         $this->assertQueryException(function () use ($nucleusId, $userId, $code, $now): void {
             DB::table('invite_links')->insert([
                 'nucleus_id' => $nucleusId,
@@ -199,7 +199,7 @@ class MigrationsTest extends TestCase
             'updated_at' => $now,
         ]);
 
-        // Duplicate [schedule_id, medication_id, scheduled_for] must fail
+        #Duplicate [schedule_id, medication_id, scheduled_for] must fail
         $this->assertQueryException(function () use ($nucleusId, $scheduleId, $medicationId, $scheduledFor, $now): void {
             DB::table('dose_logs')->insert([
                 'nucleus_id' => $nucleusId,

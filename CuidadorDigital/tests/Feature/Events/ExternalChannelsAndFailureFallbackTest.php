@@ -93,7 +93,7 @@ class ExternalChannelsAndFailureFallbackTest extends TestCase
             'event_type' => NotificationType::ChannelFailure->value,
         ]);
 
-        // Must NOT trigger another external HTTP call for the failure notification
+        #Must NOT trigger another external HTTP call for the failure notification
         Http::assertNothingSent();
     }
 }

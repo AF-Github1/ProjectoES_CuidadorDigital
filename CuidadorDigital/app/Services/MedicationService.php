@@ -46,7 +46,7 @@ class MedicationService
                 'min_quantity' => (float) $data['min_quantity'],
                 'expiry_date' => $data['expiry_date'] ?? null,
                 'added_date' => now()->toDateString(),
-                // Newly added medications are never marked opened until an associated regime starts.
+                #Newly added medications are never marked opened until an associated regime starts.
                 'opened_at' => null,
                 'description' => $data['description'] ?? null,
             ]);
@@ -54,7 +54,7 @@ class MedicationService
             $medication->status = $medication->computeStatus();
             $medication->save();
 
-            // Create the actual physical package instances (sealed, unopened).
+            #Create the actual physical package instances (sealed, unopened).
             $this->packageService->addPackages($medication, [
                 'package_type' => $data['package_type'] ?? $medication->defaultPackageType(),
                 'package_count' => $packageCount,
@@ -119,7 +119,7 @@ class MedicationService
         $medication->status = $medication->computeStatus();
         $medication->save();
 
-        // Keep existing package instances consistent when parent aggregate fields are edited directly.
+        #Keep existing package instances consistent when parent aggregate fields are edited directly.
         if (
             (array_key_exists('total_quantity', $data) || array_key_exists('expiry_date', $data) || array_key_exists('opened_at', $data))
             && $medication->packages()->exists()

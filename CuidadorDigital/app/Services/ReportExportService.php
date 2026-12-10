@@ -30,7 +30,7 @@ class ReportExportService
                 return;
             }
 
-            // UTF-8 BOM for clean Portuguese accent handling in Excel.
+            #UTF-8 BOM for clean Portuguese accent handling in Excel.
             fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, ['Relatório Cuidador Digital']);

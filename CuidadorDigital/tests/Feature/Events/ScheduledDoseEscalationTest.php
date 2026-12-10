@@ -56,31 +56,31 @@ class ScheduledDoseEscalationTest extends TestCase
         ]);
         $schedule->medications()->attach($med->id, ['dose_quantity' => 1.0]);
 
-        // 08:30 -> Dose due (attempt 1)
+        #08:30 -> Dose due (attempt 1)
         $this->artisan('doses:dispatch-due')->assertExitCode(0);
         $doseLog = DoseLog::firstOrFail();
         $this->assertSame(1, $doseLog->reminder_count);
         $this->assertSame(DoseStatus::Pending, $doseLog->status);
         $this->assertSame(1, NucleusNotification::where('event_type', NotificationType::DoseDue->value)->count());
 
-        // Re-running in the same minute must be strictly idempotent
+        #Re-running in the same minute must be strictly idempotent
         $this->artisan('doses:dispatch-due')->assertExitCode(0);
         $this->assertSame(1, $doseLog->fresh()->reminder_count);
         $this->assertSame(1, NucleusNotification::where('event_type', NotificationType::DoseDue->value)->count());
 
-        // 08:40 -> Reminder attempt 2
+        #08:40 -> Reminder attempt 2
         Carbon::setTestNow(Carbon::parse('2026-12-06 08:40:00'));
         $this->artisan('doses:dispatch-due')->assertExitCode(0);
         $this->assertSame(2, $doseLog->fresh()->reminder_count);
         $this->assertSame(1, NucleusNotification::where('event_type', NotificationType::DoseReminder->value)->count());
 
-        // 08:50 -> Reminder attempt 3
+        #08:50 -> Reminder attempt 3
         Carbon::setTestNow(Carbon::parse('2026-12-06 08:50:00'));
         $this->artisan('doses:dispatch-due')->assertExitCode(0);
         $this->assertSame(3, $doseLog->fresh()->reminder_count);
         $this->assertSame(DoseStatus::Pending, $doseLog->fresh()->status);
 
-        // 09:00 -> Exhausted retries -> Missed + critical notification + external channel job
+        #09:00 -> Exhausted retries -> Missed + critical notification + external channel job
         Carbon::setTestNow(Carbon::parse('2026-12-06 09:00:00'));
         $this->artisan('doses:dispatch-due')->assertExitCode(0);
         $this->assertSame(DoseStatus::Missed, $doseLog->fresh()->status);

@@ -116,7 +116,7 @@ class SendExternalChannelAlertJob implements ShouldQueue
             return;
         }
 
-        // Prevent recursive external dispatch loops when notifying about a channel failure.
+        #Prevent recursive external dispatch loops when notifying about a channel failure.
         app(AlertPipelineService::class)->recordAndDispatch(
             nucleus: $channel->nucleus,
             type: NotificationType::ChannelFailure,

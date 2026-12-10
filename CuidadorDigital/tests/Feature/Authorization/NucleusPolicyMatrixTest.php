@@ -23,7 +23,7 @@ class NucleusPolicyMatrixTest extends TestCase
         $basicCaregiver = User::factory()->caregiver()->create();
         $outsider = User::factory()->caregiver()->create();
 
-        // Nucleus where the patient has basic permission and a caregiver is Super Admin
+        #Nucleus where the patient has basic permission and a caregiver is Super Admin
         $nucleus = Nucleus::factory()->create([
             'patient_id' => $patient->id,
             'super_admin_id' => $superAdminCaregiver->id,
@@ -52,13 +52,13 @@ class NucleusPolicyMatrixTest extends TestCase
             'permission' => NucleusPermission::Basic,
         ]);
 
-        // Outsider: denied everything
+        #Outsider: denied everything
         $this->assertFalse(Gate::forUser($outsider)->allows('view', $nucleus));
         $this->assertFalse(Gate::forUser($outsider)->allows('confirmDose', $nucleus));
         $this->assertFalse(Gate::forUser($outsider)->allows('manageMedications', $nucleus));
         $this->assertFalse(Gate::forUser($outsider)->allows('delete', $nucleus));
 
-        // Basic Caregiver: view only (read-only)
+        #Basic Caregiver: view only (read-only)
         $this->assertTrue(Gate::forUser($basicCaregiver)->allows('view', $nucleus));
         $this->assertFalse(Gate::forUser($basicCaregiver)->allows('confirmDose', $nucleus));
         $this->assertFalse(Gate::forUser($basicCaregiver)->allows('interactOwnDoseNotification', $nucleus));
@@ -66,7 +66,7 @@ class NucleusPolicyMatrixTest extends TestCase
         $this->assertFalse(Gate::forUser($basicCaregiver)->allows('manageMedications', $nucleus));
         $this->assertFalse(Gate::forUser($basicCaregiver)->allows('manageConfig', $nucleus));
 
-        // Basic Patient: can view and confirm own dose / interact with own dose alerts, cannot manage
+        #Basic Patient: can view and confirm own dose / interact with own dose alerts, cannot manage
         $this->assertTrue(Gate::forUser($patient)->allows('view', $nucleus));
         $this->assertTrue(Gate::forUser($patient)->allows('confirmDose', $nucleus));
         $this->assertTrue(Gate::forUser($patient)->allows('interactOwnDoseNotification', $nucleus));
@@ -75,7 +75,7 @@ class NucleusPolicyMatrixTest extends TestCase
         $this->assertFalse(Gate::forUser($patient)->allows('manageSchedules', $nucleus));
         $this->assertFalse(Gate::forUser($patient)->allows('createInvite', $nucleus));
 
-        // Editor: can manage meds/schedules/channels/metrics, confirm dose, resolve notifications; cannot config/invite/manage members
+        #Editor: can manage meds/schedules/channels/metrics, confirm dose, resolve notifications; cannot config/invite/manage members
         $this->assertTrue(Gate::forUser($editor)->allows('view', $nucleus));
         $this->assertTrue(Gate::forUser($editor)->allows('confirmDose', $nucleus));
         $this->assertTrue(Gate::forUser($editor)->allows('resolveNotification', $nucleus));
@@ -88,7 +88,7 @@ class NucleusPolicyMatrixTest extends TestCase
         $this->assertFalse(Gate::forUser($editor)->allows('manageMember', [$nucleus, $basicCaregiverMember]));
         $this->assertFalse(Gate::forUser($editor)->allows('delete', $nucleus));
 
-        // Full Admin: can config, invite, manage basic/edit; cannot manage full/super_admin, transfer, or delete
+        #Full Admin: can config, invite, manage basic/edit; cannot manage full/super_admin, transfer, or delete
         $this->assertTrue(Gate::forUser($fullAdmin)->allows('manageConfig', $nucleus));
         $this->assertTrue(Gate::forUser($fullAdmin)->allows('createInvite', $nucleus));
         $this->assertTrue(Gate::forUser($fullAdmin)->allows('manageMember', [$nucleus, $basicCaregiverMember]));
@@ -98,7 +98,7 @@ class NucleusPolicyMatrixTest extends TestCase
         $this->assertFalse(Gate::forUser($fullAdmin)->allows('transferSuperAdmin', [$nucleus, $editMember]));
         $this->assertFalse(Gate::forUser($fullAdmin)->allows('delete', $nucleus));
 
-        // Another full admin cannot be managed by fullAdmin, but CAN be managed by Super Admin
+        #Another full admin cannot be managed by fullAdmin, but CAN be managed by Super Admin
         $otherFullUser = User::factory()->caregiver()->create();
         $otherFullMember = NucleusMember::factory()->full()->create([
             'nucleus_id' => $nucleus->id,
@@ -107,7 +107,7 @@ class NucleusPolicyMatrixTest extends TestCase
         $this->assertFalse(Gate::forUser($fullAdmin)->allows('manageMember', [$nucleus, $otherFullMember]));
         $this->assertTrue(Gate::forUser($superAdminCaregiver)->allows('manageMember', [$nucleus, $otherFullMember]));
 
-        // Super Admin: can manage full admins, transfer Super Admin, and delete nucleus
+        #Super Admin: can manage full admins, transfer Super Admin, and delete nucleus
         $this->assertTrue(Gate::forUser($superAdminCaregiver)->allows('manageMember', [$nucleus, $fullMember]));
         $this->assertTrue(Gate::forUser($superAdminCaregiver)->allows('transferSuperAdmin', [$nucleus, $fullMember]));
         $this->assertFalse(Gate::forUser($superAdminCaregiver)->allows('transferSuperAdmin', [$nucleus, $superMember]));

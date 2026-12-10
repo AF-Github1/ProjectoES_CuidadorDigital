@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->name('api.health');
 
-// Experience API (/api/v1/*)
+#Experience API (/api/v1/*)
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register'])->name('auth.register');
     Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
@@ -109,7 +109,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     });
 });
 
-// Process API (/api/process/*)
+#Process API (/api/process/*)
 Route::prefix('process')->name('api.process.')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register'])->name('auth.register');
     Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');

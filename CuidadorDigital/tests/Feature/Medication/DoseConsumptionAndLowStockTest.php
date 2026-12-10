@@ -73,12 +73,12 @@ class DoseConsumptionAndLowStockTest extends TestCase
             'status' => NotificationStatus::Pending,
         ]);
 
-        // Basic caregiver cannot confirm
+        #Basic caregiver cannot confirm
         $this->actingAs($basicCaregiver)
             ->post(route('doses.confirm', $doseLog))
             ->assertForbidden();
 
-        // Basic patient CAN confirm own dose
+        #Basic patient CAN confirm own dose
         $this->actingAs($patient)
             ->from('/inicio')
             ->post(route('doses.confirm', $doseLog))
@@ -98,7 +98,7 @@ class DoseConsumptionAndLowStockTest extends TestCase
         Event::assertNotDispatched(LowStockDetectedEvent::class);
         Event::assertNotDispatched(OutOfStockDetectedEvent::class);
 
-        // Double confirmation is idempotent and does NOT double-deduct stock
+        #Double confirmation is idempotent and does NOT double-deduct stock
         $this->actingAs($patient)
             ->from('/inicio')
             ->post(route('doses.confirm', $doseLog))
@@ -121,7 +121,7 @@ class DoseConsumptionAndLowStockTest extends TestCase
             'user_id' => $patient->id,
         ]);
 
-        // Low-stock trigger: 6 -> 5 (min_quantity = 5)
+        #Low-stock trigger: 6 -> 5 (min_quantity = 5)
         $lowMed = Medication::factory()->create([
             'nucleus_id' => $nucleus->id,
             'dosage_quantity' => 1.0,
@@ -143,7 +143,7 @@ class DoseConsumptionAndLowStockTest extends TestCase
         $this->assertSame(MedicationStatus::LowStock, $lowMed->fresh()->status);
         Event::assertDispatched(LowStockDetectedEvent::class, fn ($event) => $event->medication->id === $lowMed->id);
 
-        // Out-of-stock trigger: 1 -> 0
+        #Out-of-stock trigger: 1 -> 0
         $outMed = Medication::factory()->create([
             'nucleus_id' => $nucleus->id,
             'dosage_quantity' => 1.0,

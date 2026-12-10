@@ -24,7 +24,7 @@ class MedicationPackageLifecycleTest extends TestCase
     {
         [$patient, $nucleus] = $this->createPatientNucleus();
 
-        // Add medication with 2 boxes of 10 pills each -> both sealed, opened_at = null
+        #Add medication with 2 boxes of 10 pills each -> both sealed, opened_at = null
         $this->actingAs($patient)
             ->post(route('inventory.store'), [
                 'name' => 'Paracetamol 500mg',
@@ -50,7 +50,7 @@ class MedicationPackageLifecycleTest extends TestCase
         $this->assertNull($firstPkg->opened_at);
         $this->assertNull($mostRecentPkg->opened_at);
 
-        // Creating an active schedule starting today automatically opens the MOST RECENT sealed package only
+        #Creating an active schedule starting today automatically opens the MOST RECENT sealed package only
         app(ScheduleService::class)->create($nucleus, [
             'label' => 'Diário',
             'medication_ids' => [$med->id],
@@ -99,14 +99,14 @@ class MedicationPackageLifecycleTest extends TestCase
         $doses = DoseLog::where('schedule_id', $schedule->id)->orderBy('scheduled_for')->get();
         $consumption = app(ConsumptionService::class);
 
-        // First dose (5 ml): active bottle goes from 10 -> 5, queued stays sealed
+        #First dose (5 ml): active bottle goes from 10 -> 5, queued stays sealed
         $consumption->confirmDose($doses[0], $patient, 5.0);
         $this->assertSame(5.0, $activeBottle->fresh()->remaining_quantity);
         $this->assertSame(MedicationPackageStatus::Open, $activeBottle->fresh()->status);
         $this->assertSame(MedicationPackageStatus::Sealed, $queuedBottle->fresh()->status);
         $this->assertSame(15.0, $med->fresh()->total_quantity);
 
-        // Second dose (5 ml): active bottle reaches 0 -> marked empty & next bottle auto-opens!
+        #Second dose (5 ml): active bottle reaches 0 -> marked empty & next bottle auto-opens!
         $consumption->confirmDose($doses[1], $patient, 5.0);
         $this->assertSame(0.0, $activeBottle->fresh()->remaining_quantity);
         $this->assertSame(MedicationPackageStatus::Empty, $activeBottle->fresh()->status);
@@ -120,7 +120,7 @@ class MedicationPackageLifecycleTest extends TestCase
     {
         [$patient, $nucleus] = $this->createPatientNucleus();
 
-        // 1. Cream opened 4 months ago -> MUST alert (threshold is 3 months)
+        #1. Cream opened 4 months ago -> MUST alert (threshold is 3 months)
         $cream = Medication::factory()->create([
             'nucleus_id' => $nucleus->id,
             'name' => 'Creme Dermico',
@@ -136,7 +136,7 @@ class MedicationPackageLifecycleTest extends TestCase
             'expiry_date' => now()->addYear()->toDateString(),
         ]);
 
-        // 2. Eye drops opened 2 months ago -> must NOT alert yet (< 3 months)
+        #2. Eye drops opened 2 months ago -> must NOT alert yet (< 3 months)
         $eyeDrops = Medication::factory()->create([
             'nucleus_id' => $nucleus->id,
             'name' => 'Colírio Suave',
@@ -152,7 +152,7 @@ class MedicationPackageLifecycleTest extends TestCase
             'expiry_date' => now()->addYear()->toDateString(),
         ]);
 
-        // 3. Pills opened 4 months ago -> must NOT alert yet (< 1 year)
+        #3. Pills opened 4 months ago -> must NOT alert yet (< 1 year)
         $pillsFresh = Medication::factory()->create([
             'nucleus_id' => $nucleus->id,
             'name' => 'Comprimidos Recentes',
@@ -168,7 +168,7 @@ class MedicationPackageLifecycleTest extends TestCase
             'expiry_date' => now()->addYear()->toDateString(),
         ]);
 
-        // 4. Pills opened 13 months ago -> MUST alert (> 1 year)
+        #4. Pills opened 13 months ago -> MUST alert (> 1 year)
         $pillsOld = Medication::factory()->create([
             'nucleus_id' => $nucleus->id,
             'name' => 'Comprimidos Antigos',
@@ -213,7 +213,7 @@ class MedicationPackageLifecycleTest extends TestCase
             'expiry_date' => now()->addYear()->toDateString(),
         ]);
 
-        // Add 2 more sealed boxes via AJAX endpoint
+        #Add 2 more sealed boxes via AJAX endpoint
         $this->actingAs($patient)
             ->postJson(route('inventory.packages.store', $med), [
                 'package_type' => 'caixa',
@@ -230,7 +230,7 @@ class MedicationPackageLifecycleTest extends TestCase
 
         $pkg = $med->packages()->orderByDesc('id')->firstOrFail();
 
-        // Forcibly transition sealed package to open with custom opened_at and remaining quantity
+        #Forcibly transition sealed package to open with custom opened_at and remaining quantity
         $customOpened = now()->subDays(5)->toDateString();
         $this->actingAs($patient)
             ->patchJson(route('inventory.packages.update', [$med, $pkg]), [
@@ -246,7 +246,7 @@ class MedicationPackageLifecycleTest extends TestCase
             ->assertJsonPath('package.opened_at', $customOpened)
             ->assertJsonPath('medication_total_quantity', 47);
 
-        // Forcibly transition to discarded -> excluded from stock
+        #Forcibly transition to discarded -> excluded from stock
         $this->actingAs($patient)
             ->patchJson(route('inventory.packages.update', [$med, $pkg]), [
                 'status' => MedicationPackageStatus::Discarded->value,
@@ -255,7 +255,7 @@ class MedicationPackageLifecycleTest extends TestCase
             ->assertJsonPath('package.status', 'discarded')
             ->assertJsonPath('medication_total_quantity', 35);
 
-        // Delete package instance
+        #Delete package instance
         $this->actingAs($patient)
             ->deleteJson(route('inventory.packages.destroy', [$med, $pkg]))
             ->assertOk();

@@ -103,7 +103,7 @@ class MedicationPackageService
             return $currentOpen;
         }
 
-        // Select the most recent sealed non-expired package with remaining stock.
+        #Select the most recent sealed non-expired package with remaining stock.
         $nextSealed = $medication->packages()
             ->where('status', MedicationPackageStatus::Sealed->value)
             ->where('remaining_quantity', '>', 0)
@@ -182,7 +182,7 @@ class MedicationPackageService
                     'status' => MedicationPackageStatus::Empty,
                 ])->save();
 
-                // Current package is now empty: automatically open the next queued instance if available.
+                #Current package is now empty: automatically open the next queued instance if available.
                 $this->ensureOpenPackage($medication, $effectiveDate);
             }
         }
@@ -248,7 +248,7 @@ class MedicationPackageService
 
             $package->save();
 
-            // If an open package was forced empty and wasn't already empty, promote the next queued sealed package.
+            #If an open package was forced empty and wasn't already empty, promote the next queued sealed package.
             if (
                 $previousStatus === MedicationPackageStatus::Open
                 && $package->status === MedicationPackageStatus::Empty

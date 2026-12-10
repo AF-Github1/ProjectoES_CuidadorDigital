@@ -21,7 +21,7 @@ class ScheduleGeneratorUnitTest extends TestCase
         $nucleus = Nucleus::factory()->create();
         $med = Medication::factory()->create(['nucleus_id' => $nucleus->id]);
 
-        // Monday 2026-12-07 has dayOfWeek = 1
+        #Monday 2026-12-07 has dayOfWeek = 1
         $monday = Carbon::parse('2026-12-07');
         $tuesday = Carbon::parse('2026-12-08');
         $beforeStart = Carbon::parse('2026-12-06');
@@ -37,22 +37,22 @@ class ScheduleGeneratorUnitTest extends TestCase
         ]);
         $schedule->medications()->attach($med->id, ['dose_quantity' => 1.0]);
 
-        // Before start_date -> 0
+        #Before start_date -> 0
         $this->assertCount(0, $service->materializeForDate($nucleus, $beforeStart));
 
-        // Tuesday (day 2, not in [1,3,5]) -> 0
+        #Tuesday (day 2, not in [1,3,5]) -> 0
         $this->assertCount(0, $service->materializeForDate($nucleus, $tuesday));
 
-        // After end_date -> 0
+        #After end_date -> 0
         $this->assertCount(0, $service->materializeForDate($nucleus, $afterEnd));
 
-        // Monday (day 1, inside bounds) -> 2 occurrences (08:30 and 20:30)
+        #Monday (day 1, inside bounds) -> 2 occurrences (08:30 and 20:30)
         $firstRun = $service->materializeForDate($nucleus, $monday);
         $this->assertCount(2, $firstRun);
         $this->assertSame('08:30', $firstRun[0]->scheduled_for->format('H:i'));
         $this->assertSame('20:30', $firstRun[1]->scheduled_for->format('H:i'));
 
-        // Re-running materialization must be strictly idempotent
+        #Re-running materialization must be strictly idempotent
         $secondRun = $service->materializeForDate($nucleus, $monday);
         $this->assertCount(2, $secondRun);
         $this->assertSame(2, DoseLog::count());

@@ -42,7 +42,7 @@ class Phase3ScenariosTest extends TestCase
 
         Carbon::setTestNow(Carbon::parse('2026-12-06 08:30:00'));
 
-        // Scenario 1 (UC1 + UC6 + UC7): Patient registers, invites Maria (basic) & João (full)
+        #Scenario 1 (UC1 + UC6 + UC7): Patient registers, invites Maria (basic) & João (full)
         $this->post('/registo', [
             'role' => 'patient',
             'name' => 'Teresa Vieira',
@@ -64,7 +64,7 @@ class Phase3ScenariosTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Generate invite for Maria (basic)
+        #Generate invite for Maria (basic)
         $this->actingAs($teresa)
             ->post(route('nuclei.invites.store', $nucleus), ['permission' => 'basic'])
             ->assertRedirect();
@@ -84,7 +84,7 @@ class Phase3ScenariosTest extends TestCase
         $maria = User::where('email', 'maria.e2e@cuidadordigital.store')->firstOrFail();
         $this->assertSame(NucleusPermission::Basic, $maria->permissionIn($nucleus));
 
-        // Generate invite for João (full) and another Full admin Ana
+        #Generate invite for João (full) and another Full admin Ana
         $this->actingAs($teresa)
             ->post(route('nuclei.invites.store', $nucleus), ['permission' => 'full'])
             ->assertRedirect();
@@ -96,7 +96,7 @@ class Phase3ScenariosTest extends TestCase
             ->assertRedirect(route('home'));
         $this->assertSame(NucleusPermission::Full, $joao->permissionIn($nucleus));
 
-        // Scenario 2 (UC4 + UC5 + UC2 + UC3 / SD1): Add Ben-u-ron & Brufen (6, min 5), confirm Brufen -> low_stock
+        #Scenario 2 (UC4 + UC5 + UC2 + UC3 / SD1): Add Ben-u-ron & Brufen (6, min 5), confirm Brufen -> low_stock
         $this->actingAs($teresa)
             ->post(route('inventory.store'), [
                 'name' => 'Ben-u-ron 1000 mg',
@@ -133,7 +133,7 @@ class Phase3ScenariosTest extends TestCase
             'event_type' => NotificationType::LowStock->value,
         ]);
 
-        // Scenario 3 (UC9 + SD2): Configure Oxigénio (94-100%) and ingest 91% via Device Token
+        #Scenario 3 (UC9 + SD2): Configure Oxigénio (94-100%) and ingest 91% via Device Token
         $this->actingAs($teresa)
             ->post(route('metrics.store'), [
                 'metric_type' => 'Oxigénio',
@@ -156,7 +156,7 @@ class Phase3ScenariosTest extends TestCase
             'event_type' => NotificationType::IrregularMetric->value,
         ]);
 
-        // Scenario 4 (UC11): Create afternoon schedule for Ben-u-ron and escalate to missed
+        #Scenario 4 (UC11): Create afternoon schedule for Ben-u-ron and escalate to missed
         $benuron = Medication::where('name', 'Ben-u-ron 1000 mg')->firstOrFail();
         $afternoonSchedule = Schedule::create([
             'nucleus_id' => $nucleus->id,
@@ -184,10 +184,10 @@ class Phase3ScenariosTest extends TestCase
             'event_type' => NotificationType::DoseMissed->value,
         ]);
 
-        // External channel jobs were dispatched across low_stock, irregular_metric, and dose_missed
+        #External channel jobs were dispatched across low_stock, irregular_metric, and dose_missed
         Queue::assertPushed(SendExternalChannelAlertJob::class, 3);
 
-        // Scenario 5 (UC10 + Governance): Dashboard, CSV export, Full Admin restrictions, Super Admin transfer & delete
+        #Scenario 5 (UC10 + Governance): Dashboard, CSV export, Full Admin restrictions, Super Admin transfer & delete
         $this->actingAs($teresa)
             ->get(route('dashboard.index'))
             ->assertOk()
@@ -198,7 +198,7 @@ class Phase3ScenariosTest extends TestCase
         $csv->assertOk();
         $this->assertStringContainsString('Brufen 400 mg', $csv->streamedContent());
 
-        // Add another Full admin so we verify João (Full) cannot edit another Full admin or delete nucleus
+        #Add another Full admin so we verify João (Full) cannot edit another Full admin or delete nucleus
         $ana = User::factory()->caregiver()->create();
         $nucleus->members()->create([
             'user_id' => $ana->id,
@@ -212,7 +212,7 @@ class Phase3ScenariosTest extends TestCase
         $this->deleteJson("/api/v1/nuclei/{$nucleus->id}")
             ->assertForbidden();
 
-        // Super Admin Teresa transfers leadership to João -> João can now delete nucleus (204)
+        #Super Admin Teresa transfers leadership to João -> João can now delete nucleus (204)
         Sanctum::actingAs($teresa);
         $this->postJson("/api/v1/nuclei/{$nucleus->id}/super-admin/transfer", ['user_id' => $joao->id])
             ->assertOk();

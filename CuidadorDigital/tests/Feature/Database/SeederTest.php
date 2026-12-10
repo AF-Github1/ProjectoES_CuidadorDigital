@@ -63,12 +63,12 @@ class SeederTest extends TestCase
         $this->assertCount(1, $nucleus->channels);
         $this->assertCount(3, $nucleus->notifications);
 
-        // Verify idempotency when re-seeding
+        #Verify idempotency when re-seeding
         $this->seed(DatabaseSeeder::class);
         $this->assertSame(4, User::count());
         $this->assertSame(1, Nucleus::count());
 
-        // Verify mixed-case login succeeds on SQLite for all seeded caregivers and lands on the Nuclei List Hub
+        #Verify mixed-case login succeeds on SQLite for all seeded caregivers and lands on the Nuclei List Hub
         foreach ([
             'caregiverBasic@cuidadordigital.store',
             'caregiverFull@cuidadordigital.store',

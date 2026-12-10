@@ -54,7 +54,7 @@ class CheckMedicationExpiryCommand extends Command
                         continue;
                     }
 
-                    // Fallback for medications without tracked package rows.
+                    #Fallback for medications without tracked package rows.
                     if ($medication->expiry_date !== null && $medication->expiry_date->lt($today)) {
                         if ($medication->status !== MedicationStatus::Expired) {
                             $medication->forceFill(['status' => MedicationStatus::Expired])->save();

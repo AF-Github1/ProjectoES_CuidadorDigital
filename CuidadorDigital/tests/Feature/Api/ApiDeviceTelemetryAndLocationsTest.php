@@ -32,7 +32,7 @@ class ApiDeviceTelemetryAndLocationsTest extends TestCase
             'max_limit' => 100,
         ]);
 
-        // Unauthenticated or wrong token -> 401
+        #Unauthenticated or wrong token -> 401
         $this->postJson("/api/process/patients/{$patient->id}/metrics", [
             'metric_type' => 'Oxigénio',
             'value' => 97,
@@ -44,7 +44,7 @@ class ApiDeviceTelemetryAndLocationsTest extends TestCase
                 'value' => 97,
             ])->assertUnauthorized();
 
-        // Valid X-Device-Token -> 201 and irregular triggers alert notification
+        #Valid X-Device-Token -> 201 and irregular triggers alert notification
         $this->withHeaders(['X-Device-Token' => $nucleus->device_api_token])
             ->postJson("/api/process/patients/{$patient->id}/metrics", [
                 'metric_type' => 'Oxigénio',
@@ -58,7 +58,7 @@ class ApiDeviceTelemetryAndLocationsTest extends TestCase
             'event_type' => NotificationType::IrregularMetric->value,
         ]);
 
-        // Ingest location via X-Device-Token
+        #Ingest location via X-Device-Token
         $this->withHeaders(['X-Device-Token' => $nucleus->device_api_token])
             ->postJson("/api/process/patients/{$patient->id}/locations", [
                 'latitude' => 37.7412,
@@ -68,7 +68,7 @@ class ApiDeviceTelemetryAndLocationsTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.location.location_name', 'Em casa');
 
-        // Retrieve patient location history via Sanctum
+        #Retrieve patient location history via Sanctum
         Sanctum::actingAs($patient);
         $this->getJson("/api/v1/patients/{$patient->id}/locations?from=".now()->subDay()->toDateString().'&to='.now()->addDay()->toDateString())
             ->assertOk()

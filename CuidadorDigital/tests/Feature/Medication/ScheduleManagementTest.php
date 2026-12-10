@@ -58,7 +58,7 @@ class ScheduleManagementTest extends TestCase
         $nucleusB = Nucleus::factory()->create();
         $medB = Medication::factory()->create(['nucleus_id' => $nucleusB->id]);
 
-        // Past start_date -> 422 via JSON
+        #Past start_date -> 422 via JSON
         $this->actingAs($editor)
             ->withSession(['active_nucleus_id' => $nucleusA->id])
             ->postJson(route('schedules.store'), [
@@ -70,7 +70,7 @@ class ScheduleManagementTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('start_date');
 
-        // Cross-nucleus medication ID -> 422
+        #Cross-nucleus medication ID -> 422
         $this->actingAs($editor)
             ->withSession(['active_nucleus_id' => $nucleusA->id])
             ->postJson(route('schedules.store'), [

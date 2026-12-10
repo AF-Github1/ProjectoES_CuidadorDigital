@@ -62,7 +62,7 @@ class ApiAuthAndThrottlingTest extends TestCase
             ])->assertUnauthorized();
         }
 
-        // 6th attempt returns 429 Too Many Requests
+        #6th attempt returns 429 Too Many Requests
         $this->postJson('/api/v1/auth/login', [
             'email' => 'admin@cuidadordigital.store',
             'password' => 'password',

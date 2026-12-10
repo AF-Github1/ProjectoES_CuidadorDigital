@@ -30,12 +30,12 @@ class ApiDashboardNotificationsExportTest extends TestCase
 
         Sanctum::actingAs($admin);
 
-        // Dashboard
+        #Dashboard
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/dashboard")
             ->assertOk()
             ->assertJsonStructure(['nucleus_id', 'kpis', 'adherence_chart', 'metric_charts', 'recent_notifications']);
 
-        // Export JSON & CSV
+        #Export JSON & CSV
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/reports/export?format=json")
             ->assertOk()
             ->assertJsonPath('nucleus_id', $nucleus->id);
@@ -43,7 +43,7 @@ class ApiDashboardNotificationsExportTest extends TestCase
         $csv = $this->get("/api/v1/nuclei/{$nucleus->id}/reports/export?format=csv");
         $csv->assertOk()->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
 
-        // Notifications list + resolve
+        #Notifications list + resolve
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/notifications")
             ->assertOk()
             ->assertJsonCount(1, 'data');
@@ -52,7 +52,7 @@ class ApiDashboardNotificationsExportTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'resolved');
 
-        // Channels CRUD
+        #Channels CRUD
         $channelRes = $this->postJson("/api/v1/nuclei/{$nucleus->id}/channels", [
             'channel_type' => ChannelType::Email->value,
             'label' => 'Alertas',
@@ -63,7 +63,7 @@ class ApiDashboardNotificationsExportTest extends TestCase
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/channels")->assertOk()->assertJsonCount(1, 'data');
         $this->deleteJson("/api/v1/nuclei/{$nucleus->id}/channels/{$channelId}")->assertNoContent();
 
-        // Config show & update
+        #Config show & update
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/config")
             ->assertOk()
             ->assertJsonPath('config.notification_interval_minutes', 10);
@@ -76,7 +76,7 @@ class ApiDashboardNotificationsExportTest extends TestCase
             ->assertOk()
             ->assertJsonPath('config.notification_interval_minutes', 15);
 
-        // Today snapshot & live-state API endpoints
+        #Today snapshot & live-state API endpoints
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/today-snapshot")->assertOk();
         $this->getJson("/api/v1/nuclei/{$nucleus->id}/live-state")->assertOk();
     }

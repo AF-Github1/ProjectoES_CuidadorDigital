@@ -53,7 +53,7 @@ class NotificationController extends Controller
         ], true);
 
         if ($isDoseNotification && $user->can('interactOwnDoseNotification', $nucleus)) {
-            // Basic patient or edit/full member can interact with own dose alerts.
+            #Basic patient or edit/full member can interact with own dose alerts.
         } else {
             Gate::authorize('resolveNotification', $nucleus);
         }
