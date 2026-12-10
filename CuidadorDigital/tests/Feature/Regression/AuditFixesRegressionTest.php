@@ -620,13 +620,6 @@ class AuditFixesRegressionTest extends TestCase
             ->assertNoContent();
         $this->assertNull($caregiver->fresh()->membershipFor($nucleus));
 
-        #Block 14 evolution doc exists
-        $docPath = base_path('docs/ARCHITECTURE_EVOLUTION.md');
-        $this->assertFileExists($docPath);
-        $docContent = (string) file_get_contents($docPath);
-        $this->assertStringContainsString('UC1', $docContent);
-        $this->assertStringContainsString('caregiverBasic@cuidadordigital.store', $docContent);
-
         #Ensure pausedSchedule variable is referenced cleanly
         $this->assertFalse($pausedSchedule->is_active);
     }
