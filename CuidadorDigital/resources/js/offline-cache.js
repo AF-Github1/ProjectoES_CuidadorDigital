@@ -2,6 +2,11 @@ const QUEUE_KEY = 'cd_offline_queue_v1';
 const ALERTED_KEY = 'cd_local_alerted_v1';
 const SNAPSHOT_PREFIX = 'cd_offline_snapshot_v1_n';
 
+// Offline caching. Consegue guardar localmente as doses planeadas para hoje (syncTodaySnapshot), verificado através de EventListeners
+// se existe uma ligação ou não ao serviço online. Caso não, é carregada a snapshot para as doses.
+// Qualquer modificação ou confirmação feita é guardada localmente em queue, para ser eventualmente enviada
+// quando voltar a haver ligação
+ 
 function readJson(key, fallback) {
     try {
         const raw = window.localStorage.getItem(key);
