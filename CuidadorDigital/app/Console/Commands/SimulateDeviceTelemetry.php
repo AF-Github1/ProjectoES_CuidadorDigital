@@ -11,9 +11,10 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
+# Simulador de dispositivos de monitorização
 class SimulateDeviceTelemetry extends Command
-{
-    protected $signature = 'device:simulate
+{   # Comandos para serem chamados por device:simulate -Opcao de forma a testar comportamento
+    protected $signature = 'device:simulate 
         {nucleusId? : ID do núcleo (omitido quando usa --all)}
         {--all : Simula telemetria para todos os núcleos com métricas ativas}
         {--metric= : Nome da métrica monitorizada (todas em --all, ou Oxigénio por omissão)}
@@ -39,8 +40,8 @@ class SimulateDeviceTelemetry extends Command
     ];
 
     public function handle(BiometricService $biometricService, LocationService $locationService): int
-    {
-        $runAll = (bool) $this->option('all');
+    { # percorrer nucleos com metricas ativas
+        $runAll = (bool) $this->option('all'); 
         $nucleusId = $this->argument('nucleusId');
 
         if (! $runAll && ($nucleusId === null || $nucleusId === '')) {
