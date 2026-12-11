@@ -41,7 +41,7 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', (event) => { // fetch utilizado a nivel de filtrar pedidos externos
     const { request } = event;
 
     // Never intercept mutations or non-GET requests.
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             caches.match(request).then((cached) => {
                 if (cached) return cached;
-                return fetch(request).then((response) => {
+                return fetch(request).then((response) => { // fetch para verificaçao se cópia já existe do recurso
                     if (response && response.ok && !response.redirected) {
                         const clone = response.clone();
                         caches.open(SHELL_CACHE).then((cache) => cache.put(request, clone));
@@ -74,7 +74,7 @@ self.addEventListener('fetch', (event) => {
     // Never cache authenticated HTML pages (protects medical PII and CSRF tokens).
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request).catch(() => new Response(OFFLINE_HTML, {
+            fetch(request).catch(() => new Response(OFFLINE_HTML, { // fetch de página
                 status: 503,
                 headers: { 'Content-Type': 'text/html; charset=utf-8' },
             }))

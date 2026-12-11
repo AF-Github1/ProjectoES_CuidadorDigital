@@ -57,7 +57,7 @@ async function syncTodaySnapshot(root) {
     const nucleusId = root.getAttribute('data-nucleus-id');
     if (!snapshotUrl || !nucleusId || !navigator.onLine) return;
 
-    try {
+    try { // pedido assinc por snapshot
         const response = await fetch(snapshotUrl, {
             headers: { Accept: 'application/json' },
             credentials: 'same-origin',

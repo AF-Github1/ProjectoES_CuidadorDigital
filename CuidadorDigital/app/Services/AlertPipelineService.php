@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class AlertPipelineService
+# Trata de envio de alertas ao nucleo, gravando o pedido em DB, dissiminando evento, colocação em queue
 {
     /**
      * @param  array{schedule_id?: ?int, dose_log_id?: ?int, metric_config_id?: ?int}  $refs
@@ -25,7 +26,7 @@ class AlertPipelineService
         string $message,
         array $refs = [],
         bool $sendExternal = true,
-    ): NucleusNotification {
+    ): NucleusNotification { # criação de notificação
         $notification = NucleusNotification::create([
             'nucleus_id' => $nucleus->id,
             'schedule_id' => $refs['schedule_id'] ?? null,
@@ -38,9 +39,8 @@ class AlertPipelineService
             'status' => NotificationStatus::Unread,
         ]);
 
-        $this->broadcastNotification($notification);
-
-        if ($sendExternal) {
+        $this->broadcastNotification($notification); # função definida em baixo, para envio de notificação
+        if ($sendExternal) { # pedido em queue SQS
             $activeChannels = $nucleus->channels()->active()->get();
 
             foreach ($activeChannels as $channel) {
@@ -48,7 +48,7 @@ class AlertPipelineService
             }
         }
 
-        DashboardService::forgetForNucleus($nucleus->id);
+        DashboardService::forgetForNucleus($nucleus->id); # actualização de cache para com o dashboard
         Cache::forget("live_state:nucleus:{$nucleus->id}");
 
         Log::info('alert.dispatched', [
@@ -62,7 +62,8 @@ class AlertPipelineService
         return $notification;
     }
 
-    public function broadcastNotification(NucleusNotification $notification): void
+    public function broadcastNotification(NucleusNotification $notification): void 
+     # envio da notificação
     {
         NucleusAlertBroadcastEvent::dispatch($notification->nucleus_id, [
             'notification_id' => $notification->id,

@@ -97,6 +97,7 @@ class NucleusHomeService
      * @return array<string, mixed>
      */
     public function buildTodaySnapshot(Nucleus $nucleus): array
+    # criação de snapshot actual do estado dos regimes e notificações
     {
         $nucleus->loadMissing('config');
         $doses = $this->scheduleService->materializeForDate($nucleus, now());

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class InviteService
+# Serviço para criação de convite, validação, revogação
 {
     public function create(
         Nucleus $nucleus,
@@ -62,6 +63,7 @@ class InviteService
     }
 
     public function accept(string $tokenOrCode, User $user): NucleusMember
+    # verificação de convite, adiciona utilizador ao núcleo
     {
         $trimmed = trim($tokenOrCode);
         $normalizedCode = mb_strtoupper($trimmed);
@@ -110,6 +112,7 @@ class InviteService
     }
 
     public function revoke(InviteLink $invite): void
+    # se tiver sido utilizado, ou o tempo máximo passou, o convite deixa de ser valido
     {
         if ($invite->isUsed()) {
             return;
@@ -126,6 +129,7 @@ class InviteService
     }
 
     private function generateUniqueCode(): string
+    # geração de código
     {
         do {
             $code = 'CD-'.strtoupper(Str::random(4)).'-'.strtoupper(Str::random(4));
